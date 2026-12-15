@@ -24,7 +24,7 @@ export function setupSwagger(app: INestApplication) {
     .setTitle('Korzinka Online Store API')
     .setDescription(DESCRIPTION)
     .setVersion('1.0.0')
-    .addServer('http://localhost:' + (process.env.PORT ?? 3000), 'Local')
+    .addServer('/', 'This server')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Paste accessToken from /auth/login' }, 'JWT')
     .addTag('Auth', 'Register and log in (JWT)')
     .addTag('Users', 'Profile; user management for admins')

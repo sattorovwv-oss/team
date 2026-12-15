@@ -2,6 +2,7 @@
  * Fills the database with demo data: admin, a customer, categories, brands, products, branches, banners.
  *   npm run seed           — only if the database is empty
  *   npm run seed -- --fresh — wipe all tables first
+ *   npm run seed:prod      — same, from the compiled build (production)
  */
 import 'reflect-metadata';
 import { ConfigService } from '@nestjs/config';
@@ -121,6 +122,7 @@ const STORES = [
 ];
 
 async function ensureDatabase() {
+  if (config.get('DATABASE_URL')) return; // hosted database already exists
   const name = config.get('DB_NAME', 'korzinka');
   const client = new Client({
     host: config.get('DB_HOST', 'localhost'),
