@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth, CurrentUser, JwtUser } from '../../common/decorators';
 import { ErrorResponseDto } from '../../common/dto/responses.dto';
@@ -19,6 +19,7 @@ export class CartController {
   }
 
   @Post('items')
+  @HttpCode(200)
   @ApiOperation({ summary: 'Add a product', description: 'If it is already in the cart, the quantity is added on top.' })
   @ApiOkResponse({ type: CartResponseDto })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Not enough stock / fractional pieces' })

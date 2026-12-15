@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth, CurrentUser, JwtUser } from '../../common/decorators';
 import { ErrorResponseDto, MessageResponseDto } from '../../common/dto/responses.dto';
@@ -19,6 +19,7 @@ export class FavoritesController {
   }
 
   @Post(':productId')
+  @HttpCode(200)
   @ApiOperation({ summary: 'Add a product to favorites', description: 'Safe to call twice.' })
   @ApiOkResponse({ type: MessageResponseDto })
   @ApiNotFoundResponse({ type: ErrorResponseDto })
