@@ -22,6 +22,7 @@ import { User } from '../modules/users/user.entity';
 dotenv.config();
 const config = new ConfigService(process.env);
 const fresh = process.argv.includes('--fresh');
+const ADMIN_PASSWORD = config.get<string>('ADMIN_PASSWORD') || 'admin123';
 
 type L = { uz: string; ru: string; en: string };
 const t = (uz: string, ru: string, en: string): L => ({ uz, ru, en });
@@ -152,7 +153,7 @@ async function main() {
 
   const users = ds.getRepository(User);
   await users.save([
-    users.create({ phone: '+998900000000', fullName: 'Admin', password: await bcrypt.hash('admin123', 10), role: Role.ADMIN }),
+    users.create({ phone: '+998900000000', fullName: 'Admin', password: await bcrypt.hash(ADMIN_PASSWORD, 10), role: Role.ADMIN }),
     users.create({ phone: '+998901234567', fullName: 'Aziz Karimov', password: await bcrypt.hash('user123', 10) }),
   ]);
 
@@ -194,7 +195,7 @@ async function main() {
   ]);
 
   console.log(`Seeded: 2 users, ${catBySlug.size} categories, ${brands.length} brands, ${PRODUCTS.length} products, ${STORES.length} stores, 3 banners`);
-  console.log('Admin:    +998900000000 / admin123');
+  console.log(`Admin:    +998900000000 / ${process.env.ADMIN_PASSWORD ? '(ADMIN_PASSWORD)' : 'admin123'}`);
   console.log('Customer: +998901234567 / user123');
   await ds.destroy();
 }

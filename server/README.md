@@ -2,7 +2,25 @@
 
 NestJS + TypeORM + PostgreSQL + Swagger.
 
-## Оғоз
+## Сервери онлайн (Railway)
+
+- Swagger: **https://api-production-2161462f.up.railway.app/docs**
+- API: https://api-production-2161462f.up.railway.app/api
+- OpenAPI JSON: https://api-production-2161462f.up.railway.app/docs-json
+
+Пароли admin дар Railway аз тағйирёбандаи `ADMIN_PASSWORD` гирифта мешавад (на `admin123`).
+
+### Деплойи нав
+```bash
+cd server
+railway up --service api
+```
+Танзимоти Railway (хизматрасонии `api`):
+`DATABASE_URL=${{Postgres.DATABASE_URL}}`, `JWT_SECRET`, `ADMIN_PASSWORD`,
+`RAILPACK_BUILD_CMD=npm run build`, `RAILPACK_START_CMD=npm run seed:prod; npm run start:prod`.
+Seed ҳар бор пеш аз оғоз иҷро мешавад, аммо танҳо базаи холиро пур мекунад.
+
+## Оғоз дар компютер
 
 ```bash
 cd server
