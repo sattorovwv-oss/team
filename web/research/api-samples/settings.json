@@ -1,0 +1,9 @@
+{
+ "language": "uz",
+ "volume": 70,
+ "music": true,
+ "mouseSensitivity": 100,
+ "invertY": false,
+ "cameraShake": true,
+ "graphicsQuality": "medium"
+}

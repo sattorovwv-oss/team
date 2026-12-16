@@ -1,0 +1,32 @@
+{
+ "balance": 10134,
+ "rate": 1,
+ "items": [
+  {
+   "id": 18,
+   "userId": 2,
+   "amount": 134,
+   "balanceAfter": 10134,
+   "type": "earn",
+   "orderId": 9,
+   "description": "Xarid uchun bonus K-20261216-000009",
+   "createdAt": "2026-12-16T11:18:47.810Z"
+  },
+  {
+   "id": 1,
+   "userId": 2,
+   "amount": 10000,
+   "balanceAfter": 10000,
+   "type": "gift",
+   "orderId": null,
+   "description": "Korzinka plus: 10 000 bonus sovgʻa",
+   "createdAt": "2026-12-16T04:20:28.654Z"
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "limit": 20,
+  "total": 2,
+  "totalPages": 1
+ }
+}

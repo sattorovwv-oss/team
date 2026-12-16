@@ -1,0 +1,38 @@
+{
+ "number": "K-20261216-000009",
+ "orderId": 9,
+ "items": [
+  {
+   "name": {
+    "en": "3-in-1 coffee drink",
+    "ru": "Кофейный напиток 3 в 1",
+    "uz": "3 in 1 qahva ichimligi"
+   },
+   "quantity": 2,
+   "unit": "piece",
+   "price": 2500,
+   "total": 2500
+  },
+  {
+   "name": {
+    "en": "Bananas, Ecuador",
+    "ru": "Бананы, Эквадор",
+    "uz": "Banan, Ekvador"
+   },
+   "quantity": 0.5,
+   "unit": "kg",
+   "price": 21900,
+   "total": 10950
+  }
+ ],
+ "subtotal": 13450,
+ "savings": 4000,
+ "bonusUsed": 0,
+ "total": 13450,
+ "paymentMethod": "card",
+ "bonusEarned": 134,
+ "bonusBalance": 10134,
+ "paidAt": "2026-12-16T11:18:48.268Z",
+ "demo": true,
+ "note": "Demo: pul yechilmaydi"
+}

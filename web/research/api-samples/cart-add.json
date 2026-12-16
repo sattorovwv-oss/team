@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "id": 15,
+   "createdAt": "2026-12-16T11:18:09.521Z",
+   "updatedAt": "2026-12-16T11:18:09.521Z",
+   "userId": 2,
+   "productId": 42,
+   "product": {
+    "id": 42,
+    "createdAt": "2026-12-16T04:20:29.032Z",
+    "updatedAt": "2026-12-16T04:20:29.032Z",
+    "slug": "qahva-3in1",
+    "name": {
+     "en": "3-in-1 coffee drink",
+     "ru": "Кофейный напиток 3 в 1",
+     "uz": "3 in 1 qahva ichimligi"
+    },
+    "description": {
+     "en": "3-in-1 coffee drink — quality product.",
+     "ru": "Кофейный напиток 3 в 1 — качественный продукт.",
+     "uz": "3 in 1 qahva ichimligi — sifatli mahsulot."
+    },
+    "price": 2500,
+    "oldPrice": null,
+    "discountPercent": 0,
+    "unit": "piece",
+    "promoType": "one_plus_one",
+    "promoLabel": {
+     "uz": "Aksiya 1+1",
+     "ru": "Акция 1+1",
+     "en": "1+1 deal"
+    },
+    "weightStep": 1,
+    "sectionId": 10,
+    "shelf": "A-3",
+    "size": "20 g",
+    "barcode": null,
+    "images": [],
+    "stock": 500,
+    "minStock": 20,
+    "categoryId": 15,
+    "brandId": 1,
+    "brand": {
+     "id": 1,
+     "createdAt": "2026-12-16T04:20:28.844Z",
+     "updatedAt": "2026-12-16T04:20:28.844Z",
+     "name": "Nestle",
+     "slug": "nestle",
+     "logo": null,
+     "country": null
+    },
+    "rating": 0,
+    "reviewCount": 0,
+    "isNew": false,
+    "isActive": true
+   },
+   "quantity": 2,
+   "lineTotal": 2500,
+   "savings": 2500,
+   "freeUnits": 1,
+   "available": true
+  }
+ ],
+ "summary": {
+  "positions": 1,
+  "units": 2,
+  "subtotal": 2500,
+  "savings": 2500,
+  "deliveryFee": 15000,
+  "freeDeliveryFrom": 200000,
+  "total": 17500
+ }
+}

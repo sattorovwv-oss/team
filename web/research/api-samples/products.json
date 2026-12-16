@@ -1,0 +1,5088 @@
+{
+ "items": [
+  {
+   "id": 66,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "rangli-qalamlar",
+   "name": {
+    "en": "Coloured pencils, 12 pcs",
+    "ru": "Цветные карандаши, 12 шт",
+    "uz": "Rangli qalamlar, 12 dona"
+   },
+   "description": {
+    "en": "Coloured pencils, 12 pcs — quality product.",
+    "ru": "Цветные карандаши, 12 шт — качественный продукт.",
+    "uz": "Rangli qalamlar, 12 dona — sifatli mahsulot."
+   },
+   "price": 19900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 20,
+   "section": {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:29.016Z",
+    "updatedAt": "2026-12-16T04:20:29.016Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "type": "zone",
+    "color": "#607d8b",
+    "x": 12,
+    "y": 18,
+    "width": 6,
+    "height": 2,
+    "sortOrder": 19
+   },
+   "shelf": "A-3",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 20,
+   "categoryId": 26,
+   "category": {
+    "id": 26,
+    "createdAt": "2026-12-16T04:20:28.838Z",
+    "updatedAt": "2026-12-16T04:20:28.838Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "image": null,
+    "color": "#607d8b",
+    "icon": "pen",
+    "parentId": null,
+    "sortOrder": 14,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 65,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kok-ruchka",
+   "name": {
+    "en": "Blue ballpoint pen",
+    "ru": "Ручка шариковая синяя",
+    "uz": "Koʻk sharikli ruchka"
+   },
+   "description": {
+    "en": "Blue ballpoint pen — quality product.",
+    "ru": "Ручка шариковая синяя — качественный продукт.",
+    "uz": "Koʻk sharikli ruchka — sifatli mahsulot."
+   },
+   "price": 1900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 20,
+   "section": {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:29.016Z",
+    "updatedAt": "2026-12-16T04:20:29.016Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "type": "zone",
+    "color": "#607d8b",
+    "x": 12,
+    "y": 18,
+    "width": 6,
+    "height": 2,
+    "sortOrder": 19
+   },
+   "shelf": "A-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 500,
+   "minStock": 20,
+   "categoryId": 26,
+   "category": {
+    "id": 26,
+    "createdAt": "2026-12-16T04:20:28.838Z",
+    "updatedAt": "2026-12-16T04:20:28.838Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "image": null,
+    "color": "#607d8b",
+    "icon": "pen",
+    "parentId": null,
+    "sortOrder": 14,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 64,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "daftar-48",
+   "name": {
+    "en": "Notebook, 48 sheets",
+    "ru": "Тетрадь, 48 листов",
+    "uz": "Daftar, 48 varaq"
+   },
+   "description": {
+    "en": "Notebook, 48 sheets — quality product.",
+    "ru": "Тетрадь, 48 листов — качественный продукт.",
+    "uz": "Daftar, 48 varaq — sifatli mahsulot."
+   },
+   "price": 4900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "one_plus_one",
+   "promoLabel": {
+    "uz": "Aksiya 1+1",
+    "ru": "Акция 1+1",
+    "en": "1+1 deal"
+   },
+   "weightStep": 1,
+   "sectionId": 20,
+   "section": {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:29.016Z",
+    "updatedAt": "2026-12-16T04:20:29.016Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "type": "zone",
+    "color": "#607d8b",
+    "x": 12,
+    "y": 18,
+    "width": 6,
+    "height": 2,
+    "sortOrder": 19
+   },
+   "shelf": "A-1",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 300,
+   "minStock": 20,
+   "categoryId": 26,
+   "category": {
+    "id": 26,
+    "createdAt": "2026-12-16T04:20:28.838Z",
+    "updatedAt": "2026-12-16T04:20:28.838Z",
+    "slug": "kanselyariya",
+    "name": {
+     "en": "Stationery",
+     "ru": "Канцелярия",
+     "uz": "Kanselyariya"
+    },
+    "image": null,
+    "color": "#607d8b",
+    "icon": "pen",
+    "parentId": null,
+    "sortOrder": 14,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 63,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "it-ozuqasi",
+   "name": {
+    "en": "Dry dog food",
+    "ru": "Сухой корм для собак",
+    "uz": "Itlar uchun quruq ozuqa"
+   },
+   "description": {
+    "en": "Dry dog food — quality product.",
+    "ru": "Сухой корм для собак — качественный продукт.",
+    "uz": "Itlar uchun quruq ozuqa — sifatli mahsulot."
+   },
+   "price": 89000,
+   "oldPrice": 99000,
+   "discountPercent": 10,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 19,
+   "section": {
+    "id": 19,
+    "createdAt": "2026-12-16T04:20:29.009Z",
+    "updatedAt": "2026-12-16T04:20:29.009Z",
+    "slug": "uy-hayvonlari",
+    "name": {
+     "en": "Pets",
+     "ru": "Для животных",
+     "uz": "Uy hayvonlari uchun"
+    },
+    "type": "zone",
+    "color": "#795548",
+    "x": 30,
+    "y": 19,
+    "width": 8,
+    "height": 2,
+    "sortOrder": 18
+   },
+   "shelf": "A-2",
+   "size": "3 kg",
+   "barcode": null,
+   "images": [],
+   "stock": 25,
+   "minStock": 20,
+   "categoryId": 25,
+   "category": {
+    "id": 25,
+    "createdAt": "2026-12-16T04:20:28.832Z",
+    "updatedAt": "2026-12-16T04:20:28.832Z",
+    "slug": "uy-hayvonlari",
+    "name": {
+     "en": "Pet supplies",
+     "ru": "Для животных",
+     "uz": "Uy hayvonlari uchun"
+    },
+    "image": null,
+    "color": "#795548",
+    "icon": "paw",
+    "parentId": null,
+    "sortOrder": 13,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 62,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "mushuk-ozuqasi",
+   "name": {
+    "en": "Dry cat food",
+    "ru": "Сухой корм для кошек",
+    "uz": "Mushuklar uchun quruq ozuqa"
+   },
+   "description": {
+    "en": "Dry cat food — quality product.",
+    "ru": "Сухой корм для кошек — качественный продукт.",
+    "uz": "Mushuklar uchun quruq ozuqa — sifatli mahsulot."
+   },
+   "price": 54900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 19,
+   "section": {
+    "id": 19,
+    "createdAt": "2026-12-16T04:20:29.009Z",
+    "updatedAt": "2026-12-16T04:20:29.009Z",
+    "slug": "uy-hayvonlari",
+    "name": {
+     "en": "Pets",
+     "ru": "Для животных",
+     "uz": "Uy hayvonlari uchun"
+    },
+    "type": "zone",
+    "color": "#795548",
+    "x": 30,
+    "y": 19,
+    "width": 8,
+    "height": 2,
+    "sortOrder": 18
+   },
+   "shelf": "A-1",
+   "size": "1.5 kg",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 25,
+   "category": {
+    "id": 25,
+    "createdAt": "2026-12-16T04:20:28.832Z",
+    "updatedAt": "2026-12-16T04:20:28.832Z",
+    "slug": "uy-hayvonlari",
+    "name": {
+     "en": "Pet supplies",
+     "ru": "Для животных",
+     "uz": "Uy hayvonlari uchun"
+    },
+    "image": null,
+    "color": "#795548",
+    "icon": "paw",
+    "parentId": null,
+    "sortOrder": 13,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 61,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "bolalar-sharbati",
+   "name": {
+    "en": "Kids juice",
+    "ru": "Сок детский",
+    "uz": "Bolalar sharbati"
+   },
+   "description": {
+    "en": "Kids juice — quality product.",
+    "ru": "Сок детский — качественный продукт.",
+    "uz": "Bolalar sharbati — sifatli mahsulot."
+   },
+   "price": 6900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "one_plus_one",
+   "promoLabel": {
+    "uz": "Aksiya 1+1",
+    "ru": "Акция 1+1",
+    "en": "1+1 deal"
+   },
+   "weightStep": 1,
+   "sectionId": 18,
+   "section": {
+    "id": 18,
+    "createdAt": "2026-12-16T04:20:29.002Z",
+    "updatedAt": "2026-12-16T04:20:29.002Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "type": "zone",
+    "color": "#ffc107",
+    "x": 30,
+    "y": 15,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 17
+   },
+   "shelf": "A-3",
+   "size": "200 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 150,
+   "minStock": 20,
+   "categoryId": 24,
+   "category": {
+    "id": 24,
+    "createdAt": "2026-12-16T04:20:28.823Z",
+    "updatedAt": "2026-12-16T04:20:28.823Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "image": null,
+    "color": "#ffc107",
+    "icon": "baby",
+    "parentId": null,
+    "sortOrder": 12,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 60,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "bolalar-taglik",
+   "name": {
+    "en": "Baby diapers, size 4",
+    "ru": "Подгузники, размер 4",
+    "uz": "Bolalar tagligi, 4-oʻlcham"
+   },
+   "description": {
+    "en": "Baby diapers, size 4 — quality product.",
+    "ru": "Подгузники, размер 4 — качественный продукт.",
+    "uz": "Bolalar tagligi, 4-oʻlcham — sifatli mahsulot."
+   },
+   "price": 149000,
+   "oldPrice": 169000,
+   "discountPercent": 12,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 18,
+   "section": {
+    "id": 18,
+    "createdAt": "2026-12-16T04:20:29.002Z",
+    "updatedAt": "2026-12-16T04:20:29.002Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "type": "zone",
+    "color": "#ffc107",
+    "x": 30,
+    "y": 15,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 17
+   },
+   "shelf": "A-2",
+   "size": "52 dona",
+   "barcode": null,
+   "images": [],
+   "stock": 30,
+   "minStock": 20,
+   "categoryId": 24,
+   "category": {
+    "id": 24,
+    "createdAt": "2026-12-16T04:20:28.823Z",
+    "updatedAt": "2026-12-16T04:20:28.823Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "image": null,
+    "color": "#ffc107",
+    "icon": "baby",
+    "parentId": null,
+    "sortOrder": 12,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 59,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "olmali-pyure",
+   "name": {
+    "en": "Baby apple puree",
+    "ru": "Пюре детское яблочное",
+    "uz": "Olmali bolalar pyuresi"
+   },
+   "description": {
+    "en": "Baby apple puree — quality product.",
+    "ru": "Пюре детское яблочное — качественный продукт.",
+    "uz": "Olmali bolalar pyuresi — sifatli mahsulot."
+   },
+   "price": 8900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 18,
+   "section": {
+    "id": 18,
+    "createdAt": "2026-12-16T04:20:29.002Z",
+    "updatedAt": "2026-12-16T04:20:29.002Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "type": "zone",
+    "color": "#ffc107",
+    "x": 30,
+    "y": 15,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 17
+   },
+   "shelf": "A-1",
+   "size": "90 g",
+   "barcode": null,
+   "images": [],
+   "stock": 90,
+   "minStock": 20,
+   "categoryId": 24,
+   "category": {
+    "id": 24,
+    "createdAt": "2026-12-16T04:20:28.823Z",
+    "updatedAt": "2026-12-16T04:20:28.823Z",
+    "slug": "bolalar",
+    "name": {
+     "en": "For kids",
+     "ru": "Для детей",
+     "uz": "Bolalar uchun"
+    },
+    "image": null,
+    "color": "#ffc107",
+    "icon": "baby",
+    "parentId": null,
+    "sortOrder": 12,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 58,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "popkorn",
+   "name": {
+    "en": "Caramel popcorn",
+    "ru": "Попкорн карамельный",
+    "uz": "Karamelli popkorn"
+   },
+   "description": {
+    "en": "Caramel popcorn — quality product.",
+    "ru": "Попкорн карамельный — качественный продукт.",
+    "uz": "Karamelli popkorn — sifatli mahsulot."
+   },
+   "price": 12900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 12,
+   "section": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.939Z",
+    "updatedAt": "2026-12-16T04:20:28.939Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "type": "zone",
+    "color": "#ff9800",
+    "x": 12,
+    "y": 14,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 11
+   },
+   "shelf": "A-4",
+   "size": "100 g",
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 20,
+   "categoryId": 17,
+   "category": {
+    "id": 17,
+    "createdAt": "2026-12-16T04:20:28.776Z",
+    "updatedAt": "2026-12-16T04:20:28.776Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "image": null,
+    "color": "#ff9800",
+    "icon": "chips",
+    "parentId": null,
+    "sortOrder": 8,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 57,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "tuzli-kraker",
+   "name": {
+    "en": "Salted crackers",
+    "ru": "Крекер солёный",
+    "uz": "Tuzli kraker"
+   },
+   "description": {
+    "en": "Salted crackers — quality product.",
+    "ru": "Крекер солёный — качественный продукт.",
+    "uz": "Tuzli kraker — sifatli mahsulot."
+   },
+   "price": 9900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 12,
+   "section": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.939Z",
+    "updatedAt": "2026-12-16T04:20:28.939Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "type": "zone",
+    "color": "#ff9800",
+    "x": 12,
+    "y": 14,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 11
+   },
+   "shelf": "A-3",
+   "size": "200 g",
+   "barcode": null,
+   "images": [],
+   "stock": 80,
+   "minStock": 20,
+   "categoryId": 17,
+   "category": {
+    "id": 17,
+    "createdAt": "2026-12-16T04:20:28.776Z",
+    "updatedAt": "2026-12-16T04:20:28.776Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "image": null,
+    "color": "#ff9800",
+    "icon": "chips",
+    "parentId": null,
+    "sortOrder": 8,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 56,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:48.203Z",
+   "slug": "qovurilgan-pista",
+   "name": {
+    "en": "Roasted pistachios",
+    "ru": "Фисташки жареные",
+    "uz": "Qovurilgan pista"
+   },
+   "description": {
+    "en": "Roasted pistachios — quality product.",
+    "ru": "Фисташки жареные — качественный продукт.",
+    "uz": "Qovurilgan pista — sifatli mahsulot."
+   },
+   "price": 189000,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 12,
+   "section": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.939Z",
+    "updatedAt": "2026-12-16T04:20:28.939Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "type": "zone",
+    "color": "#ff9800",
+    "x": 12,
+    "y": 14,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 11
+   },
+   "shelf": "A-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 20,
+   "minStock": 10,
+   "categoryId": 17,
+   "category": {
+    "id": 17,
+    "createdAt": "2026-12-16T04:20:28.776Z",
+    "updatedAt": "2026-12-16T04:20:28.776Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "image": null,
+    "color": "#ff9800",
+    "icon": "chips",
+    "parentId": null,
+    "sortOrder": 8,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 55,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kartoshka-chipslari",
+   "name": {
+    "en": "Cheese potato chips",
+    "ru": "Чипсы картофельные с сыром",
+    "uz": "Pishloqli kartoshka chipslari"
+   },
+   "description": {
+    "en": "Cheese potato chips — quality product.",
+    "ru": "Чипсы картофельные с сыром — качественный продукт.",
+    "uz": "Pishloqli kartoshka chipslari — sifatli mahsulot."
+   },
+   "price": 15900,
+   "oldPrice": 17900,
+   "discountPercent": 11,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 12,
+   "section": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.939Z",
+    "updatedAt": "2026-12-16T04:20:28.939Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "type": "zone",
+    "color": "#ff9800",
+    "x": 12,
+    "y": 14,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 11
+   },
+   "shelf": "A-1",
+   "size": "140 g",
+   "barcode": null,
+   "images": [],
+   "stock": 100,
+   "minStock": 20,
+   "categoryId": 17,
+   "category": {
+    "id": 17,
+    "createdAt": "2026-12-16T04:20:28.776Z",
+    "updatedAt": "2026-12-16T04:20:28.776Z",
+    "slug": "gazaklar",
+    "name": {
+     "en": "Snacks",
+     "ru": "Снеки",
+     "uz": "Gazaklar"
+    },
+    "image": null,
+    "color": "#ff9800",
+    "icon": "chips",
+    "parentId": null,
+    "sortOrder": 8,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 54,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "sovuq-choy-limon",
+   "name": {
+    "en": "Lemon iced tea",
+    "ru": "Холодный чай с лимоном",
+    "uz": "Limonli sovuq choy"
+   },
+   "description": {
+    "en": "Lemon iced tea — quality product.",
+    "ru": "Холодный чай с лимоном — качественный продукт.",
+    "uz": "Limonli sovuq choy — sifatli mahsulot."
+   },
+   "price": 9900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "kassada_arzon",
+   "promoLabel": {
+    "uz": "Kassada arzon!",
+    "ru": "Дешевле на кассе!",
+    "en": "Cheaper at checkout!"
+   },
+   "weightStep": 1,
+   "sectionId": 13,
+   "section": {
+    "id": 13,
+    "createdAt": "2026-12-16T04:20:28.966Z",
+    "updatedAt": "2026-12-16T04:20:28.966Z",
+    "slug": "energetiklar",
+    "name": {
+     "en": "Energy drinks & iced tea",
+     "ru": "Энергетики и холодный чай",
+     "uz": "Energetiklar va sovuq choy"
+    },
+    "type": "zone",
+    "color": "#f44336",
+    "x": 20,
+    "y": 14,
+    "width": 4,
+    "height": 3,
+    "sortOrder": 12
+   },
+   "shelf": "A-2",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 120,
+   "minStock": 20,
+   "categoryId": 20,
+   "category": {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:28.796Z",
+    "updatedAt": "2026-12-16T04:20:28.796Z",
+    "slug": "energetiklar",
+    "name": {
+     "en": "Energy drinks & iced tea",
+     "ru": "Энергетики и холодный чай",
+     "uz": "Energetiklar va sovuq choy"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 53,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kir-yuvish-kukuni",
+   "name": {
+    "en": "Washing powder",
+    "ru": "Стиральный порошок",
+    "uz": "Kir yuvish kukuni"
+   },
+   "description": {
+    "en": "Washing powder — quality product.",
+    "ru": "Стиральный порошок — качественный продукт.",
+    "uz": "Kir yuvish kukuni — sifatli mahsulot."
+   },
+   "price": 64900,
+   "oldPrice": 74900,
+   "discountPercent": 13,
+   "unit": "piece",
+   "promoType": "super_narx",
+   "promoLabel": {
+    "uz": "Super narx",
+    "ru": "Супер цена",
+    "en": "Super price"
+   },
+   "weightStep": 1,
+   "sectionId": 17,
+   "section": {
+    "id": 17,
+    "createdAt": "2026-12-16T04:20:28.992Z",
+    "updatedAt": "2026-12-16T04:20:28.992Z",
+    "slug": "maishiy-kimyo",
+    "name": {
+     "en": "Household",
+     "ru": "Бытовая химия",
+     "uz": "Maishiy kimyo"
+    },
+    "type": "zone",
+    "color": "#00bcd4",
+    "x": 2,
+    "y": 17,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 16
+   },
+   "shelf": "A-1",
+   "size": "3 kg",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 23,
+   "category": {
+    "id": 23,
+    "createdAt": "2026-12-16T04:20:28.817Z",
+    "updatedAt": "2026-12-16T04:20:28.817Z",
+    "slug": "maishiy-kimyo",
+    "name": {
+     "en": "Household",
+     "ru": "Бытовая химия",
+     "uz": "Maishiy kimyo"
+    },
+    "image": null,
+    "color": "#00bcd4",
+    "icon": "spray",
+    "parentId": null,
+    "sortOrder": 11,
+    "isActive": true
+   },
+   "brandId": 9,
+   "brand": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Persil",
+    "slug": "persil",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 52,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "shampun",
+   "name": {
+    "en": "Repair & protect shampoo",
+    "ru": "Шампунь, восстановление и защита",
+    "uz": "Shampun, tiklash va himoya"
+   },
+   "description": {
+    "en": "Repair & protect shampoo — quality product.",
+    "ru": "Шампунь, восстановление и защита — качественный продукт.",
+    "uz": "Shampun, tiklash va himoya — sifatli mahsulot."
+   },
+   "price": 39900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 16,
+   "section": {
+    "id": 16,
+    "createdAt": "2026-12-16T04:20:28.986Z",
+    "updatedAt": "2026-12-16T04:20:28.986Z",
+    "slug": "gigiyena",
+    "name": {
+     "en": "Personal care",
+     "ru": "Личная гигиена",
+     "uz": "Shaxsiy gigiyena"
+    },
+    "type": "zone",
+    "color": "#9c27b0",
+    "x": 2,
+    "y": 13,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 15
+   },
+   "shelf": "A-2",
+   "size": "400 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 50,
+   "minStock": 20,
+   "categoryId": 22,
+   "category": {
+    "id": 22,
+    "createdAt": "2026-12-16T04:20:28.809Z",
+    "updatedAt": "2026-12-16T04:20:28.809Z",
+    "slug": "gigiyena",
+    "name": {
+     "en": "Personal care",
+     "ru": "Личная гигиена",
+     "uz": "Shaxsiy gigiyena"
+    },
+    "image": null,
+    "color": "#9c27b0",
+    "icon": "soap",
+    "parentId": null,
+    "sortOrder": 10,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 51,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "tish-pastasi",
+   "name": {
+    "en": "Max White toothpaste",
+    "ru": "Зубная паста Max White",
+    "uz": "Tish pastasi Max White"
+   },
+   "description": {
+    "en": "Max White toothpaste — quality product.",
+    "ru": "Зубная паста Max White — качественный продукт.",
+    "uz": "Tish pastasi Max White — sifatli mahsulot."
+   },
+   "price": 24900,
+   "oldPrice": 28900,
+   "discountPercent": 14,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 16,
+   "section": {
+    "id": 16,
+    "createdAt": "2026-12-16T04:20:28.986Z",
+    "updatedAt": "2026-12-16T04:20:28.986Z",
+    "slug": "gigiyena",
+    "name": {
+     "en": "Personal care",
+     "ru": "Личная гигиена",
+     "uz": "Shaxsiy gigiyena"
+    },
+    "type": "zone",
+    "color": "#9c27b0",
+    "x": 2,
+    "y": 13,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 15
+   },
+   "shelf": "A-1",
+   "size": "100 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 80,
+   "minStock": 20,
+   "categoryId": 22,
+   "category": {
+    "id": 22,
+    "createdAt": "2026-12-16T04:20:28.809Z",
+    "updatedAt": "2026-12-16T04:20:28.809Z",
+    "slug": "gigiyena",
+    "name": {
+     "en": "Personal care",
+     "ru": "Личная гигиена",
+     "uz": "Shaxsiy gigiyena"
+    },
+    "image": null,
+    "color": "#9c27b0",
+    "icon": "soap",
+    "parentId": null,
+    "sortOrder": 10,
+    "isActive": true
+   },
+   "brandId": 8,
+   "brand": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Colgate",
+    "slug": "colgate",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 50,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "anor-sharbati",
+   "name": {
+    "en": "Pomegranate juice",
+    "ru": "Сок гранатовый",
+    "uz": "Anor sharbati"
+   },
+   "description": {
+    "en": "Pomegranate juice — quality product.",
+    "ru": "Сок гранатовый — качественный продукт.",
+    "uz": "Anor sharbati — sifatli mahsulot."
+   },
+   "price": 32900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 14,
+   "section": {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.973Z",
+    "updatedAt": "2026-12-16T04:20:28.973Z",
+    "slug": "sharbatlar",
+    "name": {
+     "en": "Juices",
+     "ru": "Соки",
+     "uz": "Sharbatlar"
+    },
+    "type": "zone",
+    "color": "#ff5722",
+    "x": 25,
+    "y": 14,
+    "width": 4,
+    "height": 3,
+    "sortOrder": 13
+   },
+   "shelf": "A-2",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 21,
+   "category": {
+    "id": 21,
+    "createdAt": "2026-12-16T04:20:28.802Z",
+    "updatedAt": "2026-12-16T04:20:28.802Z",
+    "slug": "sharbatlar",
+    "name": {
+     "en": "Juices",
+     "ru": "Соки",
+     "uz": "Sharbatlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 49,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "olma-sharbati",
+   "name": {
+    "en": "Apple juice",
+    "ru": "Сок яблочный",
+    "uz": "Olma sharbati"
+   },
+   "description": {
+    "en": "Apple juice — quality product.",
+    "ru": "Сок яблочный — качественный продукт.",
+    "uz": "Olma sharbati — sifatli mahsulot."
+   },
+   "price": 15900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 14,
+   "section": {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.973Z",
+    "updatedAt": "2026-12-16T04:20:28.973Z",
+    "slug": "sharbatlar",
+    "name": {
+     "en": "Juices",
+     "ru": "Соки",
+     "uz": "Sharbatlar"
+    },
+    "type": "zone",
+    "color": "#ff5722",
+    "x": 25,
+    "y": 14,
+    "width": 4,
+    "height": 3,
+    "sortOrder": 13
+   },
+   "shelf": "A-1",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 90,
+   "minStock": 20,
+   "categoryId": 21,
+   "category": {
+    "id": 21,
+    "createdAt": "2026-12-16T04:20:28.802Z",
+    "updatedAt": "2026-12-16T04:20:28.802Z",
+    "slug": "sharbatlar",
+    "name": {
+     "en": "Juices",
+     "ru": "Соки",
+     "uz": "Sharbatlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 48,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:12:06.572Z",
+   "slug": "red-bull",
+   "name": {
+    "en": "Red Bull energy drink",
+    "ru": "Энергетический напиток Red Bull",
+    "uz": "Energetik ichimlik Red Bull"
+   },
+   "description": {
+    "en": "Red Bull energy drink — quality product.",
+    "ru": "Энергетический напиток Red Bull — качественный продукт.",
+    "uz": "Energetik ichimlik Red Bull — sifatli mahsulot."
+   },
+   "price": 17900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "kassada_arzon",
+   "promoLabel": {
+    "uz": "Kassada arzon!",
+    "ru": "Дешевле на кассе!",
+    "en": "Cheaper at checkout!"
+   },
+   "weightStep": 1,
+   "sectionId": 13,
+   "section": {
+    "id": 13,
+    "createdAt": "2026-12-16T04:20:28.966Z",
+    "updatedAt": "2026-12-16T04:20:28.966Z",
+    "slug": "energetiklar",
+    "name": {
+     "en": "Energy drinks & iced tea",
+     "ru": "Энергетики и холодный чай",
+     "uz": "Energetiklar va sovuq choy"
+    },
+    "type": "zone",
+    "color": "#f44336",
+    "x": 20,
+    "y": 14,
+    "width": 4,
+    "height": 3,
+    "sortOrder": 12
+   },
+   "shelf": "A-1",
+   "size": "250 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 116,
+   "minStock": 20,
+   "categoryId": 20,
+   "category": {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:28.796Z",
+    "updatedAt": "2026-12-16T04:20:28.796Z",
+    "slug": "energetiklar",
+    "name": {
+     "en": "Energy drinks & iced tea",
+     "ru": "Энергетики и холодный чай",
+     "uz": "Energetiklar va sovuq choy"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": 6,
+   "brand": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Red Bull",
+    "slug": "red-bull",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 47,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:12:11.572Z",
+   "slug": "coca-cola-1-5",
+   "name": {
+    "en": "Coca-Cola",
+    "ru": "Coca-Cola",
+    "uz": "Coca-Cola"
+   },
+   "description": {
+    "en": "Coca-Cola — quality product.",
+    "ru": "Coca-Cola — качественный продукт.",
+    "uz": "Coca-Cola — sifatli mahsulot."
+   },
+   "price": 13900,
+   "oldPrice": 15900,
+   "discountPercent": 13,
+   "unit": "piece",
+   "promoType": "one_plus_one",
+   "promoLabel": {
+    "uz": "Aksiya 1+1",
+    "ru": "Акция 1+1",
+    "en": "1+1 deal"
+   },
+   "weightStep": 1,
+   "sectionId": 15,
+   "section": {
+    "id": 15,
+    "createdAt": "2026-12-16T04:20:28.980Z",
+    "updatedAt": "2026-12-16T04:20:28.980Z",
+    "slug": "ichimliklar",
+    "name": {
+     "en": "Water & drinks",
+     "ru": "Вода и напитки",
+     "uz": "Suv va ichimliklar"
+    },
+    "type": "zone",
+    "color": "#2196f3",
+    "x": 30,
+    "y": 10,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 14
+   },
+   "shelf": "A-2",
+   "size": "1.5 l",
+   "barcode": null,
+   "images": [],
+   "stock": 244,
+   "minStock": 20,
+   "categoryId": 19,
+   "category": {
+    "id": 19,
+    "createdAt": "2026-12-16T04:20:28.789Z",
+    "updatedAt": "2026-12-16T04:20:28.789Z",
+    "slug": "gazlangan",
+    "name": {
+     "en": "Water & soft drinks",
+     "ru": "Вода и газировка",
+     "uz": "Suv va gazlangan ichimliklar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": 7,
+   "brand": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Coca-Cola",
+    "slug": "coca-cola",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 46,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "mineral-suv-gaz",
+   "name": {
+    "en": "Sparkling mineral water",
+    "ru": "Вода минеральная газированная",
+    "uz": "Mineral suv, gazlangan"
+   },
+   "description": {
+    "en": "Sparkling mineral water — quality product.",
+    "ru": "Вода минеральная газированная — качественный продукт.",
+    "uz": "Mineral suv, gazlangan — sifatli mahsulot."
+   },
+   "price": 4900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 15,
+   "section": {
+    "id": 15,
+    "createdAt": "2026-12-16T04:20:28.980Z",
+    "updatedAt": "2026-12-16T04:20:28.980Z",
+    "slug": "ichimliklar",
+    "name": {
+     "en": "Water & drinks",
+     "ru": "Вода и напитки",
+     "uz": "Suv va ichimliklar"
+    },
+    "type": "zone",
+    "color": "#2196f3",
+    "x": 30,
+    "y": 10,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 14
+   },
+   "shelf": "A-1",
+   "size": "1.5 l",
+   "barcode": null,
+   "images": [],
+   "stock": 300,
+   "minStock": 20,
+   "categoryId": 19,
+   "category": {
+    "id": 19,
+    "createdAt": "2026-12-16T04:20:28.789Z",
+    "updatedAt": "2026-12-16T04:20:28.789Z",
+    "slug": "gazlangan",
+    "name": {
+     "en": "Water & soft drinks",
+     "ru": "Вода и газировка",
+     "uz": "Suv va gazlangan ichimliklar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 45,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:48.473Z",
+   "slug": "yongoqli-holva",
+   "name": {
+    "en": "Walnut halva",
+    "ru": "Халва с грецким орехом",
+    "uz": "Yongʻoqli holva"
+   },
+   "description": {
+    "en": "Walnut halva — quality product.",
+    "ru": "Халва с грецким орехом — качественный продукт.",
+    "uz": "Yongʻoqli holva — sifatli mahsulot."
+   },
+   "price": 38900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 11,
+   "section": {
+    "id": 11,
+    "createdAt": "2026-12-16T04:20:28.918Z",
+    "updatedAt": "2026-12-16T04:20:28.918Z",
+    "slug": "shokolad",
+    "name": {
+     "en": "Chocolate & sweets",
+     "ru": "Шоколад и сладости",
+     "uz": "Shokolad va shirinliklar"
+    },
+    "type": "zone",
+    "color": "#e91e63",
+    "x": 25,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 10
+   },
+   "shelf": "A-3",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 30,
+   "minStock": 10,
+   "categoryId": 16,
+   "category": {
+    "id": 16,
+    "createdAt": "2026-12-16T04:20:28.770Z",
+    "updatedAt": "2026-12-16T04:20:28.770Z",
+    "slug": "shirinliklar",
+    "name": {
+     "en": "Sweets",
+     "ru": "Сладости",
+     "uz": "Shirinliklar"
+    },
+    "image": null,
+    "color": "#e91e63",
+    "icon": "candy",
+    "parentId": null,
+    "sortOrder": 7,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 44,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "findiqli-pasta",
+   "name": {
+    "en": "Hazelnut cocoa spread",
+    "ru": "Паста ореховая с какао",
+    "uz": "Findiqli kakao pastasi"
+   },
+   "description": {
+    "en": "Hazelnut cocoa spread — quality product.",
+    "ru": "Паста ореховая с какао — качественный продукт.",
+    "uz": "Findiqli kakao pastasi — sifatli mahsulot."
+   },
+   "price": 49900,
+   "oldPrice": 56900,
+   "discountPercent": 12,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 11,
+   "section": {
+    "id": 11,
+    "createdAt": "2026-12-16T04:20:28.918Z",
+    "updatedAt": "2026-12-16T04:20:28.918Z",
+    "slug": "shokolad",
+    "name": {
+     "en": "Chocolate & sweets",
+     "ru": "Шоколад и сладости",
+     "uz": "Shokolad va shirinliklar"
+    },
+    "type": "zone",
+    "color": "#e91e63",
+    "x": 25,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 10
+   },
+   "shelf": "A-2",
+   "size": "350 g",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 16,
+   "category": {
+    "id": 16,
+    "createdAt": "2026-12-16T04:20:28.770Z",
+    "updatedAt": "2026-12-16T04:20:28.770Z",
+    "slug": "shirinliklar",
+    "name": {
+     "en": "Sweets",
+     "ru": "Сладости",
+     "uz": "Shirinliklar"
+    },
+    "image": null,
+    "color": "#e91e63",
+    "icon": "candy",
+    "parentId": null,
+    "sortOrder": 7,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 43,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "sutli-shokolad",
+   "name": {
+    "en": "Milk chocolate",
+    "ru": "Шоколад молочный",
+    "uz": "Sutli shokolad"
+   },
+   "description": {
+    "en": "Milk chocolate — quality product.",
+    "ru": "Шоколад молочный — качественный продукт.",
+    "uz": "Sutli shokolad — sifatli mahsulot."
+   },
+   "price": 16900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "kassada_arzon",
+   "promoLabel": {
+    "uz": "Kassada arzon!",
+    "ru": "Дешевле на кассе!",
+    "en": "Cheaper at checkout!"
+   },
+   "weightStep": 1,
+   "sectionId": 11,
+   "section": {
+    "id": 11,
+    "createdAt": "2026-12-16T04:20:28.918Z",
+    "updatedAt": "2026-12-16T04:20:28.918Z",
+    "slug": "shokolad",
+    "name": {
+     "en": "Chocolate & sweets",
+     "ru": "Шоколад и сладости",
+     "uz": "Shokolad va shirinliklar"
+    },
+    "type": "zone",
+    "color": "#e91e63",
+    "x": 25,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 10
+   },
+   "shelf": "A-1",
+   "size": "90 g",
+   "barcode": null,
+   "images": [],
+   "stock": 150,
+   "minStock": 20,
+   "categoryId": 16,
+   "category": {
+    "id": 16,
+    "createdAt": "2026-12-16T04:20:28.770Z",
+    "updatedAt": "2026-12-16T04:20:28.770Z",
+    "slug": "shirinliklar",
+    "name": {
+     "en": "Sweets",
+     "ru": "Сладости",
+     "uz": "Shirinliklar"
+    },
+    "image": null,
+    "color": "#e91e63",
+    "icon": "candy",
+    "parentId": null,
+    "sortOrder": 7,
+    "isActive": true
+   },
+   "brandId": 1,
+   "brand": {
+    "id": 1,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Nestle",
+    "slug": "nestle",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 42,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "qahva-3in1",
+   "name": {
+    "en": "3-in-1 coffee drink",
+    "ru": "Кофейный напиток 3 в 1",
+    "uz": "3 in 1 qahva ichimligi"
+   },
+   "description": {
+    "en": "3-in-1 coffee drink — quality product.",
+    "ru": "Кофейный напиток 3 в 1 — качественный продукт.",
+    "uz": "3 in 1 qahva ichimligi — sifatli mahsulot."
+   },
+   "price": 2500,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "one_plus_one",
+   "promoLabel": {
+    "uz": "Aksiya 1+1",
+    "ru": "Акция 1+1",
+    "en": "1+1 deal"
+   },
+   "weightStep": 1,
+   "sectionId": 10,
+   "section": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.910Z",
+    "updatedAt": "2026-12-16T04:20:28.910Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "type": "zone",
+    "color": "#8d6e63",
+    "x": 20,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 9
+   },
+   "shelf": "A-3",
+   "size": "20 g",
+   "barcode": null,
+   "images": [],
+   "stock": 500,
+   "minStock": 20,
+   "categoryId": 15,
+   "category": {
+    "id": 15,
+    "createdAt": "2026-12-16T04:20:28.764Z",
+    "updatedAt": "2026-12-16T04:20:28.764Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "image": null,
+    "color": "#8d6e63",
+    "icon": "cup",
+    "parentId": null,
+    "sortOrder": 6,
+    "isActive": true
+   },
+   "brandId": 1,
+   "brand": {
+    "id": 1,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Nestle",
+    "slug": "nestle",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 41,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kok-choy-zira",
+   "name": {
+    "en": "Zira Chinese green tea",
+    "ru": "Чай зелёный китайский «Зира»",
+    "uz": "Xitoy koʻk choyi «Zira»"
+   },
+   "description": {
+    "en": "Zira Chinese green tea — quality product.",
+    "ru": "Чай зелёный китайский «Зира» — качественный продукт.",
+    "uz": "Xitoy koʻk choyi «Zira» — sifatli mahsulot."
+   },
+   "price": 18900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 10,
+   "section": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.910Z",
+    "updatedAt": "2026-12-16T04:20:28.910Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "type": "zone",
+    "color": "#8d6e63",
+    "x": 20,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 9
+   },
+   "shelf": "A-2",
+   "size": "100 g",
+   "barcode": null,
+   "images": [],
+   "stock": 100,
+   "minStock": 20,
+   "categoryId": 15,
+   "category": {
+    "id": 15,
+    "createdAt": "2026-12-16T04:20:28.764Z",
+    "updatedAt": "2026-12-16T04:20:28.764Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "image": null,
+    "color": "#8d6e63",
+    "icon": "cup",
+    "parentId": null,
+    "sortOrder": 6,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 40,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "qora-choy-ahmad",
+   "name": {
+    "en": "Black tea, 100 bags",
+    "ru": "Чай чёрный, 100 пакетиков",
+    "uz": "Qora choy, 100 paketcha"
+   },
+   "description": {
+    "en": "Black tea, 100 bags — quality product.",
+    "ru": "Чай чёрный, 100 пакетиков — качественный продукт.",
+    "uz": "Qora choy, 100 paketcha — sifatli mahsulot."
+   },
+   "price": 42900,
+   "oldPrice": 47900,
+   "discountPercent": 10,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 10,
+   "section": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.910Z",
+    "updatedAt": "2026-12-16T04:20:28.910Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "type": "zone",
+    "color": "#8d6e63",
+    "x": 20,
+    "y": 7,
+    "width": 4,
+    "height": 6,
+    "sortOrder": 9
+   },
+   "shelf": "A-1",
+   "size": "200 g",
+   "barcode": null,
+   "images": [],
+   "stock": 90,
+   "minStock": 20,
+   "categoryId": 15,
+   "category": {
+    "id": 15,
+    "createdAt": "2026-12-16T04:20:28.764Z",
+    "updatedAt": "2026-12-16T04:20:28.764Z",
+    "slug": "choy-qahva",
+    "name": {
+     "en": "Tea & coffee",
+     "ru": "Чай и кофе",
+     "uz": "Choy va qahva"
+    },
+    "image": null,
+    "color": "#8d6e63",
+    "icon": "cup",
+    "parentId": null,
+    "sortOrder": 6,
+    "isActive": true
+   },
+   "brandId": 5,
+   "brand": {
+    "id": 5,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Ahmad Tea",
+    "slug": "ahmad-tea",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 39,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "soya-sousi",
+   "name": {
+    "en": "Classic soy sauce",
+    "ru": "Соус соевый классический",
+    "uz": "Klassik soya sousi"
+   },
+   "description": {
+    "en": "Classic soy sauce — quality product.",
+    "ru": "Соус соевый классический — качественный продукт.",
+    "uz": "Klassik soya sousi — sifatli mahsulot."
+   },
+   "price": 17900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "C-1",
+   "size": "250 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 80,
+   "minStock": 20,
+   "categoryId": 11,
+   "category": {
+    "id": 11,
+    "createdAt": "2026-12-16T04:20:28.737Z",
+    "updatedAt": "2026-12-16T04:20:28.737Z",
+    "slug": "bakaleya",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "image": null,
+    "color": "#c9a227",
+    "icon": "grain",
+    "parentId": null,
+    "sortOrder": 5,
+    "isActive": true
+   },
+   "brandId": 4,
+   "brand": {
+    "id": 4,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Sen Soy",
+    "slug": "sen-soy",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 38,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "zaytun-yogi",
+   "name": {
+    "en": "Cold-pressed olive oil",
+    "ru": "Масло оливковое холодного отжима",
+    "uz": "Sovuq siqilgan zaytun yogʻi"
+   },
+   "description": {
+    "en": "Cold-pressed olive oil — quality product.",
+    "ru": "Масло оливковое холодного отжима — качественный продукт.",
+    "uz": "Sovuq siqilgan zaytun yogʻi — sifatli mahsulot."
+   },
+   "price": 119000,
+   "oldPrice": 135000,
+   "discountPercent": 12,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "B-4",
+   "size": "500 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 30,
+   "minStock": 20,
+   "categoryId": 13,
+   "category": {
+    "id": 13,
+    "createdAt": "2026-12-16T04:20:28.752Z",
+    "updatedAt": "2026-12-16T04:20:28.752Z",
+    "slug": "yog",
+    "name": {
+     "en": "Cooking oil",
+     "ru": "Растительное масло",
+     "uz": "Oʻsimlik yogʻi"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 37,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kungaboqar-yogi",
+   "name": {
+    "en": "Sunflower oil",
+    "ru": "Масло подсолнечное",
+    "uz": "Kungaboqar yogʻi"
+   },
+   "description": {
+    "en": "Sunflower oil — quality product.",
+    "ru": "Масл�� подсолнечное — качественный продукт.",
+    "uz": "Kungaboqar yogʻi — sifatli mahsulot."
+   },
+   "price": 21900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "narxiga_javob",
+   "promoLabel": {
+    "uz": "Narxiga javob!",
+    "ru": "Ответ на цену!",
+    "en": "Price match!"
+   },
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "B-3",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 200,
+   "minStock": 20,
+   "categoryId": 13,
+   "category": {
+    "id": 13,
+    "createdAt": "2026-12-16T04:20:28.752Z",
+    "updatedAt": "2026-12-16T04:20:28.752Z",
+    "slug": "yog",
+    "name": {
+     "en": "Cooking oil",
+     "ru": "Растительное масло",
+     "uz": "Oʻsimlik yogʻi"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 36,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "penne-rigate",
+   "name": {
+    "en": "Penne Rigate",
+    "ru": "Макароны Пенне Ригате",
+    "uz": "Penne Rigate makaroni"
+   },
+   "description": {
+    "en": "Penne Rigate — quality product.",
+    "ru": "Макароны Пенне Ригате — качественный продукт.",
+    "uz": "Penne Rigate makaroni — sifatli mahsulot."
+   },
+   "price": 15900,
+   "oldPrice": 18900,
+   "discountPercent": 16,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "B-2",
+   "size": "400 g",
+   "barcode": null,
+   "images": [],
+   "stock": 120,
+   "minStock": 20,
+   "categoryId": 12,
+   "category": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.745Z",
+    "updatedAt": "2026-12-16T04:20:28.745Z",
+    "slug": "guruch-makaron",
+    "name": {
+     "en": "Rice & pasta",
+     "ru": "Рис и макароны",
+     "uz": "Guruch va makaron"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 35,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "basmati",
+   "name": {
+    "en": "Basmati rice",
+    "ru": "Рис басмати",
+    "uz": "Basmati guruchi"
+   },
+   "description": {
+    "en": "Basmati rice — quality product.",
+    "ru": "Рис басмати — качественный продукт.",
+    "uz": "Basmati guruchi — sifatli mahsulot."
+   },
+   "price": 42900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "B-1",
+   "size": "1 kg",
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 20,
+   "categoryId": 12,
+   "category": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.745Z",
+    "updatedAt": "2026-12-16T04:20:28.745Z",
+    "slug": "guruch-makaron",
+    "name": {
+     "en": "Rice & pasta",
+     "ru": "Рис и макароны",
+     "uz": "Guruch va makaron"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 34,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:48.871Z",
+   "slug": "lazer-guruch",
+   "name": {
+    "en": "Lazer rice",
+    "ru": "Рис Лазер",
+    "uz": "Lazer guruchi"
+   },
+   "description": {
+    "en": "Lazer rice — quality product.",
+    "ru": "Рис Лазер — качественный продукт.",
+    "uz": "Lazer guruchi — sifatli mahsulot."
+   },
+   "price": 23900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "narxiga_javob",
+   "promoLabel": {
+    "uz": "Narxiga javob!",
+    "ru": "Ответ на цену!",
+    "en": "Price match!"
+   },
+   "weightStep": 0.5,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "A-4",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 400,
+   "minStock": 10,
+   "categoryId": 12,
+   "category": {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.745Z",
+    "updatedAt": "2026-12-16T04:20:28.745Z",
+    "slug": "guruch-makaron",
+    "name": {
+     "en": "Rice & pasta",
+     "ru": "Рис и макароны",
+     "uz": "Guruch va makaron"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 33,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "vanilli-plombir",
+   "name": {
+    "en": "Vanilla ice cream",
+    "ru": "Пломбир ванильный",
+    "uz": "Vanilli plombir"
+   },
+   "description": {
+    "en": "Vanilla ice cream — quality product.",
+    "ru": "Пломбир ванильный — качественный продукт.",
+    "uz": "Vanilli plombir — sifatli mahsulot."
+   },
+   "price": 8900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "one_plus_one",
+   "promoLabel": {
+    "uz": "Aksiya 1+1",
+    "ru": "Акция 1+1",
+    "en": "1+1 deal"
+   },
+   "weightStep": 1,
+   "sectionId": 8,
+   "section": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.898Z",
+    "updatedAt": "2026-12-16T04:20:28.898Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen",
+     "ru": "Заморозка",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "type": "zone",
+    "color": "#5bc0de",
+    "x": 30,
+    "y": 6,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 7
+   },
+   "shelf": "A-3",
+   "size": "80 g",
+   "barcode": null,
+   "images": [],
+   "stock": 100,
+   "minStock": 20,
+   "categoryId": 10,
+   "category": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.729Z",
+    "updatedAt": "2026-12-16T04:20:28.729Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen food",
+     "ru": "Замороженные продукты",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "image": null,
+    "color": "#5bc0de",
+    "icon": "snow",
+    "parentId": null,
+    "sortOrder": 4,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 32,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "chuchvara",
+   "name": {
+    "en": "Hand-made dumplings",
+    "ru": "Чучвара ручной лепки",
+    "uz": "Qoʻlda tugilgan chuchvara"
+   },
+   "description": {
+    "en": "Hand-made dumplings — quality product.",
+    "ru": "Чучвара ручной лепки — качественный продукт.",
+    "uz": "Qoʻlda tugilgan chuchvara — sifatli mahsulot."
+   },
+   "price": 44900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 8,
+   "section": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.898Z",
+    "updatedAt": "2026-12-16T04:20:28.898Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen",
+     "ru": "Заморозка",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "type": "zone",
+    "color": "#5bc0de",
+    "x": 30,
+    "y": 6,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 7
+   },
+   "shelf": "A-2",
+   "size": "1 kg",
+   "barcode": null,
+   "images": [],
+   "stock": 30,
+   "minStock": 20,
+   "categoryId": 10,
+   "category": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.729Z",
+    "updatedAt": "2026-12-16T04:20:28.729Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen food",
+     "ru": "Замороженные продукты",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "image": null,
+    "color": "#5bc0de",
+    "icon": "snow",
+    "parentId": null,
+    "sortOrder": 4,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 31,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "gosht-manti",
+   "name": {
+    "en": "Manti with meat",
+    "ru": "Манты с мясом",
+    "uz": "Goʻshtli manti"
+   },
+   "description": {
+    "en": "Manti with meat — quality product.",
+    "ru": "Манты с мясом — качественный продукт.",
+    "uz": "Goʻshtli manti — sifatli mahsulot."
+   },
+   "price": 39900,
+   "oldPrice": 45900,
+   "discountPercent": 13,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 8,
+   "section": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.898Z",
+    "updatedAt": "2026-12-16T04:20:28.898Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen",
+     "ru": "Заморозка",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "type": "zone",
+    "color": "#5bc0de",
+    "x": 30,
+    "y": 6,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 7
+   },
+   "shelf": "A-1",
+   "size": "800 g",
+   "barcode": null,
+   "images": [],
+   "stock": 35,
+   "minStock": 20,
+   "categoryId": 10,
+   "category": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.729Z",
+    "updatedAt": "2026-12-16T04:20:28.729Z",
+    "slug": "muzlatilgan",
+    "name": {
+     "en": "Frozen food",
+     "ru": "Замороженные продукты",
+     "uz": "Muzlatilgan mahsulotlar"
+    },
+    "image": null,
+    "color": "#5bc0de",
+    "icon": "snow",
+    "parentId": null,
+    "sortOrder": 4,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 30,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "toy-oshi",
+   "name": {
+    "en": "Wedding plov, 1 portion",
+    "ru": "Плов свадебный, 1 порция",
+    "uz": "Toʻy oshi, 1 porsiya"
+   },
+   "description": {
+    "en": "Wedding plov, 1 portion — quality product.",
+    "ru": "Плов свадебный, 1 порция — качественный продукт.",
+    "uz": "Toʻy oshi, 1 porsiya — sifatli mahsulot."
+   },
+   "price": 34900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "A-3",
+   "size": "400 g",
+   "barcode": null,
+   "images": [],
+   "stock": 25,
+   "minStock": 20,
+   "categoryId": 14,
+   "category": {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.758Z",
+    "updatedAt": "2026-12-16T04:20:28.758Z",
+    "slug": "tayyor-taomlar",
+    "name": {
+     "en": "Salads & ready meals",
+     "ru": "Салаты и готовая еда",
+     "uz": "Salatlar va tayyor taomlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 29,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:33:04.312Z",
+   "slug": "sezar-salati",
+   "name": {
+    "en": "Caesar salad",
+    "ru": "Салат Цезарь",
+    "uz": "Sezar salati"
+   },
+   "description": {
+    "en": "Caesar salad — quality product.",
+    "ru": "Салат Цезарь — качественный продукт.",
+    "uz": "Sezar salati — sifatli mahsulot."
+   },
+   "price": 29900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "A-2",
+   "size": "250 g",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 14,
+   "category": {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.758Z",
+    "updatedAt": "2026-12-16T04:20:28.758Z",
+    "slug": "tayyor-taomlar",
+    "name": {
+     "en": "Salads & ready meals",
+     "ru": "Салаты и готовая еда",
+     "uz": "Salatlar va tayyor taomlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 28,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:33:04.312Z",
+   "slug": "olivye-salati",
+   "name": {
+    "en": "Olivier salad",
+    "ru": "Салат Оливье",
+    "uz": "Olivye salati"
+   },
+   "description": {
+    "en": "Olivier salad — quality product.",
+    "ru": "Салат Оливье — качественный продукт.",
+    "uz": "Olivye salati — sifatli mahsulot."
+   },
+   "price": 19900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 9,
+   "section": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.904Z",
+    "updatedAt": "2026-12-16T04:20:28.904Z",
+    "slug": "oziq-ovqat",
+    "name": {
+     "en": "Pantry",
+     "ru": "Бакалея",
+     "uz": "Oziq-ovqat"
+    },
+    "type": "zone",
+    "color": "#c9a227",
+    "x": 12,
+    "y": 7,
+    "width": 6,
+    "height": 6,
+    "sortOrder": 8
+   },
+   "shelf": "A-1",
+   "size": "300 g",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 14,
+   "category": {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.758Z",
+    "updatedAt": "2026-12-16T04:20:28.758Z",
+    "slug": "tayyor-taomlar",
+    "name": {
+     "en": "Salads & ready meals",
+     "ru": "Салаты и готовая еда",
+     "uz": "Salatlar va tayyor taomlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 27,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "sutli-sosiska",
+   "name": {
+    "en": "Milk frankfurters",
+    "ru": "Сосиски молочные",
+    "uz": "Sutli sosiska"
+   },
+   "description": {
+    "en": "Milk frankfurters — quality product.",
+    "ru": "Сосиски молочные — качественный продукт.",
+    "uz": "Sutli sosiska — sifatli mahsulot."
+   },
+   "price": 36900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 7,
+   "section": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.892Z",
+    "updatedAt": "2026-12-16T04:20:28.892Z",
+    "slug": "gosht",
+    "name": {
+     "en": "Meat",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "type": "zone",
+    "color": "#d9534f",
+    "x": 30,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 6
+   },
+   "shelf": "A-4",
+   "size": "450 g",
+   "barcode": null,
+   "images": [],
+   "stock": 55,
+   "minStock": 20,
+   "categoryId": 9,
+   "category": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.722Z",
+    "updatedAt": "2026-12-16T04:20:28.722Z",
+    "slug": "gosht-kolbasa",
+    "name": {
+     "en": "Meat & sausages",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "image": null,
+    "color": "#d9534f",
+    "icon": "meat",
+    "parentId": null,
+    "sortOrder": 3,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 26,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "doktor-kolbasa",
+   "name": {
+    "en": "Doktorskaya sausage",
+    "ru": "Колбаса Докторская",
+    "uz": "Doktor kolbasasi"
+   },
+   "description": {
+    "en": "Doktorskaya sausage — quality product.",
+    "ru": "Колбаса Докторская — качественный продукт.",
+    "uz": "Doktor kolbasasi — sifatli mahsulot."
+   },
+   "price": 42900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 7,
+   "section": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.892Z",
+    "updatedAt": "2026-12-16T04:20:28.892Z",
+    "slug": "gosht",
+    "name": {
+     "en": "Meat",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "type": "zone",
+    "color": "#d9534f",
+    "x": 30,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 6
+   },
+   "shelf": "A-3",
+   "size": "500 g",
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 20,
+   "categoryId": 9,
+   "category": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.722Z",
+    "updatedAt": "2026-12-16T04:20:28.722Z",
+    "slug": "gosht-kolbasa",
+    "name": {
+     "en": "Meat & sausages",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "image": null,
+    "color": "#d9534f",
+    "icon": "meat",
+    "parentId": null,
+    "sortOrder": 3,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 25,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:49.166Z",
+   "slug": "mol-goshti-qiyma",
+   "name": {
+    "en": "Minced beef",
+    "ru": "Фарш говяжий",
+    "uz": "Mol goʻshti qiymasi"
+   },
+   "description": {
+    "en": "Minced beef — quality product.",
+    "ru": "Фарш говяжий — качественный продукт.",
+    "uz": "Mol goʻshti qiymasi — sifatli mahsulot."
+   },
+   "price": 98000,
+   "oldPrice": 105000,
+   "discountPercent": 7,
+   "unit": "kg",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 0.5,
+   "sectionId": 7,
+   "section": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.892Z",
+    "updatedAt": "2026-12-16T04:20:28.892Z",
+    "slug": "gosht",
+    "name": {
+     "en": "Meat",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "type": "zone",
+    "color": "#d9534f",
+    "x": 30,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 6
+   },
+   "shelf": "A-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 10,
+   "categoryId": 9,
+   "category": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.722Z",
+    "updatedAt": "2026-12-16T04:20:28.722Z",
+    "slug": "gosht-kolbasa",
+    "name": {
+     "en": "Meat & sausages",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "image": null,
+    "color": "#d9534f",
+    "icon": "meat",
+    "parentId": null,
+    "sortOrder": 3,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 24,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:49.448Z",
+   "slug": "tovuq-filesi",
+   "name": {
+    "en": "Chicken breast fillet",
+    "ru": "Филе куриной грудки",
+    "uz": "Tovuq koʻkragi filesi"
+   },
+   "description": {
+    "en": "Chicken breast fillet — quality product.",
+    "ru": "Филе куриной грудки — качественный продукт.",
+    "uz": "Tovuq koʻkragi filesi — sifatli mahsulot."
+   },
+   "price": 54900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 7,
+   "section": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.892Z",
+    "updatedAt": "2026-12-16T04:20:28.892Z",
+    "slug": "gosht",
+    "name": {
+     "en": "Meat",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "type": "zone",
+    "color": "#d9534f",
+    "x": 30,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 6
+   },
+   "shelf": "A-1",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 70,
+   "minStock": 10,
+   "categoryId": 9,
+   "category": {
+    "id": 9,
+    "createdAt": "2026-12-16T04:20:28.722Z",
+    "updatedAt": "2026-12-16T04:20:28.722Z",
+    "slug": "gosht-kolbasa",
+    "name": {
+     "en": "Meat & sausages",
+     "ru": "Мясо и колбасы",
+     "uz": "Goʻsht va kolbasa"
+    },
+    "image": null,
+    "color": "#d9534f",
+    "icon": "meat",
+    "parentId": null,
+    "sortOrder": 3,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 23,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "bedana-tuxumi",
+   "name": {
+    "en": "Quail eggs",
+    "ru": "Яйца перепелиные",
+    "uz": "Bedana tuxumi"
+   },
+   "description": {
+    "en": "Quail eggs — quality product.",
+    "ru": "Яйца перепелиные — качественный продукт.",
+    "uz": "Bedana tuxumi — sifatli mahsulot."
+   },
+   "price": 15900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "C-2",
+   "size": "20 dona",
+   "barcode": null,
+   "images": [],
+   "stock": 50,
+   "minStock": 20,
+   "categoryId": 8,
+   "category": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.715Z",
+    "updatedAt": "2026-12-16T04:20:28.715Z",
+    "slug": "tuxum",
+    "name": {
+     "en": "Eggs",
+     "ru": "Яйца",
+     "uz": "Tuxum"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 22,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "tuxum-jigarrang-10",
+   "name": {
+    "en": "Brown chicken eggs",
+    "ru": "Яйца куриные коричневые",
+    "uz": "Jigarrang tovuq tuxumlari"
+   },
+   "description": {
+    "en": "Brown chicken eggs — quality product.",
+    "ru": "Яйца куриные коричневые — качеств��нный продукт.",
+    "uz": "Jigarrang tovuq tuxumlari — sifatli mahsulot."
+   },
+   "price": 18900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "C-1",
+   "size": "10 dona",
+   "barcode": null,
+   "images": [],
+   "stock": 150,
+   "minStock": 20,
+   "categoryId": 8,
+   "category": {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.715Z",
+    "updatedAt": "2026-12-16T04:20:28.715Z",
+    "slug": "tuxum",
+    "name": {
+     "en": "Eggs",
+     "ru": "Яйца",
+     "uz": "Tuxum"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 2,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 21,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "motsarella-45",
+   "name": {
+    "en": "Mozzarella 45%",
+    "ru": "Моцарелла 45%",
+    "uz": "Motsarella 45%"
+   },
+   "description": {
+    "en": "Mozzarella 45% — quality product.",
+    "ru": "Моцарелла 45% — качественный продукт.",
+    "uz": "Motsarella 45% — sifatli mahsulot."
+   },
+   "price": 32900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "B-4",
+   "size": "250 g",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 7,
+   "category": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.708Z",
+    "updatedAt": "2026-12-16T04:20:28.708Z",
+    "slug": "pishloq",
+    "name": {
+     "en": "Cheese",
+     "ru": "Сыр",
+     "uz": "Pishloq"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 20,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:49.864Z",
+   "slug": "maasdam-45",
+   "name": {
+    "en": "Maasdam cheese 45%",
+    "ru": "Сыр Маасдам 45%",
+    "uz": "Maasdam pishlogʻi 45%"
+   },
+   "description": {
+    "en": "Maasdam cheese 45% — quality product.",
+    "ru": "Сыр Маасдам 45% — качественный продукт.",
+    "uz": "Maasdam pishlogʻi 45% — sifatli mahsulot."
+   },
+   "price": 139000,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "B-3",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 25,
+   "minStock": 10,
+   "categoryId": 7,
+   "category": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.708Z",
+    "updatedAt": "2026-12-16T04:20:28.708Z",
+    "slug": "pishloq",
+    "name": {
+     "en": "Cheese",
+     "ru": "Сыр",
+     "uz": "Pishloq"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 19,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:50.151Z",
+   "slug": "gouda-48",
+   "name": {
+    "en": "Gouda cheese 48%",
+    "ru": "Сыр Гауда 48%",
+    "uz": "Gauda pishlogʻi 48%"
+   },
+   "description": {
+    "en": "Gouda cheese 48% — quality product.",
+    "ru": "Сыр Гауда 48% — качественный продукт.",
+    "uz": "Gauda pishlogʻi 48% — sifatli mahsulot."
+   },
+   "price": 129000,
+   "oldPrice": 149000,
+   "discountPercent": 13,
+   "unit": "kg",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 0.5,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "B-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 30,
+   "minStock": 10,
+   "categoryId": 7,
+   "category": {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.708Z",
+    "updatedAt": "2026-12-16T04:20:28.708Z",
+    "slug": "pishloq",
+    "name": {
+     "en": "Cheese",
+     "ru": "Сыр",
+     "uz": "Pishloq"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 18,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "smetana-15",
+   "name": {
+    "en": "Sour cream 15%",
+    "ru": "Сметана 15%",
+    "uz": "Smetana 15%"
+   },
+   "description": {
+    "en": "Sour cream 15% — quality product.",
+    "ru": "Сметана 15% — качественный продукт.",
+    "uz": "Smetana 15% — sifatli mahsulot."
+   },
+   "price": 13900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "B-1",
+   "size": "400 g",
+   "barcode": null,
+   "images": [],
+   "stock": 70,
+   "minStock": 20,
+   "categoryId": 6,
+   "category": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": 2,
+   "brand": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Lactel",
+    "slug": "lactel",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 17,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "bodomli-ichimlik",
+   "name": {
+    "en": "Almond drink",
+    "ru": "Напиток миндальный",
+    "uz": "Bodomli ichimlik"
+   },
+   "description": {
+    "en": "Almond drink — quality product.",
+    "ru": "Напиток миндальный — качественный продукт.",
+    "uz": "Bodomli ichimlik — sifatli mahsulot."
+   },
+   "price": 34900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "A-4",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 25,
+   "minStock": 20,
+   "categoryId": 6,
+   "category": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 16,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "kefir-2-5",
+   "name": {
+    "en": "Kefir 2.5%",
+    "ru": "Кефир 2,5%",
+    "uz": "Kefir 2,5%"
+   },
+   "description": {
+    "en": "Kefir 2.5% — quality product.",
+    "ru": "Кефир 2,5% — качественный продукт.",
+    "uz": "Kefir 2,5% — sifatli mahsulot."
+   },
+   "price": 11900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "A-3",
+   "size": "900 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 90,
+   "minStock": 20,
+   "categoryId": 6,
+   "category": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": 2,
+   "brand": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Lactel",
+    "slug": "lactel",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 15,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "sut-2-5",
+   "name": {
+    "en": "Pasteurised milk 2.5%",
+    "ru": "Молоко пастеризованное 2,5%",
+    "uz": "Pasterizatsiyalangan sut 2,5%"
+   },
+   "description": {
+    "en": "Pasteurised milk 2.5% — quality product.",
+    "ru": "Молоко пастеризованное 2,5% — качественный продукт.",
+    "uz": "Pasterizatsiyalangan sut 2,5% — sifatli mahsulot."
+   },
+   "price": 12900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "A-2",
+   "size": "900 ml",
+   "barcode": null,
+   "images": [],
+   "stock": 100,
+   "minStock": 20,
+   "categoryId": 6,
+   "category": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": 2,
+   "brand": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Lactel",
+    "slug": "lactel",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 14,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:11:34.052Z",
+   "slug": "sut-3-2",
+   "name": {
+    "en": "Milk 3.2%",
+    "ru": "Молоко 3,2%",
+    "uz": "Sut 3,2%"
+   },
+   "description": {
+    "en": "Milk 3.2% — quality product.",
+    "ru": "Молоко 3,2% — качественный продукт.",
+    "uz": "Sut 3,2% — sifatli mahsulot."
+   },
+   "price": 14900,
+   "oldPrice": 17900,
+   "discountPercent": 17,
+   "unit": "piece",
+   "promoType": "narxiga_javob",
+   "promoLabel": {
+    "uz": "Narxiga javob!",
+    "ru": "Ответ на цену!",
+    "en": "Price match!"
+   },
+   "weightStep": 1,
+   "sectionId": 6,
+   "section": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.885Z",
+    "updatedAt": "2026-12-16T04:20:28.885Z",
+    "slug": "sut",
+    "name": {
+     "en": "Dairy",
+     "ru": "Молочные продукты",
+     "uz": "Sut mahsulotlari"
+    },
+    "type": "zone",
+    "color": "#4fa3e0",
+    "x": 20,
+    "y": 2,
+    "width": 8,
+    "height": 3,
+    "sortOrder": 5
+   },
+   "shelf": "A-1",
+   "size": "1 l",
+   "barcode": null,
+   "images": [],
+   "stock": 114,
+   "minStock": 20,
+   "categoryId": 6,
+   "category": {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": 2,
+   "brand": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Lactel",
+    "slug": "lactel",
+    "logo": null,
+    "country": null
+   },
+   "rating": 5,
+   "reviewCount": 1,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 13,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:33:18.516Z",
+   "slug": "napoleon-tort",
+   "name": {
+    "en": "Napoleon cake",
+    "ru": "Торт «Наполеон»",
+    "uz": "Napoleon torti"
+   },
+   "description": {
+    "en": "Napoleon cake — quality product.",
+    "ru": "Торт «Наполеон» — качественный продукт.",
+    "uz": "Napoleon torti — sifatli mahsulot."
+   },
+   "price": 89000,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 5,
+   "section": {
+    "id": 5,
+    "createdAt": "2026-12-16T04:20:28.878Z",
+    "updatedAt": "2026-12-16T04:20:28.878Z",
+    "slug": "non",
+    "name": {
+     "en": "Bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "type": "zone",
+    "color": "#d49a4a",
+    "x": 12,
+    "y": 2,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 4
+   },
+   "shelf": "A-4",
+   "size": "800 g",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 4,
+   "category": {
+    "id": 4,
+    "createdAt": "2026-12-16T04:20:28.684Z",
+    "updatedAt": "2026-12-16T04:20:28.684Z",
+    "slug": "non-pishiriqlar",
+    "name": {
+     "en": "Bread & bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "image": null,
+    "color": "#d49a4a",
+    "icon": "bread",
+    "parentId": null,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 12,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "gamburger-bulochka",
+   "name": {
+    "en": "Hamburger buns",
+    "ru": "Булочки для гамбургеров",
+    "uz": "Gamburger bulochkalari"
+   },
+   "description": {
+    "en": "Hamburger buns — quality product.",
+    "ru": "Булочки для гамбургеров — качественный продукт.",
+    "uz": "Gamburger bulochkalari — sifatli mahsulot."
+   },
+   "price": 14900,
+   "oldPrice": 16900,
+   "discountPercent": 12,
+   "unit": "piece",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 1,
+   "sectionId": 5,
+   "section": {
+    "id": 5,
+    "createdAt": "2026-12-16T04:20:28.878Z",
+    "updatedAt": "2026-12-16T04:20:28.878Z",
+    "slug": "non",
+    "name": {
+     "en": "Bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "type": "zone",
+    "color": "#d49a4a",
+    "x": 12,
+    "y": 2,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 4
+   },
+   "shelf": "A-3",
+   "size": "4 dona",
+   "barcode": null,
+   "images": [],
+   "stock": 40,
+   "minStock": 20,
+   "categoryId": 4,
+   "category": {
+    "id": 4,
+    "createdAt": "2026-12-16T04:20:28.684Z",
+    "updatedAt": "2026-12-16T04:20:28.684Z",
+    "slug": "non-pishiriqlar",
+    "name": {
+     "en": "Bread & bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "image": null,
+    "color": "#d49a4a",
+    "icon": "bread",
+    "parentId": null,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": 3,
+   "brand": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Dan Cake",
+    "slug": "dan-cake",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 11,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "borodinskiy-non",
+   "name": {
+    "en": "Borodinsky rye bread",
+    "ru": "Хлеб Бородинский",
+    "uz": "Borodinskiy noni"
+   },
+   "description": {
+    "en": "Borodinsky rye bread — quality product.",
+    "ru": "Хлеб Бородинский — качественный продукт.",
+    "uz": "Borodinskiy noni — sifatli mahsulot."
+   },
+   "price": 8500,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 5,
+   "section": {
+    "id": 5,
+    "createdAt": "2026-12-16T04:20:28.878Z",
+    "updatedAt": "2026-12-16T04:20:28.878Z",
+    "slug": "non",
+    "name": {
+     "en": "Bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "type": "zone",
+    "color": "#d49a4a",
+    "x": 12,
+    "y": 2,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 4
+   },
+   "shelf": "A-2",
+   "size": "400 g",
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 20,
+   "categoryId": 4,
+   "category": {
+    "id": 4,
+    "createdAt": "2026-12-16T04:20:28.684Z",
+    "updatedAt": "2026-12-16T04:20:28.684Z",
+    "slug": "non-pishiriqlar",
+    "name": {
+     "en": "Bread & bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "image": null,
+    "color": "#d49a4a",
+    "icon": "bread",
+    "parentId": null,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 10,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T04:20:29.032Z",
+   "slug": "tost-noni",
+   "name": {
+    "en": "Toast bread",
+    "ru": "Хлеб для тостов",
+    "uz": "Tost uchun non"
+   },
+   "description": {
+    "en": "Toast bread — quality product.",
+    "ru": "Хлеб для тостов — качественный продукт.",
+    "uz": "Tost uchun non — sifatli mahsulot."
+   },
+   "price": 9900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "piece",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 1,
+   "sectionId": 5,
+   "section": {
+    "id": 5,
+    "createdAt": "2026-12-16T04:20:28.878Z",
+    "updatedAt": "2026-12-16T04:20:28.878Z",
+    "slug": "non",
+    "name": {
+     "en": "Bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "type": "zone",
+    "color": "#d49a4a",
+    "x": 12,
+    "y": 2,
+    "width": 6,
+    "height": 3,
+    "sortOrder": 4
+   },
+   "shelf": "A-1",
+   "size": "500 g",
+   "barcode": null,
+   "images": [],
+   "stock": 80,
+   "minStock": 20,
+   "categoryId": 4,
+   "category": {
+    "id": 4,
+    "createdAt": "2026-12-16T04:20:28.684Z",
+    "updatedAt": "2026-12-16T04:20:28.684Z",
+    "slug": "non-pishiriqlar",
+    "name": {
+     "en": "Bread & bakery",
+     "ru": "Хлеб и выпечка",
+     "uz": "Non va pishiriqlar"
+    },
+    "image": null,
+    "color": "#d49a4a",
+    "icon": "bread",
+    "parentId": null,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": 10,
+   "brand": {
+    "id": 10,
+    "createdAt": "2026-12-16T04:20:28.844Z",
+    "updatedAt": "2026-12-16T04:20:28.844Z",
+    "name": "Iz Korzinki",
+    "slug": "iz-korzinki",
+    "logo": null,
+    "country": null
+   },
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 9,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:51.872Z",
+   "slug": "oqbosh-karam",
+   "name": {
+    "en": "White cabbage",
+    "ru": "Капуста белокочанная",
+    "uz": "Oqbosh karam"
+   },
+   "description": {
+    "en": "White cabbage — quality product.",
+    "ru": "Капуста белокочанная — качественный продукт.",
+    "uz": "Oqbosh karam — sifatli mahsulot."
+   },
+   "price": 3900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 3,
+   "section": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.865Z",
+    "updatedAt": "2026-12-16T04:20:28.865Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "type": "zone",
+    "color": "#7cb342",
+    "x": 2,
+    "y": 7,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 2
+   },
+   "shelf": "A-4",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 200,
+   "minStock": 10,
+   "categoryId": 3,
+   "category": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.676Z",
+    "updatedAt": "2026-12-16T04:20:28.676Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 8,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:52.241Z",
+   "slug": "sariq-piyoz",
+   "name": {
+    "en": "Yellow onions",
+    "ru": "Лук репчатый",
+    "uz": "Sariq piyoz"
+   },
+   "description": {
+    "en": "Yellow onions — quality product.",
+    "ru": "Лук репчатый — качественный продукт.",
+    "uz": "Sariq piyoz — sifatli mahsulot."
+   },
+   "price": 4900,
+   "oldPrice": 5900,
+   "discountPercent": 17,
+   "unit": "kg",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 0.5,
+   "sectionId": 3,
+   "section": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.865Z",
+    "updatedAt": "2026-12-16T04:20:28.865Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "type": "zone",
+    "color": "#7cb342",
+    "x": 2,
+    "y": 7,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 2
+   },
+   "shelf": "A-3",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 400,
+   "minStock": 10,
+   "categoryId": 3,
+   "category": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.676Z",
+    "updatedAt": "2026-12-16T04:20:28.676Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 7,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:52.616Z",
+   "slug": "yuvilgan-kartoshka",
+   "name": {
+    "en": "Washed potatoes",
+    "ru": "Картофель мытый",
+    "uz": "Yuvilgan kartoshka"
+   },
+   "description": {
+    "en": "Washed potatoes — quality product.",
+    "ru": "Картофель мытый — качественный продукт.",
+    "uz": "Yuvilgan kartoshka — sifatli mahsulot."
+   },
+   "price": 6900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 3,
+   "section": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.865Z",
+    "updatedAt": "2026-12-16T04:20:28.865Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "type": "zone",
+    "color": "#7cb342",
+    "x": 2,
+    "y": 7,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 2
+   },
+   "shelf": "A-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 500,
+   "minStock": 10,
+   "categoryId": 3,
+   "category": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.676Z",
+    "updatedAt": "2026-12-16T04:20:28.676Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 6,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:52.910Z",
+   "slug": "pushti-pomidor",
+   "name": {
+    "en": "Pink tomatoes",
+    "ru": "Томаты розовые",
+    "uz": "Pushti pomidor"
+   },
+   "description": {
+    "en": "Pink tomatoes — quality product.",
+    "ru": "Томаты розовые — качественный продукт.",
+    "uz": "Pushti pomidor — sifatli mahsulot."
+   },
+   "price": 24900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 3,
+   "section": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.865Z",
+    "updatedAt": "2026-12-16T04:20:28.865Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "type": "zone",
+    "color": "#7cb342",
+    "x": 2,
+    "y": 7,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 2
+   },
+   "shelf": "A-1",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 150,
+   "minStock": 10,
+   "categoryId": 3,
+   "category": {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.676Z",
+    "updatedAt": "2026-12-16T04:20:28.676Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 1,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 5,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:53.193Z",
+   "slug": "qora-uzum",
+   "name": {
+    "en": "Black grapes",
+    "ru": "Виноград чёрный",
+    "uz": "Qora uzum"
+   },
+   "description": {
+    "en": "Black grapes — quality product.",
+    "ru": "Виноград чёрный — качественный продукт.",
+    "uz": "Qora uzum — sifatli mahsulot."
+   },
+   "price": 39900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 2,
+   "section": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.859Z",
+    "updatedAt": "2026-12-16T04:20:28.859Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "type": "zone",
+    "color": "#4caf50",
+    "x": 2,
+    "y": 2,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 1
+   },
+   "shelf": "B-1",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 50,
+   "minStock": 10,
+   "categoryId": 2,
+   "category": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 4,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:53.518Z",
+   "slug": "kivi-xitoy",
+   "name": {
+    "en": "Kiwi, China",
+    "ru": "Киви, Китай",
+    "uz": "Kivi, Xitoy"
+   },
+   "description": {
+    "en": "Kiwi, China — quality product.",
+    "ru": "Киви, Китай — качественный продукт.",
+    "uz": "Kivi, Xitoy — sifatli mahsulot."
+   },
+   "price": 29900,
+   "oldPrice": 34900,
+   "discountPercent": 14,
+   "unit": "kg",
+   "promoType": "yanada_arzon",
+   "promoLabel": {
+    "uz": "Yanada arzon narx!",
+    "ru": "Ещё дешевле!",
+    "en": "Even lower price!"
+   },
+   "weightStep": 0.5,
+   "sectionId": 2,
+   "section": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.859Z",
+    "updatedAt": "2026-12-16T04:20:28.859Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "type": "zone",
+    "color": "#4caf50",
+    "x": 2,
+    "y": 2,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 1
+   },
+   "shelf": "A-4",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 60,
+   "minStock": 10,
+   "categoryId": 2,
+   "category": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 3,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:53.983Z",
+   "slug": "nok-xitoy",
+   "name": {
+    "en": "Asian pears, China",
+    "ru": "Груша яблоковидная, Китай",
+    "uz": "Nok, Xitoy"
+   },
+   "description": {
+    "en": "Asian pears, China — quality product.",
+    "ru": "Груша яблоковидная, Китай — качественный продукт.",
+    "uz": "Nok, Xitoy — sifatli mahsulot."
+   },
+   "price": 32900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 2,
+   "section": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.859Z",
+    "updatedAt": "2026-12-16T04:20:28.859Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "type": "zone",
+    "color": "#4caf50",
+    "x": 2,
+    "y": 2,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 1
+   },
+   "shelf": "A-3",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 80,
+   "minStock": 10,
+   "categoryId": 2,
+   "category": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": true,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 2,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:09:54.387Z",
+   "slug": "olma-semerenko",
+   "name": {
+    "en": "Semerenko green apples",
+    "ru": "Яблоки Семеренко",
+    "uz": "Semerenko yashil olmasi"
+   },
+   "description": {
+    "en": "Semerenko green apples — quality product.",
+    "ru": "Яблоки Семеренко — качественный продукт.",
+    "uz": "Semerenko yashil olmasi — sifatli mahsulot."
+   },
+   "price": 18900,
+   "oldPrice": null,
+   "discountPercent": 0,
+   "unit": "kg",
+   "promoType": "none",
+   "promoLabel": null,
+   "weightStep": 0.5,
+   "sectionId": 2,
+   "section": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.859Z",
+    "updatedAt": "2026-12-16T04:20:28.859Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "type": "zone",
+    "color": "#4caf50",
+    "x": 2,
+    "y": 2,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 1
+   },
+   "shelf": "A-2",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 200,
+   "minStock": 10,
+   "categoryId": 2,
+   "category": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  },
+  {
+   "id": 1,
+   "createdAt": "2026-12-16T04:20:29.032Z",
+   "updatedAt": "2026-12-16T06:12:06.572Z",
+   "slug": "banan-ekvador",
+   "name": {
+    "en": "Bananas, Ecuador",
+    "ru": "Бананы, Эквадор",
+    "uz": "Banan, Ekvador"
+   },
+   "description": {
+    "en": "Bananas, Ecuador — quality product.",
+    "ru": "Бананы, Эквадор — качественный продукт.",
+    "uz": "Banan, Ekvador — sifatli mahsulot."
+   },
+   "price": 21900,
+   "oldPrice": 24900,
+   "discountPercent": 12,
+   "unit": "kg",
+   "promoType": "super_narx",
+   "promoLabel": {
+    "uz": "Super narx",
+    "ru": "Супер цена",
+    "en": "Super price"
+   },
+   "weightStep": 0.5,
+   "sectionId": 2,
+   "section": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.859Z",
+    "updatedAt": "2026-12-16T04:20:28.859Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "type": "zone",
+    "color": "#4caf50",
+    "x": 2,
+    "y": 2,
+    "width": 8,
+    "height": 4,
+    "sortOrder": 1
+   },
+   "shelf": "A-1",
+   "size": null,
+   "barcode": null,
+   "images": [],
+   "stock": 294,
+   "minStock": 10,
+   "categoryId": 2,
+   "category": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "sortOrder": 0,
+    "isActive": true
+   },
+   "brandId": null,
+   "brand": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "isNew": false,
+   "isActive": true,
+   "isFavorite": false
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "limit": 100,
+  "total": 66,
+  "totalPages": 1
+ }
+}

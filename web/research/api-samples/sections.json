@@ -1,0 +1,405 @@
+{
+ "width": 40,
+ "height": 28,
+ "sections": [
+  {
+   "id": 1,
+   "createdAt": "2026-12-16T04:20:28.852Z",
+   "updatedAt": "2026-12-16T04:20:28.852Z",
+   "slug": "kirish",
+   "name": {
+    "en": "Entrance",
+    "ru": "Вход",
+    "uz": "Kirish"
+   },
+   "type": "entrance",
+   "color": null,
+   "x": 0,
+   "y": 26,
+   "width": 6,
+   "height": 2,
+   "sortOrder": 0,
+   "productCount": 0
+  },
+  {
+   "id": 2,
+   "createdAt": "2026-12-16T04:20:28.859Z",
+   "updatedAt": "2026-12-16T04:20:28.859Z",
+   "slug": "mevalar",
+   "name": {
+    "en": "Fruit",
+    "ru": "Фрукты",
+    "uz": "Mevalar"
+   },
+   "type": "zone",
+   "color": "#4caf50",
+   "x": 2,
+   "y": 2,
+   "width": 8,
+   "height": 4,
+   "sortOrder": 1,
+   "productCount": 5
+  },
+  {
+   "id": 3,
+   "createdAt": "2026-12-16T04:20:28.865Z",
+   "updatedAt": "2026-12-16T04:20:28.865Z",
+   "slug": "sabzavotlar",
+   "name": {
+    "en": "Vegetables",
+    "ru": "Овощи",
+    "uz": "Sabzavotlar"
+   },
+   "type": "zone",
+   "color": "#7cb342",
+   "x": 2,
+   "y": 7,
+   "width": 8,
+   "height": 4,
+   "sortOrder": 2,
+   "productCount": 4
+  },
+  {
+   "id": 4,
+   "createdAt": "2026-12-16T04:20:28.871Z",
+   "updatedAt": "2026-12-16T04:20:28.871Z",
+   "slug": "tarozi",
+   "name": {
+    "en": "Scale",
+    "ru": "Весы",
+    "uz": "Tarozi"
+   },
+   "type": "scale",
+   "color": "#ffffff",
+   "x": 10.5,
+   "y": 5,
+   "width": 1,
+   "height": 1,
+   "sortOrder": 3,
+   "productCount": 0
+  },
+  {
+   "id": 5,
+   "createdAt": "2026-12-16T04:20:28.878Z",
+   "updatedAt": "2026-12-16T04:20:28.878Z",
+   "slug": "non",
+   "name": {
+    "en": "Bakery",
+    "ru": "Хлеб и выпечка",
+    "uz": "Non va pishiriqlar"
+   },
+   "type": "zone",
+   "color": "#d49a4a",
+   "x": 12,
+   "y": 2,
+   "width": 6,
+   "height": 3,
+   "sortOrder": 4,
+   "productCount": 4
+  },
+  {
+   "id": 6,
+   "createdAt": "2026-12-16T04:20:28.885Z",
+   "updatedAt": "2026-12-16T04:20:28.885Z",
+   "slug": "sut",
+   "name": {
+    "en": "Dairy",
+    "ru": "Молочные продукты",
+    "uz": "Sut mahsulotlari"
+   },
+   "type": "zone",
+   "color": "#4fa3e0",
+   "x": 20,
+   "y": 2,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 5,
+   "productCount": 10
+  },
+  {
+   "id": 7,
+   "createdAt": "2026-12-16T04:20:28.892Z",
+   "updatedAt": "2026-12-16T04:20:28.892Z",
+   "slug": "gosht",
+   "name": {
+    "en": "Meat",
+    "ru": "Мясо и колбасы",
+    "uz": "Goʻsht va kolbasa"
+   },
+   "type": "zone",
+   "color": "#d9534f",
+   "x": 30,
+   "y": 2,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 6,
+   "productCount": 4
+  },
+  {
+   "id": 8,
+   "createdAt": "2026-12-16T04:20:28.898Z",
+   "updatedAt": "2026-12-16T04:20:28.898Z",
+   "slug": "muzlatilgan",
+   "name": {
+    "en": "Frozen",
+    "ru": "Заморозка",
+    "uz": "Muzlatilgan mahsulotlar"
+   },
+   "type": "zone",
+   "color": "#5bc0de",
+   "x": 30,
+   "y": 6,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 7,
+   "productCount": 3
+  },
+  {
+   "id": 9,
+   "createdAt": "2026-12-16T04:20:28.904Z",
+   "updatedAt": "2026-12-16T04:20:28.904Z",
+   "slug": "oziq-ovqat",
+   "name": {
+    "en": "Pantry",
+    "ru": "Бакалея",
+    "uz": "Oziq-ovqat"
+   },
+   "type": "zone",
+   "color": "#c9a227",
+   "x": 12,
+   "y": 7,
+   "width": 6,
+   "height": 6,
+   "sortOrder": 8,
+   "productCount": 9
+  },
+  {
+   "id": 10,
+   "createdAt": "2026-12-16T04:20:28.910Z",
+   "updatedAt": "2026-12-16T04:20:28.910Z",
+   "slug": "choy-qahva",
+   "name": {
+    "en": "Tea & coffee",
+    "ru": "Чай и кофе",
+    "uz": "Choy va qahva"
+   },
+   "type": "zone",
+   "color": "#8d6e63",
+   "x": 20,
+   "y": 7,
+   "width": 4,
+   "height": 6,
+   "sortOrder": 9,
+   "productCount": 3
+  },
+  {
+   "id": 11,
+   "createdAt": "2026-12-16T04:20:28.918Z",
+   "updatedAt": "2026-12-16T04:20:28.918Z",
+   "slug": "shokolad",
+   "name": {
+    "en": "Chocolate & sweets",
+    "ru": "Шоколад и сладости",
+    "uz": "Shokolad va shirinliklar"
+   },
+   "type": "zone",
+   "color": "#e91e63",
+   "x": 25,
+   "y": 7,
+   "width": 4,
+   "height": 6,
+   "sortOrder": 10,
+   "productCount": 3
+  },
+  {
+   "id": 12,
+   "createdAt": "2026-12-16T04:20:28.939Z",
+   "updatedAt": "2026-12-16T04:20:28.939Z",
+   "slug": "gazaklar",
+   "name": {
+    "en": "Snacks",
+    "ru": "Снеки",
+    "uz": "Gazaklar"
+   },
+   "type": "zone",
+   "color": "#ff9800",
+   "x": 12,
+   "y": 14,
+   "width": 6,
+   "height": 3,
+   "sortOrder": 11,
+   "productCount": 4
+  },
+  {
+   "id": 13,
+   "createdAt": "2026-12-16T04:20:28.966Z",
+   "updatedAt": "2026-12-16T04:20:28.966Z",
+   "slug": "energetiklar",
+   "name": {
+    "en": "Energy drinks & iced tea",
+    "ru": "Энергетики и холодный чай",
+    "uz": "Energetiklar va sovuq choy"
+   },
+   "type": "zone",
+   "color": "#f44336",
+   "x": 20,
+   "y": 14,
+   "width": 4,
+   "height": 3,
+   "sortOrder": 12,
+   "productCount": 2
+  },
+  {
+   "id": 14,
+   "createdAt": "2026-12-16T04:20:28.973Z",
+   "updatedAt": "2026-12-16T04:20:28.973Z",
+   "slug": "sharbatlar",
+   "name": {
+    "en": "Juices",
+    "ru": "Соки",
+    "uz": "Sharbatlar"
+   },
+   "type": "zone",
+   "color": "#ff5722",
+   "x": 25,
+   "y": 14,
+   "width": 4,
+   "height": 3,
+   "sortOrder": 13,
+   "productCount": 2
+  },
+  {
+   "id": 15,
+   "createdAt": "2026-12-16T04:20:28.980Z",
+   "updatedAt": "2026-12-16T04:20:28.980Z",
+   "slug": "ichimliklar",
+   "name": {
+    "en": "Water & drinks",
+    "ru": "Вода и напитки",
+    "uz": "Suv va ichimliklar"
+   },
+   "type": "zone",
+   "color": "#2196f3",
+   "x": 30,
+   "y": 10,
+   "width": 8,
+   "height": 4,
+   "sortOrder": 14,
+   "productCount": 2
+  },
+  {
+   "id": 16,
+   "createdAt": "2026-12-16T04:20:28.986Z",
+   "updatedAt": "2026-12-16T04:20:28.986Z",
+   "slug": "gigiyena",
+   "name": {
+    "en": "Personal care",
+    "ru": "Личная гигиена",
+    "uz": "Shaxsiy gigiyena"
+   },
+   "type": "zone",
+   "color": "#9c27b0",
+   "x": 2,
+   "y": 13,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 15,
+   "productCount": 2
+  },
+  {
+   "id": 17,
+   "createdAt": "2026-12-16T04:20:28.992Z",
+   "updatedAt": "2026-12-16T04:20:28.992Z",
+   "slug": "maishiy-kimyo",
+   "name": {
+    "en": "Household",
+    "ru": "Бытовая химия",
+    "uz": "Maishiy kimyo"
+   },
+   "type": "zone",
+   "color": "#00bcd4",
+   "x": 2,
+   "y": 17,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 16,
+   "productCount": 1
+  },
+  {
+   "id": 18,
+   "createdAt": "2026-12-16T04:20:29.002Z",
+   "updatedAt": "2026-12-16T04:20:29.002Z",
+   "slug": "bolalar",
+   "name": {
+    "en": "For kids",
+    "ru": "Для детей",
+    "uz": "Bolalar uchun"
+   },
+   "type": "zone",
+   "color": "#ffc107",
+   "x": 30,
+   "y": 15,
+   "width": 8,
+   "height": 3,
+   "sortOrder": 17,
+   "productCount": 3
+  },
+  {
+   "id": 19,
+   "createdAt": "2026-12-16T04:20:29.009Z",
+   "updatedAt": "2026-12-16T04:20:29.009Z",
+   "slug": "uy-hayvonlari",
+   "name": {
+    "en": "Pets",
+    "ru": "Для животных",
+    "uz": "Uy hayvonlari uchun"
+   },
+   "type": "zone",
+   "color": "#795548",
+   "x": 30,
+   "y": 19,
+   "width": 8,
+   "height": 2,
+   "sortOrder": 18,
+   "productCount": 2
+  },
+  {
+   "id": 20,
+   "createdAt": "2026-12-16T04:20:29.016Z",
+   "updatedAt": "2026-12-16T04:20:29.016Z",
+   "slug": "kanselyariya",
+   "name": {
+    "en": "Stationery",
+    "ru": "Канцелярия",
+    "uz": "Kanselyariya"
+   },
+   "type": "zone",
+   "color": "#607d8b",
+   "x": 12,
+   "y": 18,
+   "width": 6,
+   "height": 2,
+   "sortOrder": 19,
+   "productCount": 3
+  },
+  {
+   "id": 21,
+   "createdAt": "2026-12-16T04:20:29.022Z",
+   "updatedAt": "2026-12-16T04:20:29.022Z",
+   "slug": "kassalar",
+   "name": {
+    "en": "Checkout",
+    "ru": "Кассы",
+    "uz": "Kassalar"
+   },
+   "type": "checkout",
+   "color": "#e30613",
+   "x": 14,
+   "y": 23,
+   "width": 12,
+   "height": 2,
+   "sortOrder": 20,
+   "productCount": 0
+  }
+ ]
+}

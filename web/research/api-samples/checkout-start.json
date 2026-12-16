@@ -1,0 +1,50 @@
+{
+ "id": 5,
+ "createdAt": "2026-12-16T11:18:28.318Z",
+ "updatedAt": "2026-12-16T11:18:28.318Z",
+ "userId": 2,
+ "status": "scanning",
+ "storeId": null,
+ "items": [
+  {
+   "productId": 42,
+   "name": {
+    "en": "3-in-1 coffee drink",
+    "ru": "Кофейный напиток 3 в 1",
+    "uz": "3 in 1 qahva ichimligi"
+   },
+   "image": null,
+   "unit": "piece",
+   "price": 2500,
+   "quantity": 2,
+   "freeUnits": 1,
+   "total": 2500,
+   "savings": 2500,
+   "scanned": false
+  },
+  {
+   "productId": 1,
+   "name": {
+    "en": "Bananas, Ecuador",
+    "ru": "Бананы, Эквадор",
+    "uz": "Banan, Ekvador"
+   },
+   "image": null,
+   "unit": "kg",
+   "price": 21900,
+   "quantity": 0.5,
+   "freeUnits": 0,
+   "total": 10950,
+   "savings": 1500,
+   "scanned": false
+  }
+ ],
+ "scannedCount": 0,
+ "positions": 2,
+ "runningTotal": 0,
+ "subtotal": 13450,
+ "savings": 4000,
+ "paymentMethod": null,
+ "orderId": null,
+ "paidAt": null
+}

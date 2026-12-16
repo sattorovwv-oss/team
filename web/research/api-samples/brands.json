@@ -1,0 +1,100 @@
+{
+ "items": [
+  {
+   "id": 5,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Ahmad Tea",
+   "slug": "ahmad-tea",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 7,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Coca-Cola",
+   "slug": "coca-cola",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 8,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Colgate",
+   "slug": "colgate",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 3,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Dan Cake",
+   "slug": "dan-cake",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 10,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Iz Korzinki",
+   "slug": "iz-korzinki",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 2,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Lactel",
+   "slug": "lactel",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 1,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Nestle",
+   "slug": "nestle",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 9,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Persil",
+   "slug": "persil",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 6,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Red Bull",
+   "slug": "red-bull",
+   "logo": null,
+   "country": null
+  },
+  {
+   "id": 4,
+   "createdAt": "2026-12-16T04:20:28.844Z",
+   "updatedAt": "2026-12-16T04:20:28.844Z",
+   "name": "Sen Soy",
+   "slug": "sen-soy",
+   "logo": null,
+   "country": null
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "limit": 100,
+  "total": 10,
+  "totalPages": 1
+ }
+}

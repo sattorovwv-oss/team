@@ -1,0 +1,56 @@
+[
+ {
+  "id": 3,
+  "createdAt": "2026-12-16T04:20:29.078Z",
+  "updatedAt": "2026-12-16T04:20:29.078Z",
+  "title": {
+   "en": "Free delivery from 200,000 soʻm",
+   "ru": "Бесплатная доставка от 200 000 сум",
+   "uz": "200 000 soʻmdan bepul yetkazib berish"
+  },
+  "subtitle": null,
+  "image": "/uploads/banner-delivery.jpg",
+  "link": null,
+  "placement": "home_middle",
+  "sortOrder": 0,
+  "startsAt": null,
+  "endsAt": null,
+  "isActive": true
+ },
+ {
+  "id": 1,
+  "createdAt": "2026-12-16T04:20:29.078Z",
+  "updatedAt": "2026-12-16T04:20:29.078Z",
+  "title": {
+   "en": "Deals of the week",
+   "ru": "Скидки недели",
+   "uz": "Haftalik chegirmalar"
+  },
+  "subtitle": null,
+  "image": "/uploads/banner-deals.jpg",
+  "link": "/catalog?onSale=true",
+  "placement": "home_slider",
+  "sortOrder": 0,
+  "startsAt": null,
+  "endsAt": null,
+  "isActive": true
+ },
+ {
+  "id": 2,
+  "createdAt": "2026-12-16T04:20:29.078Z",
+  "updatedAt": "2026-12-16T04:20:29.078Z",
+  "title": {
+   "en": "New arrivals",
+   "ru": "Новинки",
+   "uz": "Yangi mahsulotlar"
+  },
+  "subtitle": null,
+  "image": "/uploads/banner-new.jpg",
+  "link": "/catalog?isNew=true",
+  "placement": "home_slider",
+  "sortOrder": 1,
+  "startsAt": null,
+  "endsAt": null,
+  "isActive": true
+ }
+]

@@ -1,0 +1,7 @@
+{
+ "statusCode": 404,
+ "error": "Not Found",
+ "message": "Product \"999999\" not found",
+ "path": "/api/products/999999",
+ "timestamp": "2026-12-16T11:04:57.938Z"
+}

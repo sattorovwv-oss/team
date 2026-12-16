@@ -1,0 +1,72 @@
+{
+ "items": [
+  {
+   "id": 9,
+   "createdAt": "2026-12-16T11:18:47.810Z",
+   "updatedAt": "2026-12-16T11:18:47.810Z",
+   "number": "K-20261216-000009",
+   "userId": 2,
+   "status": "completed",
+   "deliveryType": "in_store",
+   "address": null,
+   "storeId": null,
+   "store": null,
+   "paymentMethod": "card",
+   "paymentStatus": "paid",
+   "contactPhone": "+998901234567",
+   "comment": null,
+   "scheduledAt": null,
+   "subtotal": 13450,
+   "savings": 4000,
+   "deliveryFee": 0,
+   "bonusUsed": 0,
+   "total": 13450,
+   "bonusEarned": 134,
+   "cancelReason": null,
+   "items": [
+    {
+     "id": 15,
+     "createdAt": "2026-12-16T11:18:47.810Z",
+     "updatedAt": "2026-12-16T11:18:47.810Z",
+     "orderId": 9,
+     "productId": 42,
+     "name": {
+      "en": "3-in-1 coffee drink",
+      "ru": "Кофейный напиток 3 в 1",
+      "uz": "3 in 1 qahva ichimligi"
+     },
+     "image": null,
+     "unit": "piece",
+     "price": 2500,
+     "quantity": 2,
+     "freeUnits": 1,
+     "total": 2500
+    },
+    {
+     "id": 16,
+     "createdAt": "2026-12-16T11:18:47.810Z",
+     "updatedAt": "2026-12-16T11:18:47.810Z",
+     "orderId": 9,
+     "productId": 1,
+     "name": {
+      "en": "Bananas, Ecuador",
+      "ru": "Бананы, Эквадор",
+      "uz": "Banan, Ekvador"
+     },
+     "image": null,
+     "unit": "kg",
+     "price": 21900,
+     "quantity": 0.5,
+     "freeUnits": 0,
+     "total": 10950
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "limit": 20,
+  "total": 1,
+  "totalPages": 1
+ }
+}

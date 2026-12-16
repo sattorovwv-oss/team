@@ -1,0 +1,77 @@
+{
+ "id": 1,
+ "createdAt": "2026-12-16T04:20:29.032Z",
+ "updatedAt": "2026-12-16T06:12:06.572Z",
+ "slug": "banan-ekvador",
+ "name": {
+  "en": "Bananas, Ecuador",
+  "ru": "Бананы, Эквадор",
+  "uz": "Banan, Ekvador"
+ },
+ "description": {
+  "en": "Bananas, Ecuador — quality product.",
+  "ru": "Бананы, Эквадор — качественный продукт.",
+  "uz": "Banan, Ekvador — sifatli mahsulot."
+ },
+ "price": 21900,
+ "oldPrice": 24900,
+ "discountPercent": 12,
+ "unit": "kg",
+ "promoType": "super_narx",
+ "promoLabel": {
+  "uz": "Super narx",
+  "ru": "Супер цена",
+  "en": "Super price"
+ },
+ "weightStep": 0.5,
+ "sectionId": 2,
+ "section": {
+  "id": 2,
+  "createdAt": "2026-12-16T04:20:28.859Z",
+  "updatedAt": "2026-12-16T04:20:28.859Z",
+  "slug": "mevalar",
+  "name": {
+   "en": "Fruit",
+   "ru": "Фрукты",
+   "uz": "Mevalar"
+  },
+  "type": "zone",
+  "color": "#4caf50",
+  "x": 2,
+  "y": 2,
+  "width": 8,
+  "height": 4,
+  "sortOrder": 1
+ },
+ "shelf": "A-1",
+ "size": null,
+ "barcode": null,
+ "images": [],
+ "stock": 294,
+ "minStock": 10,
+ "categoryId": 2,
+ "category": {
+  "id": 2,
+  "createdAt": "2026-12-16T04:20:28.669Z",
+  "updatedAt": "2026-12-16T04:20:28.669Z",
+  "slug": "mevalar",
+  "name": {
+   "en": "Fruit",
+   "ru": "Фрукты",
+   "uz": "Mevalar"
+  },
+  "image": null,
+  "color": null,
+  "icon": null,
+  "parentId": 1,
+  "sortOrder": 0,
+  "isActive": true
+ },
+ "brandId": null,
+ "brand": null,
+ "rating": 0,
+ "reviewCount": 0,
+ "isNew": false,
+ "isActive": true,
+ "isFavorite": false
+}

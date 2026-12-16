@@ -1,0 +1,17 @@
+{
+  "accessToken": "<redacted>",
+  "expiresIn": "7d",
+  "user": {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.634Z",
+    "updatedAt": "2026-12-16T04:20:28.634Z",
+    "phone": "+998901234567",
+    "fullName": "Aziz Karimov",
+    "email": null,
+    "role": "customer",
+    "language": "uz",
+    "isActive": true,
+    "bonusBalance": 10000,
+    "settings": {}
+  }
+}
