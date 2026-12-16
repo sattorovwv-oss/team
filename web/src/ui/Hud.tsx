@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { brandOf, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
+import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { player, useStore, useT } from '../store';
 import { act, lockPointer, stick, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
@@ -37,7 +37,7 @@ export function Start() {
           <p>{t('intro')}</p>
           <button className="btn btn-l" autoFocus onClick={enter}>{t('enter')} <Icon name="arrow" /></button>
           {user
-            ? <button className="link" onClick={() => open({ kind: 'account', tab: 'profile' })}><Icon name="user" size={18} /> {user.fullName}</button>
+            ? <button className="link" onClick={() => open({ kind: 'account', tab: 'profile' })}><Icon name="user" size={18} /> {glyphs(user.fullName)}</button>
             : <button className="link" onClick={() => open({ kind: 'auth' })}><Icon name="user" size={18} /> {t('login')} / {t('register')}</button>}
         </div>
       </div>

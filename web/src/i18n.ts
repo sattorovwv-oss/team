@@ -54,6 +54,7 @@ const T = {
   phone: ['Telefon', 'Телефон', 'Phone'], password: ['Parol', 'Пароль', 'Password'], fullName: ['Ism va familiya', 'Имя и фамилия', 'Full name'], email: ['Email (ixtiyoriy)', 'Email (необязательно)', 'Email (optional)'],
   passHint: ['Kamida 6 ta belgi', 'Минимум 6 символов', 'At least 6 characters'],
   needLoginHint: ['Savat, bonus va buyurtmalar hisobingizda saqlanadi.', 'Корзина, бонусы и заказы хранятся в вашем аккаунте.', 'Your basket, bonus and orders are kept in your account.'],
+  address: ['Manzil', 'Адрес', 'Address'], atTime: ['Vaqti', 'Ко времени', 'Scheduled for'],
   profile: ['Profil', 'Профиль', 'Profile'], orders: ['Buyurtmalar', 'Заказы', 'Orders'], bonus: ['Bonuslar', 'Бонусы', 'Bonus'], favorites: ['Sevimlilar', 'Избранное', 'Favourites'], addresses: ['Manzillar', 'Адреса', 'Addresses'],
   save: ['Saqlash', 'Сохранить', 'Save'], savedOk: ['Saqlandi', 'Сохранено', 'Saved'], changePass: ['Parolni almashtirish', 'Сменить пароль', 'Change password'], curPass: ['Hozirgi parol', 'Текущий пароль', 'Current password'], newPass: ['Yangi parol', 'Новый пароль', 'New password'],
   noOrders: ['Hali buyurtma yoʻq', 'Заказов пока нет', 'No orders yet'], noFav: ['Sevimlilar roʻyxati boʻsh', 'В избранном пусто', 'No favourites yet'], noAddr: ['Manzil qoʻshilmagan', 'Адресов пока нет', 'No addresses yet'], noReviews: ['Hali sharh yoʻq. Birinchi boʻling.', 'Отзывов пока нет. Будьте первым.', 'No reviews yet. Be the first.'],
@@ -97,7 +98,7 @@ export function translate(lang: Lang, key: Key, n?: string | number): string {
 export const pick = (lang: Lang, v?: L10n | null) => glyphs(v?.[lang] || v?.uz || '');
 /** Бренд перед названием, если его там ещё нет: «Lactel Sut 3,2%», но «Coca-Cola». */
 export function brandOf(lang: Lang, p: { name: L10n; brand?: { name: string } | null }) {
-  const b = p.brand?.name ?? '';
+  const b = glyphs(p.brand?.name ?? '');
   return b && !pick(lang, p.name).toLowerCase().includes(b.toLowerCase()) ? `${b} ` : '';
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, fileUrl } from '../api/client';
 import type { Banner, Product } from '../api/types';
-import { brandOf, money, num, pick, qty, searchable } from '../i18n';
+import { brandOf, glyphs, money, num, pick, qty, searchable } from '../i18n';
 import { type Filter, player, useStore, useT } from '../store';
 import { toWorld } from '../three/layout';
 import { dateTime, ErrorBox, Icon, Loaded, Panel, Price, Stars, Stepper, Thumb, useLoad } from './kit';
@@ -198,7 +198,7 @@ export function ProductPanel({ id }: { id: number }) {
           <div className="row"><Stars value={p.rating} /> <span>{p.rating || '—'} · {t('reviews')}: {p.reviewCount}</span></div>
           <p>{pick(lang, p.description)}</p>
           <dl>
-            {p.brand && <><dt>{t('brand')}</dt><dd>{p.brand.name}{p.brand.country ? `, ${p.brand.country}` : ''}</dd></>}
+            {p.brand && <><dt>{t('brand')}</dt><dd>{glyphs([p.brand.name, p.brand.country].filter(Boolean).join(', '))}</dd></>}
             {p.category && <><dt>{t('category')}</dt><dd>{pick(lang, p.category.name)}</dd></>}
             {p.shelf && <><dt>{t('shelf')}</dt><dd>{pick(lang, p.section?.name)} {p.shelf}</dd></>}
             <dt>{t('stock')}</dt><dd data-stock={p.stock}>{p.stock > 0 ? qty(lang, p.stock, p.unit) : t('outOfStock')}</dd>
@@ -213,7 +213,7 @@ export function ProductPanel({ id }: { id: number }) {
         <div className="product-more">
           <h3>{t('reviews')}</h3>
           <Loaded q={reviews}>{(r) => r.items.length ? <ul className="reviews">{r.items.map((x) => (
-            <li key={x.id}><b>{x.user?.fullName}</b> <Stars value={x.rating} /> <small>{dateTime(x.createdAt)}</small>{x.comment && <p>{x.comment}</p>}
+            <li key={x.id}><b>{glyphs(x.user?.fullName ?? '')}</b> <Stars value={x.rating} /> <small>{dateTime(x.createdAt)}</small>{x.comment && <p>{x.comment}</p>}
               {x.userId === user?.id && <button className="link" onClick={() => void drop(x.id)}><Icon name="trash" size={16} /> {t('remove')}</button>}</li>
           ))}</ul> : <p className="dim">{t('noReviews')}</p>}</Loaded>
           {user ? (

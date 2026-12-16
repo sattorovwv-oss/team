@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { Address, Branch, Checkout, Order, OrderPay, PayMethod, Receipt, ScaleLabel } from '../api/types';
-import { type Key, money, num, pick, qty } from '../i18n';
+import { glyphs, type Key, money, num, pick, qty } from '../i18n';
 import { beep } from '../sound';
 import { player, useStore, useT } from '../store';
 import { AddressForm } from './Account';
@@ -282,12 +282,12 @@ export function OrderPanel() {
         {type === 'delivery' ? <>
           <h3>{t('chooseAddr')}</h3>
           <Loaded q={addresses}>{(list) => <>
-            {list.map((a) => <label key={a.id} className="opt"><input type="radio" name="addr" checked={a.id === addressId} onChange={() => setAddress(a.id)} /><span><b>{a.title}</b><small>{[a.city, a.street, a.apartment].filter(Boolean).join(', ')}</small></span></label>)}
+            {list.map((a) => <label key={a.id} className="opt"><input type="radio" name="addr" checked={a.id === addressId} onChange={() => setAddress(a.id)} /><span><b>{glyphs(a.title)}</b><small>{glyphs([a.city, a.street, a.apartment].filter(Boolean).join(', '))}</small></span></label>)}
             {adding || !list.length ? <AddressForm onDone={(a) => { setAdding(false); setAddress(a.id); addresses.load(); }} /> : <button className="link" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> {t('addAddr')}</button>}
           </>}</Loaded>
         </> : <>
           <h3>{t('chooseStore')}</h3>
-          <Loaded q={stores}>{(list) => list.filter((b) => b.hasPickup).map((b) => <label key={b.id} className="opt"><input type="radio" name="store" checked={b.id === storeId} onChange={() => setStore(b.id)} /><span><b>{b.name}</b><small>{b.city}, {b.address} · {b.isOpen24h ? t('open24') : `${b.openTime}–${b.closeTime}`}</small></span></label>)}</Loaded>
+          <Loaded q={stores}>{(list) => list.filter((b) => b.hasPickup).map((b) => <label key={b.id} className="opt"><input type="radio" name="store" checked={b.id === storeId} onChange={() => setStore(b.id)} /><span><b>{glyphs(b.name)}</b><small>{glyphs(`${b.city}, ${b.address}`)} · {b.isOpen24h ? t('open24') : `${b.openTime}–${b.closeTime}`}</small></span></label>)}</Loaded>
         </>}
         <h3>{t('payment')}</h3>
         <div className="chips">{ORDER_PAY.map(([m, n]) => <button key={m} aria-pressed={m === method} onClick={() => setMethod(m)}>{n ?? t(m as Key)}</button>)}</div>

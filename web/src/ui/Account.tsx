@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { api } from '../api/client';
 import type { Address, Order } from '../api/types';
-import { type Key, LANG_NAMES, LANGS, money, num, pick, qty } from '../i18n';
+import { glyphs, type Key, LANG_NAMES, LANGS, money, num, pick, qty } from '../i18n';
 import { type AccountTab, errorText, type Panel as PanelState, useStore, useT } from '../store';
 import { dateTime, Field, Icon, Loaded, Panel, Price, Thumb, useLoad } from './kit';
 
@@ -93,9 +93,9 @@ function OrderCard({ o, onChange }: { o: Order; onChange: () => void }) {
         return <li key={i.id}>{p && <button className="pic" aria-label={pick(lang, i.name)} onClick={() => open({ kind: 'product', id: p.id })}><Thumb p={p} size={40} /></button>}<span>{pick(lang, i.name)}<small>{qty(lang, i.quantity, i.unit)} × {num(i.price)}{i.freeUnits > 0 && ` · ${t('freePieces', qty(lang, i.freeUnits, i.unit))}`}</small></span><b>{num(i.total)}</b></li>;
       })}</ul>
       <dl>
-        {o.address && <><dt>{t('addresses')}</dt><dd>{[o.address.city, o.address.street, o.address.apartment].filter(Boolean).join(', ')}</dd></>}
-        {o.store && <><dt>{t('d_pickup')}</dt><dd>{o.store.name}, {o.store.address}</dd></>}
-        {o.scheduledAt && <><dt>{t('date')}</dt><dd>{dateTime(o.scheduledAt)}</dd></>}
+        {o.address && <><dt>{t('address')}</dt><dd>{glyphs([o.address.city, o.address.street, o.address.apartment].filter(Boolean).join(', '))}</dd></>}
+        {o.store && <><dt>{t('d_pickup')}</dt><dd>{glyphs(`${o.store.name}, ${o.store.address}`)}</dd></>}
+        {o.scheduledAt && <><dt>{t('atTime')}</dt><dd>{dateTime(o.scheduledAt)}</dd></>}
         {o.comment && <><dt>{t('comment')}</dt><dd>{o.comment}</dd></>}
         <dt>{t('payment')}</dt><dd>{['click', 'payme'].includes(o.paymentMethod) ? o.paymentMethod : t(o.paymentMethod as Key)}, {t(`p_${o.paymentStatus}`)}</dd>
         {o.deliveryFee > 0 && <><dt>{t('d_delivery')}</dt><dd>{money(lang, o.deliveryFee)}</dd></>}
@@ -156,7 +156,7 @@ function Addresses() {
   const run = (p: Promise<unknown>) => p.then(q.load, fail);
   return <Loaded q={q}>{(list) => <>
     {list.length ? list.map((a) => (
-      <div className="addr" key={a.id}><div><b>{a.title}</b>{a.isDefault && <em>{t('isDefault')}</em>}<small>{[a.city, a.street, a.apartment].filter(Boolean).join(', ')}</small></div>
+      <div className="addr" key={a.id}><div><b>{glyphs(a.title)}</b>{a.isDefault && <em>{t('isDefault')}</em>}<small>{glyphs([a.city, a.street, a.apartment].filter(Boolean).join(', '))}</small></div>
         {!a.isDefault && <button className="link" onClick={() => void run(api.defaultAddress(a.id))}>{t('makeDefault')}</button>}
         <button className="trash" aria-label={`${t('remove')}: ${a.title}`} onClick={() => void run(api.deleteAddress(a.id))}><Icon name="trash" size={20} /></button></div>
     )) : <p className="dim">{t('noAddr')}</p>}
@@ -206,7 +206,7 @@ export function AccountPanel({ tab }: { tab: AccountTab }) {
   const View = TABS[tab];
   if (!user) return <AuthPanel />;
   return (
-    <Panel title={t('account')} sub={user.fullName} wide={920}>
+    <Panel title={t('account')} sub={glyphs(user.fullName)} wide={920}>
       <div className="account">
         <nav className="cats">{(Object.keys(TABS) as AccountTab[]).map((k) => <button key={k} aria-pressed={k === tab} onClick={() => open({ kind: 'account', tab: k })}>{t(k)}</button>)}</nav>
         <div className="pad account-main"><View key={tab} /></div>
