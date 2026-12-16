@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { Product, Unit } from '../api/types';
-import { num, priceUnit, qty } from '../i18n';
+import { num, pick, priceUnit, qty } from '../i18n';
 import { errorText, useStore, useT } from '../store';
 import { thumbOf } from '../three/visuals';
 
@@ -38,13 +38,17 @@ export function Price({ value, unit = 'piece', size = 30, total }: { value: numb
 }
 
 export function Thumb({ p, size = 64 }: { p: Product; size?: number }) {
-  const [src, setSrc] = useState('');
+  const lang = useStore((s) => s.lang);
+  const [src, setSrc] = useState<string | null>(null); // null — ещё не нарисована, '' — нарисовать нечем (нет WebGL)
   useEffect(() => {
     // По одной картинке за раз, чтобы открытие списка не подвисало.
     const id = setTimeout(() => setSrc(thumbOf(p)), 0);
     return () => clearTimeout(id);
   }, [p]);
-  return src ? <img className="thumb" src={src} width={size} height={size} alt="" /> : <span className="thumb" style={{ width: size, height: size }} />;
+  if (src) return <img className="thumb" src={src} width={size} height={size} alt="" />;
+  const box = { width: size, height: size };
+  return src === null ? <span className="thumb" style={box} />
+    : <span className="thumb no-pic" style={{ ...box, fontSize: size * 0.4, background: p.category?.color ?? undefined }} aria-hidden>{pick(lang, p.name)[0]}</span>;
 }
 
 export function Stepper({ p, value, available = true }: { p: Product; value: number; available?: boolean }) {

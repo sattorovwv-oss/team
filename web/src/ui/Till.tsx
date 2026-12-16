@@ -174,6 +174,9 @@ export function ScalePanel({ productId }: { productId?: number }) {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [again, setAgain] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  // На телефоне весы стоят под списком — показываем их, как только товар выбран.
+  useEffect(() => { if (id) box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [id, label]);
 
   // Цену и код наклейки считает сервер, сайт только показывает.
   useEffect(() => {
@@ -200,7 +203,7 @@ export function ScalePanel({ productId }: { productId?: number }) {
     <Panel title={t('weigh')} sub={t('weighHint')} wide={880}>
       <div className="scale">
         <div className="scale-list">{list.map((x) => <button key={x.id} aria-pressed={x.id === id} disabled={x.stock <= 0} onClick={() => { setId(x.id); setKg(x.weightStep); }}><Thumb p={x} size={72} /><span>{pick(lang, x.name)}</span><small>{num(x.price)}</small></button>)}</div>
-        <div className="scale-box">
+        <div className="scale-box" ref={box}>
           <div className="display"><div><span>{t('weight')}</span><span>{p ? pick(lang, p.name) : ''}</span></div><b>{p ? qty(lang, kg, 'kg') : '0'}</b></div>
           {p && user && <>
             <input type="range" aria-label={t('weight')} min={p.weightStep} max={Math.max(p.weightStep, Math.min(10, Math.floor(p.stock / p.weightStep) * p.weightStep))} step={p.weightStep} value={kg} onChange={(e) => setKg(Number(e.target.value))} />

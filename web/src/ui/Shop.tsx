@@ -263,6 +263,8 @@ export function MapPanel() {
           ))}
         </div>
         <p className="dim">▲ {t('youHere')}</p>
+        {/* На телефоне подписи на плане не помещаются — вместо них список отделов */}
+        <nav className="map-list">{map.sections.map((s) => <button key={s.id} onClick={() => go(s.id)}><i style={{ background: s.type === 'zone' ? s.color ?? '#999' : '#26262b' }} />{pick(lang, s.name)}</button>)}</nav>
       </div>
     </Panel>
   );

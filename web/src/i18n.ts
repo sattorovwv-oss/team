@@ -84,7 +84,7 @@ export const LANGS: Lang[] = ['uz', 'ru', 'en'];
  * В Rubik у знаков ʻ (U+02BB) и ʼ (U+02BC) нет жирного курсива: буква просто пропадает.
  * Показываем их как ‘ и ’ — так же, как на сайте-образце. Данные API при этом не меняем.
  */
-export const glyphs = (s: string) => s.replaceAll('ʻ', '‘').replaceAll('ʼ', '’');
+export const glyphs = (s: string) => s.replaceAll('ʻ', '‘').replaceAll('ʼ', '’').replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0'); // «200 000» не рвём на две строки
 /** Обратная замена для поиска: покупатель набирает o' или o‘, а в базе стоит oʻ. */
 export const searchable = (s: string) => s.replace(/([og])['`‘’ʼ]/gi, '$1ʻ').replace(/['`‘’]/g, 'ʼ');
 
