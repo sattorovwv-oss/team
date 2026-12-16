@@ -18,6 +18,7 @@ export class CreateCategoryDto {
 
   @ApiPropertyOptional({ example: '/uploads/dairy.png' }) @IsOptional() @IsString() image?: string;
   @ApiPropertyOptional({ example: 'milk' }) @IsOptional() @IsString() @Length(1, 60) icon?: string;
+  @ApiPropertyOptional({ example: '#2e9e44' }) @IsOptional() @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'color must be like #2e9e44' }) color?: string;
   @ApiPropertyOptional({ example: null, description: 'Parent category id' }) @IsOptional() @IsInt() parentId?: number | null;
   @ApiPropertyOptional({ example: 0 }) @IsOptional() @IsInt() sortOrder?: number;
   @ApiPropertyOptional({ example: true }) @IsOptional() @IsBoolean() isActive?: boolean;

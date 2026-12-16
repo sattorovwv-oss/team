@@ -4,7 +4,7 @@ import { AdminOnly, Auth, CurrentUser, JwtUser } from '../../common/decorators';
 import { ApiPaginatedResponse } from '../../common/dto/paginated.decorator';
 import { ErrorResponseDto, MessageResponseDto } from '../../common/dto/responses.dto';
 import { User } from './user.entity';
-import { AdminUpdateUserDto, ChangePasswordDto, UpdateProfileDto, UsersQueryDto } from './users.dto';
+import { AdminUpdateUserDto, ChangePasswordDto, UpdateProfileDto, UpdateSettingsDto, UserSettingsDto, UsersQueryDto } from './users.dto';
 import { UsersService } from './users.service';
 
 @ApiTags('Users')
@@ -34,6 +34,22 @@ export class UsersController {
   @ApiOkResponse({ type: MessageResponseDto })
   changePassword(@CurrentUser() u: JwtUser, @Body() dto: ChangePasswordDto) {
     return this.users.changePassword(u.id, dto);
+  }
+
+  @Get('me/settings')
+  @Auth()
+  @ApiOperation({ summary: 'My settings (Sozlamalar)', description: 'Language, sound, music, mouse sensitivity, invert Y, camera shake, graphics quality. Defaults are filled in.' })
+  @ApiOkResponse({ type: UserSettingsDto })
+  settings(@CurrentUser() u: JwtUser) {
+    return this.users.getSettings(u.id);
+  }
+
+  @Patch('me/settings')
+  @Auth()
+  @ApiOperation({ summary: 'Change my settings', description: 'Send only what changed. `language` also updates the profile language.' })
+  @ApiOkResponse({ type: UserSettingsDto })
+  updateSettings(@CurrentUser() u: JwtUser, @Body() dto: UpdateSettingsDto) {
+    return this.users.updateSettings(u.id, dto);
   }
 
   @Get()

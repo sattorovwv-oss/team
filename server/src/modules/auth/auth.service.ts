@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { BonusService } from '../bonus/bonus.service';
 import { User } from '../users/user.entity';
 import { CreateUserDto } from '../users/users.dto';
 import { UsersService } from '../users/users.service';
@@ -13,10 +14,13 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly bonus: BonusService,
   ) {}
 
   async register(dto: CreateUserDto) {
-    return this.issue(await this.users.create(dto));
+    const user = await this.users.create(dto);
+    await this.bonus.gift(user.id);
+    return this.issue(await this.users.findOne(user.id));
   }
 
   async login(dto: LoginDto) {

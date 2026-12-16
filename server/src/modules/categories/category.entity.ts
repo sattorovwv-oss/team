@@ -18,6 +18,10 @@ export class Category extends BaseEntity {
   @Column({ type: 'varchar', nullable: true })
   image: string | null;
 
+  @ApiPropertyOptional({ example: '#2e9e44', nullable: true, description: 'Category colour (left stripe in the catalog)' })
+  @Column({ type: 'varchar', length: 9, nullable: true })
+  color: string | null;
+
   @ApiPropertyOptional({ example: 'milk', description: 'Icon key used by the frontend', nullable: true })
   @Column({ type: 'varchar', length: 60, nullable: true })
   icon: string | null;

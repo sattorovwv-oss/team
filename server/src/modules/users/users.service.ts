@@ -3,8 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { paginate } from '../../common/dto/pagination.dto';
-import { User } from './user.entity';
-import { AdminUpdateUserDto, ChangePasswordDto, CreateUserDto, UpdateProfileDto, UsersQueryDto } from './users.dto';
+import { DEFAULT_SETTINGS, User } from './user.entity';
+import { AdminUpdateUserDto, ChangePasswordDto, CreateUserDto, UpdateProfileDto, UpdateSettingsDto, UsersQueryDto } from './users.dto';
 
 @Injectable()
 export class UsersService {
@@ -57,6 +57,18 @@ export class UsersService {
     }
     await this.repo.update(id, { password: await bcrypt.hash(dto.newPassword, 10) });
     return { message: 'Password changed' };
+  }
+
+  async getSettings(id: number) {
+    const u = await this.findOne(id);
+    return { language: u.language, ...DEFAULT_SETTINGS, ...u.settings };
+  }
+
+  async updateSettings(id: number, dto: UpdateSettingsDto) {
+    const u = await this.findOne(id);
+    const { language, ...rest } = dto;
+    await this.repo.update(id, { settings: { ...u.settings, ...rest }, ...(language ? { language } : {}) });
+    return this.getSettings(id);
   }
 
   async remove(id: number) {

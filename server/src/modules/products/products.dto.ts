@@ -5,7 +5,7 @@ import {
 } from 'class-validator';
 import { LocalizedTextDto } from '../../common/dto/localized-text.dto';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
-import { ProductUnit, SortOrder } from '../../common/enums';
+import { ProductUnit, PromoType, SortOrder } from '../../common/enums';
 import { SLUG_REGEX } from '../categories/categories.dto';
 
 const toBool = ({ value }: { value: unknown }) => value === 'true' || value === true;
@@ -36,6 +36,10 @@ export class CreateProductDto {
   images?: string[];
 
   @ApiPropertyOptional({ example: 120 }) @IsOptional() @IsNumber() @Min(0) stock?: number;
+  @ApiPropertyOptional({ enum: PromoType, default: PromoType.NONE }) @IsOptional() @IsEnum(PromoType) promoType?: PromoType;
+  @ApiPropertyOptional({ example: 0.5, description: 'Quantity step; 0.5 for weighed goods' }) @IsOptional() @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) weightStep?: number;
+  @ApiPropertyOptional({ example: 3, description: 'Store zone id (/sections)' }) @IsOptional() @IsInt() sectionId?: number;
+  @ApiPropertyOptional({ example: 'A2-3' }) @IsOptional() @IsString() @Length(1, 20) shelf?: string;
   @ApiPropertyOptional({ example: 1 }) @IsOptional() @IsInt() categoryId?: number;
   @ApiPropertyOptional({ example: 1 }) @IsOptional() @IsInt() brandId?: number;
   @ApiPropertyOptional({ example: false }) @IsOptional() @IsBoolean() isNew?: boolean;
@@ -74,7 +78,15 @@ export class ProductsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ example: 5000 }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) minPrice?: number;
   @ApiPropertyOptional({ example: 50000 }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) maxPrice?: number;
 
-  @ApiPropertyOptional({ type: Boolean, description: 'Only discounted products' })
+  @ApiPropertyOptional({ enum: PromoType, description: 'Only this promo badge, e.g. `super_narx` or `one_plus_one`' })
+  @IsOptional() @IsEnum(PromoType)
+  promoType?: PromoType;
+
+  @ApiPropertyOptional({ example: 3, description: 'Only products standing in this store zone' })
+  @IsOptional() @Type(() => Number) @IsInt()
+  sectionId?: number;
+
+  @ApiPropertyOptional({ type: Boolean, description: '"Aksiyadagi mahsulotlar": discounted or with any promo badge' })
   @IsOptional() @Transform(toBool) @IsBoolean()
   onSale?: boolean;
 

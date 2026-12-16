@@ -1,7 +1,25 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
-import { Lang, Role } from '../../common/enums';
+import { GraphicsQuality, Lang, Role } from '../../common/enums';
+
+export interface UserSettings {
+  volume: number;
+  music: boolean;
+  mouseSensitivity: number;
+  invertY: boolean;
+  cameraShake: boolean;
+  graphicsQuality: GraphicsQuality;
+}
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  volume: 70,
+  music: true,
+  mouseSensitivity: 100,
+  invertY: false,
+  cameraShake: true,
+  graphicsQuality: GraphicsQuality.MEDIUM,
+};
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -31,4 +49,11 @@ export class User extends BaseEntity {
   @ApiProperty({ example: true })
   @Column({ default: true })
   isActive: boolean;
+
+  @ApiProperty({ example: 10000, description: 'Korzinka plus bonus balance (1 bonus = 1 soʻm)' })
+  @Column({ type: 'bigint', default: 0, transformer: { to: (v: number) => v, from: (v: string) => Number(v) } })
+  bonusBalance: number;
+
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  settings: Partial<UserSettings>;
 }

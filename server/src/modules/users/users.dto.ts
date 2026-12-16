@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional, PartialType, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEmail, IsEnum, IsOptional, IsString, Length, Matches, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsEnum, IsInt, IsOptional, IsString, Length, Matches, Max, Min, MinLength } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
-import { Lang, Role } from '../../common/enums';
+import { GraphicsQuality, Lang, Role } from '../../common/enums';
 
 export const PHONE_REGEX = /^\+?\d{9,15}$/;
 
@@ -74,3 +74,15 @@ export class UsersQueryDto extends PaginationQueryDto {
   @IsBoolean()
   isActive?: boolean;
 }
+
+export class UserSettingsDto {
+  @ApiProperty({ enum: Lang, example: Lang.UZ, description: 'Til (same as profile language)' }) @IsEnum(Lang) language: Lang;
+  @ApiProperty({ example: 70, minimum: 0, maximum: 100, description: 'Tovush balandligi, %' }) @IsInt() @Min(0) @Max(100) volume: number;
+  @ApiProperty({ example: true, description: 'Doʻkon musiqasi' }) @IsBoolean() music: boolean;
+  @ApiProperty({ example: 100, minimum: 10, maximum: 300, description: 'Sichqoncha sezgirligi, %' }) @IsInt() @Min(10) @Max(300) mouseSensitivity: number;
+  @ApiProperty({ example: false, description: 'Yuqori va pastni almashtirish' }) @IsBoolean() invertY: boolean;
+  @ApiProperty({ example: true, description: 'Yurganda kamera tebranishi' }) @IsBoolean() cameraShake: boolean;
+  @ApiProperty({ enum: GraphicsQuality, example: GraphicsQuality.MEDIUM, description: 'Tasvir sifati' }) @IsEnum(GraphicsQuality) graphicsQuality: GraphicsQuality;
+}
+
+export class UpdateSettingsDto extends PartialType(UserSettingsDto) {}

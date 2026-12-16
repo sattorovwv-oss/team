@@ -2,7 +2,9 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AfterLoad, Column, Entity, Index, ManyToOne } from 'typeorm';
 import { LocalizedTextDto } from '../../common/dto/localized-text.dto';
 import { BaseEntity } from '../../common/entities/base.entity';
-import { ProductUnit } from '../../common/enums';
+import { ProductUnit, PromoType } from '../../common/enums';
+import { PROMO_LABELS } from '../../common/pricing';
+import { Section } from '../sections/section.entity';
 import { Brand } from '../brands/brand.entity';
 import { Category } from '../categories/category.entity';
 
@@ -37,6 +39,30 @@ export class Product extends BaseEntity {
   @ApiProperty({ enum: ProductUnit, example: ProductUnit.PIECE, description: '`kg` = weighed item, price is soʻm / kg' })
   @Column({ type: 'enum', enum: ProductUnit, default: ProductUnit.PIECE })
   unit: ProductUnit;
+
+  @ApiProperty({ enum: PromoType, example: PromoType.NONE, description: 'Promo badge. `one_plus_one`: every 2nd piece is free in cart/checkout' })
+  @Index()
+  @Column({ type: 'enum', enum: PromoType, default: PromoType.NONE })
+  promoType: PromoType;
+
+  @ApiPropertyOptional({ type: LocalizedTextDto, nullable: true, example: { uz: 'Super narx', ru: 'Супер цена', en: 'Super price' }, description: 'Text for the promo badge (null when none)' })
+  promoLabel: LocalizedTextDto | null;
+
+  @ApiProperty({ example: 1, description: 'Quantity step: 1 for pieces, 0.5 for weighed goods ("0,5 kg olish")' })
+  @Column({ type: 'numeric', precision: 6, scale: 3, default: 1, transformer: int })
+  weightStep: number;
+
+  @ApiPropertyOptional({ example: 3, nullable: true, description: 'Store zone where the product stands (see /sections)' })
+  @Column({ type: 'int', nullable: true })
+  sectionId: number | null;
+
+  @ApiPropertyOptional({ type: () => Section })
+  @ManyToOne(() => Section, { onDelete: 'SET NULL', nullable: true })
+  section: Section | null;
+
+  @ApiPropertyOptional({ example: 'A2-3', nullable: true, description: 'Shelf / rack code inside the zone' })
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  shelf: string | null;
 
   @ApiPropertyOptional({ example: '1 l', nullable: true, description: 'Pack size shown on the card: "800 g", "1 l", "10 dona"' })
   @Column({ type: 'varchar', length: 40, nullable: true })
@@ -85,6 +111,7 @@ export class Product extends BaseEntity {
 
   @AfterLoad()
   computeDiscount() {
+    this.promoLabel = PROMO_LABELS[this.promoType] ?? null;
     this.discountPercent =
       this.oldPrice && this.oldPrice > this.price ? Math.round((1 - this.price / this.oldPrice) * 100) : 0;
   }

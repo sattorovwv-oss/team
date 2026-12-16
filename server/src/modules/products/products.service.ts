@@ -30,7 +30,8 @@ export class ProductsService {
     const qb = this.repo
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.brand', 'brand')
-      .leftJoinAndSelect('p.category', 'category');
+      .leftJoinAndSelect('p.category', 'category')
+      .leftJoinAndSelect('p.section', 'section');
 
     if (!(isAdmin && q.includeInactive)) qb.andWhere('p.isActive = true');
 
@@ -55,7 +56,9 @@ export class ProductsService {
     if (q.minPrice !== undefined && q.maxPrice !== undefined && q.minPrice > q.maxPrice) {
       throw new BadRequestException('minPrice cannot be greater than maxPrice');
     }
-    if (q.onSale) qb.andWhere('p.oldPrice IS NOT NULL AND p.oldPrice > p.price');
+    if (q.onSale) qb.andWhere(`((p.oldPrice IS NOT NULL AND p.oldPrice > p.price) OR p.promoType <> 'none')`);
+    if (q.promoType) qb.andWhere('p.promoType = :pt', { pt: q.promoType });
+    if (q.sectionId) qb.andWhere('p.sectionId = :sid', { sid: q.sectionId });
     if (q.isNew) qb.andWhere('p.isNew = true');
     if (q.inStock) qb.andWhere('p.stock > 0');
     if (q.unit) qb.andWhere('p.unit = :unit', { unit: q.unit });
@@ -90,7 +93,7 @@ export class ProductsService {
 
   async findOne(idOrSlug: string, userId?: number) {
     const where = /^\d+$/.test(idOrSlug) ? { id: +idOrSlug } : { slug: idOrSlug };
-    const p = await this.repo.findOne({ where, relations: { brand: true, category: true } });
+    const p = await this.repo.findOne({ where, relations: { brand: true, category: true, section: true } });
     if (!p) throw new NotFoundException(`Product "${idOrSlug}" not found`);
     await this.markFavorites([p], userId);
     return p;

@@ -2,7 +2,9 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { paginate } from '../../common/dto/pagination.dto';
-import { DeliveryType, OrderStatus, PaymentMethod, PaymentStatus, Role } from '../../common/enums';
+import { BonusType, DeliveryType, OrderStatus, PaymentMethod, PaymentStatus, Role } from '../../common/enums';
+import { linePrice } from '../../common/pricing';
+import { BonusService } from '../bonus/bonus.service';
 import { Address } from '../addresses/address.entity';
 import { CartItem } from '../cart/cart-item.entity';
 import { CartService, DELIVERY_FEE, FREE_DELIVERY_FROM } from '../cart/cart.service';
@@ -28,35 +30,61 @@ export class OrdersService {
   constructor(
     @InjectRepository(Order) private readonly repo: Repository<Order>,
     private readonly dataSource: DataSource,
+    private readonly bonus: BonusService,
   ) {}
+
+  /** Locks the products, checks stock, takes it, and prices every line. */
+  async reserve(em: EntityManager, lines: { productId: number; quantity: number }[]) {
+    if (lines.length === 0) throw new BadRequestException('Cart is empty');
+    const products = await em
+      .createQueryBuilder(Product, 'p')
+      .setLock('pessimistic_write')
+      .whereInIds(lines.map((c) => c.productId))
+      .getMany();
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const items: Partial<OrderItem>[] = [];
+    let subtotal = 0;
+    let savings = 0;
+    for (const c of lines) {
+      const p = byId.get(c.productId);
+      if (!p || !p.isActive) throw new BadRequestException(`Product #${c.productId} is no longer sold`);
+      CartService.checkQuantity(p, c.quantity);
+      if (p.stock < c.quantity) throw new BadRequestException(`"${p.name.uz}": only ${p.stock} left in stock`);
+      const lp = linePrice(p, c.quantity);
+      subtotal += lp.total;
+      savings += lp.savings;
+      items.push({ productId: p.id, name: p.name, image: p.images[0] ?? null, unit: p.unit, price: p.price, quantity: c.quantity, freeUnits: lp.freeUnits, total: lp.total });
+      await em.update(Product, p.id, { stock: Math.round((p.stock - c.quantity) * 1000) / 1000 });
+    }
+    return { items, subtotal, savings };
+  }
+
+  /** Saves the order, gives it its human number, spends bonus. */
+  async saveOrder(em: EntityManager, data: Partial<Order>, useBonus = 0) {
+    const gross = (data.subtotal ?? 0) + (data.deliveryFee ?? 0);
+    const bonusUsed = Math.min(useBonus, gross);
+    const saved = await em.save(em.create(Order, { ...data, number: `TMP-${Date.now()}-${data.userId}`, bonusUsed, total: gross - bonusUsed }));
+    const d = new Date();
+    const number = `K-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(saved.id).padStart(6, '0')}`;
+    await em.update(Order, saved.id, { number });
+    if (bonusUsed > 0) await this.bonus.apply(em, data.userId!, -bonusUsed, BonusType.SPEND, `Xarid ${number}`, saved.id);
+    return { ...saved, number };
+  }
+
+  /** Credits purchase bonus once, when an order becomes completed. */
+  async creditBonus(em: EntityManager, order: Order) {
+    const earned = this.bonus.earnFor(order.total);
+    if (earned <= 0 || order.bonusEarned > 0) return 0;
+    await this.bonus.apply(em, order.userId, earned, BonusType.EARN, `Xarid uchun bonus ${order.number}`, order.id);
+    await em.update(Order, order.id, { bonusEarned: earned });
+    return earned;
+  }
 
   /** Turns the cart into an order: checks stock, reserves it, empties the cart — all in one transaction. */
   create(userId: number, dto: CreateOrderDto) {
     return this.dataSource.transaction(async (em) => {
       const cart = await em.find(CartItem, { where: { userId }, order: { id: 'ASC' } });
-      if (cart.length === 0) throw new BadRequestException('Cart is empty');
-
-      const products = await em
-        .createQueryBuilder(Product, 'p')
-        .setLock('pessimistic_write')
-        .whereInIds(cart.map((c) => c.productId))
-        .getMany();
-      const byId = new Map(products.map((p) => [p.id, p]));
-
-      const items: Partial<OrderItem>[] = [];
-      let subtotal = 0;
-      let savings = 0;
-      for (const c of cart) {
-        const p = byId.get(c.productId);
-        if (!p || !p.isActive) throw new BadRequestException(`Product #${c.productId} is no longer sold`);
-        CartService.checkQuantity(p, c.quantity);
-        if (p.stock < c.quantity) throw new BadRequestException(`"${p.name.uz}": only ${p.stock} left in stock`);
-        const total = Math.round(p.price * c.quantity);
-        subtotal += total;
-        if (p.oldPrice && p.oldPrice > p.price) savings += Math.round((p.oldPrice - p.price) * c.quantity);
-        items.push({ productId: p.id, name: p.name, image: p.images[0] ?? null, unit: p.unit, price: p.price, quantity: c.quantity, total });
-        await em.update(Product, p.id, { stock: p.stock - c.quantity });
-      }
+      const { items, subtotal, savings } = await this.reserve(em, cart);
 
       let address: Order['address'] = null;
       let storeId: number | null = null;
@@ -74,26 +102,24 @@ export class OrdersService {
       }
 
       const user = await em.findOneByOrFail(User, { id: userId });
-      const order = em.create(Order, {
-        number: `TMP-${Date.now()}-${userId}`,
-        userId,
-        deliveryType: dto.deliveryType,
-        address,
-        storeId,
-        paymentMethod: dto.paymentMethod,
-        contactPhone: dto.contactPhone ?? user.phone,
-        comment: dto.comment ?? null,
-        scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : null,
-        subtotal,
-        savings,
-        deliveryFee,
-        total: subtotal + deliveryFee,
-        items: items as OrderItem[],
-      });
-      const saved = await em.save(order);
-      const d = new Date();
-      saved.number = `K-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(saved.id).padStart(6, '0')}`;
-      await em.update(Order, saved.id, { number: saved.number });
+      const saved = await this.saveOrder(
+        em,
+        {
+          userId,
+          deliveryType: dto.deliveryType,
+          address,
+          storeId,
+          paymentMethod: dto.paymentMethod,
+          contactPhone: dto.contactPhone ?? user.phone,
+          comment: dto.comment ?? null,
+          scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : null,
+          subtotal,
+          savings,
+          deliveryFee,
+          items: items as OrderItem[],
+        },
+        dto.useBonus ?? 0,
+      );
       await em.delete(CartItem, { userId });
       return this.load(em, saved.id);
     });
@@ -172,11 +198,13 @@ export class OrdersService {
           if (i.productId) await em.increment(Product, { id: i.productId }, 'stock', i.quantity);
         }
         if (o.paymentStatus === PaymentStatus.PAID) patch.paymentStatus = PaymentStatus.REFUNDED;
+        if (o.bonusUsed > 0) await this.bonus.apply(em, o.userId, o.bonusUsed, BonusType.REFUND, `Bekor qilingan ${o.number}`, o.id);
       }
       if (dto.status === OrderStatus.COMPLETED && o.paymentMethod === PaymentMethod.CASH) {
         patch.paymentStatus = PaymentStatus.PAID;
       }
       await em.update(Order, id, patch);
+      if (dto.status === OrderStatus.COMPLETED) await this.creditBonus(em, o);
       return this.load(em, id);
     });
   }

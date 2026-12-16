@@ -1,13 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Matches, MaxLength, ValidateIf } from 'class-validator';
+import { IsDateString, IsEnum, IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, Min, ValidateIf } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 import { DeliveryType, OrderStatus, PaymentMethod, PaymentStatus } from '../../common/enums';
 import { PHONE_REGEX } from '../users/users.dto';
 
 export class CreateOrderDto {
-  @ApiProperty({ enum: DeliveryType, example: DeliveryType.DELIVERY })
-  @IsEnum(DeliveryType)
+  @ApiProperty({ enum: [DeliveryType.DELIVERY, DeliveryType.PICKUP], example: DeliveryType.DELIVERY, description: 'For buying inside the store use /checkout (kassa)' })
+  @IsIn([DeliveryType.DELIVERY, DeliveryType.PICKUP])
   deliveryType: DeliveryType;
 
   @ApiPropertyOptional({ example: 1, description: 'Required when deliveryType = delivery (id from /addresses)' })
@@ -23,6 +23,10 @@ export class CreateOrderDto {
   @ApiProperty({ enum: PaymentMethod, example: PaymentMethod.CASH })
   @IsEnum(PaymentMethod)
   paymentMethod: PaymentMethod;
+
+  @ApiPropertyOptional({ example: 5000, description: 'Pay part of the order with bonus (1 bonus = 1 soʻm)' })
+  @IsOptional() @IsInt() @Min(0)
+  useBonus?: number;
 
   @ApiPropertyOptional({ example: '+998901234567', description: 'Defaults to the account phone' })
   @IsOptional()

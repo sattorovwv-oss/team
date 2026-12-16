@@ -55,7 +55,9 @@ export class Order extends BaseEntity {
   @ApiProperty({ example: 41800 }) @Column({ type: 'bigint', transformer: num }) subtotal: number;
   @ApiProperty({ example: 6000, description: 'Saved thanks to discounts' }) @Column({ type: 'bigint', default: 0, transformer: num }) savings: number;
   @ApiProperty({ example: 15000 }) @Column({ type: 'bigint', default: 0, transformer: num }) deliveryFee: number;
-  @ApiProperty({ example: 56800 }) @Column({ type: 'bigint', transformer: num }) total: number;
+  @ApiProperty({ example: 5000, description: 'Paid with bonus, soʻm' }) @Column({ type: 'bigint', default: 0, transformer: num }) bonusUsed: number;
+  @ApiProperty({ example: 56800, description: 'subtotal + deliveryFee − bonusUsed' }) @Column({ type: 'bigint', transformer: num }) total: number;
+  @ApiProperty({ example: 568, description: 'Bonus credited (when the order is completed)' }) @Column({ type: 'bigint', default: 0, transformer: num }) bonusEarned: number;
 
   @ApiPropertyOptional({ example: null, nullable: true }) @Column({ type: 'text', nullable: true }) cancelReason: string | null;
 
@@ -80,5 +82,6 @@ export class OrderItem extends BaseEntity {
   @ApiProperty({ enum: ProductUnit }) @Column({ type: 'enum', enum: ProductUnit }) unit: ProductUnit;
   @ApiProperty({ example: 14900, description: 'Unit price at purchase' }) @Column({ type: 'bigint', transformer: num }) price: number;
   @ApiProperty({ example: 2 }) @Column({ type: 'numeric', precision: 10, scale: 3, transformer: num }) quantity: number;
+  @ApiProperty({ example: 0, description: 'Free pieces from a 1+1 promo' }) @Column({ type: 'numeric', precision: 10, scale: 3, default: 0, transformer: num }) freeUnits: number;
   @ApiProperty({ example: 29800 }) @Column({ type: 'bigint', transformer: num }) total: number;
 }

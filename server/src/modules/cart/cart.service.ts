@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductUnit } from '../../common/enums';
+import { linePrice } from '../../common/pricing';
 import { Product } from '../products/product.entity';
 import { CartItem } from './cart-item.entity';
 import { AddToCartDto, UpdateCartItemDto } from './cart.dto';
@@ -20,24 +21,25 @@ export class CartService {
     if (product.unit === ProductUnit.PIECE && !Number.isInteger(quantity)) {
       throw new BadRequestException(`"${product.name.uz}" is sold by piece — quantity must be a whole number`);
     }
+    const step = product.weightStep || 1;
+    const steps = quantity / step;
+    if (Math.abs(steps - Math.round(steps)) > 1e-6) {
+      throw new BadRequestException(`"${product.name.uz}": quantity must be a multiple of ${step} ${product.unit}`);
+    }
   }
 
   async get(userId: number) {
     const rows = await this.repo.find({ where: { userId }, relations: { product: { brand: true } }, order: { id: 'ASC' } });
-    const items = rows.map((r) => ({
-      ...r,
-      lineTotal: Math.round(r.product.price * r.quantity),
-      available: r.product.isActive && r.product.stock >= r.quantity,
-    }));
+    const items = rows.map((r) => {
+      const lp = linePrice(r.product, r.quantity);
+      return { ...r, lineTotal: lp.total, savings: lp.savings, freeUnits: lp.freeUnits, available: r.product.isActive && r.product.stock >= r.quantity };
+    });
     const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
-    const savings = items.reduce(
-      (s, i) => s + (i.product.oldPrice && i.product.oldPrice > i.product.price ? Math.round((i.product.oldPrice - i.product.price) * i.quantity) : 0),
-      0,
-    );
+    const savings = items.reduce((s, i) => s + i.savings, 0);
     const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
     return {
       items,
-      summary: { positions: items.length, subtotal, savings, deliveryFee, freeDeliveryFrom: FREE_DELIVERY_FROM, total: subtotal + deliveryFee },
+      summary: { positions: items.length, units: items.reduce((s, i) => s + (i.product.unit === ProductUnit.PIECE ? i.quantity : 1), 0), subtotal, savings, deliveryFee, freeDeliveryFrom: FREE_DELIVERY_FROM, total: subtotal + deliveryFee },
     };
   }
 
@@ -66,6 +68,20 @@ export class CartService {
     item.quantity = dto.quantity;
     await this.repo.save(item);
     return this.get(userId);
+  }
+
+  /** "Tarozida tortish": price for a weighed amount; optionally puts it in the cart. */
+  async weigh(userId: number, productId: number, weightKg: number, addToCart: boolean) {
+    const p = await this.product(productId);
+    if (p.unit !== ProductUnit.KG) throw new BadRequestException(`"${p.name.uz}" is not sold by weight`);
+    const lp = linePrice(p, weightKg);
+    const label = { productId: p.id, name: p.name, weightKg, pricePerKg: p.price, total: lp.total, savings: lp.savings, code: `21${String(p.id).padStart(5, '0')}${String(Math.round(weightKg * 1000)).padStart(5, '0')}` };
+    if (!addToCart) return { label, cart: null };
+    if (weightKg > p.stock) throw new BadRequestException(`Only ${p.stock} kg left`);
+    const existing = await this.repo.findOne({ where: { userId, productId: p.id } });
+    const quantity = Math.round(((existing?.quantity ?? 0) + weightKg) * 1000) / 1000;
+    await this.repo.save(existing ? Object.assign(existing, { quantity }) : this.repo.create({ userId, productId: p.id, quantity }));
+    return { label, cart: await this.get(userId) };
   }
 
   async remove(userId: number, productId: number) {

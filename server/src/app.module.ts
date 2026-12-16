@@ -6,6 +6,9 @@ import { databaseOptions } from './config/database.config';
 import { AddressesModule } from './modules/addresses/addresses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BannersModule } from './modules/banners/banners.module';
+import { BonusModule } from './modules/bonus/bonus.module';
+import { CheckoutModule } from './modules/checkout/checkout.module';
+import { SectionsModule } from './modules/sections/sections.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CategoriesModule } from './modules/categories/categories.module';
@@ -34,6 +37,9 @@ import { UsersModule } from './modules/users/users.module';
     StoresModule,
     BannersModule,
     UploadsModule,
+    BonusModule,
+    SectionsModule,
+    CheckoutModule,
   ],
   controllers: [AppController],
 })
