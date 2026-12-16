@@ -1,0 +1,216 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { memo, useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { translate } from '../i18n';
+import { type Focus, player, useStore } from '../store';
+import { Goods, Racks, Room, Signs } from './Hall';
+import { type Layout, rayBox } from './layout';
+import { Counters, RouteArrows, Scale, Trolley } from './Props';
+
+const EYE = 1.62;
+const REACH = 2.7;
+/** Отклонение экранного джойстика, −1…1. */
+export const stick = { x: 0, y: 0 };
+const keys = new Set<string>();
+
+/** Действие клавиши E и левой кнопки: то, что сейчас под прицелом. */
+export function act() {
+  const s = useStore.getState();
+  if (s.panel || !s.entered) return;
+  if (s.focus?.kind === 'product') void s.add(s.focus.id);
+  if (s.focus?.kind === 'till') s.goToTill();
+  if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
+}
+export function undo() {
+  const s = useStore.getState();
+  if (!s.panel && s.focus?.kind === 'product') void s.putBack(s.focus.id);
+}
+
+const sameFocus = (a: Focus, b: Focus) => a?.kind === b?.kind && (a?.kind !== 'product' || a.id === (b as { id: number }).id);
+
+function Player({ layout }: { layout: Layout }) {
+  const { camera, gl } = useThree();
+  const speed = useRef({ x: 0, z: 0 });
+  const walked = useRef(0);
+  const tick = useRef(0);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    let drag: { x: number; y: number; moved: number; id: number } | null = null;
+    const turn = (dx: number, dy: number) => {
+      const { mouseSensitivity, invertY } = useStore.getState().settings;
+      const k = 0.0022 * (mouseSensitivity / 100);
+      player.yaw -= dx * k;
+      player.pitch = THREE.MathUtils.clamp(player.pitch - dy * k * (invertY ? -1 : 1), -1.35, 1.35);
+    };
+    const playing = () => { const s = useStore.getState(); return s.entered && !s.panel; };
+    const down = (e: PointerEvent) => {
+      if (!playing()) return;
+      if (document.pointerLockElement === el) {
+        if (e.button === 0) act();
+        if (e.button === 2) undo();
+        return;
+      }
+      drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
+    };
+    const move = (e: PointerEvent) => {
+      if (!playing()) { drag = null; return; }
+      if (document.pointerLockElement === el) return turn(e.movementX, e.movementY);
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      const k = e.pointerType === 'touch' ? 2.2 : 1.6;
+      turn(-dx * k, -dy * k);
+    };
+    const up = (e: PointerEvent) => {
+      // Короткий клик мышью захватывает курсор; перетаскивание только поворачивает.
+      if (drag && drag.moved < 6 && e.pointerType === 'mouse' && e.target === el) lockPointer(el);
+      drag = null;
+    };
+    const lock = () => useStore.setState({ locked: document.pointerLockElement === el });
+    const menu = (e: Event) => e.preventDefault();
+    const kd = (e: KeyboardEvent) => { if (playing() && !(e.target instanceof HTMLInputElement)) keys.add(e.code); };
+    const ku = (e: KeyboardEvent) => keys.delete(e.code);
+    const blur = () => keys.clear();
+    el.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    document.addEventListener('pointerlockchange', lock);
+    el.addEventListener('contextmenu', menu);
+    window.addEventListener('keydown', kd);
+    window.addEventListener('keyup', ku);
+    window.addEventListener('blur', blur);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.removeEventListener('pointerlockchange', lock);
+      el.removeEventListener('contextmenu', menu);
+      window.removeEventListener('keydown', kd);
+      window.removeEventListener('keyup', ku);
+      window.removeEventListener('blur', blur);
+    };
+  }, [gl]);
+
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.05);
+    const s = useStore.getState();
+    if (player.teleport) {
+      Object.assign(player, { pitch: 0 }, player.teleport);
+      player.teleport = null;
+      speed.current = { x: 0, z: 0 };
+    }
+    const active = s.entered && !s.panel;
+    if (!active) keys.clear();
+    const on = (...c: string[]) => (c.some((k) => keys.has(k)) ? 1 : 0);
+    let fx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + (active ? stick.x : 0);
+    let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0);
+    const len = Math.hypot(fx, fz);
+    if (len > 1) { fx /= len; fz /= len; }
+    const v = on('ShiftLeft', 'ShiftRight') ? 4.6 : 2.7;
+    const sin = Math.sin(player.yaw);
+    const cos = Math.cos(player.yaw);
+    const k = 1 - Math.exp(-dt * 10);
+    speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
+    speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
+    const nx = player.x + speed.current.x * dt;
+    const nz = player.z + speed.current.z * dt;
+    const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
+    if (stuck || !layout.blocked(nx, player.z)) player.x = nx; else speed.current.x = 0;
+    if (stuck || !layout.blocked(player.x, nz)) player.z = nz; else speed.current.z = 0;
+
+    const moving = Math.hypot(speed.current.x, speed.current.z);
+    walked.current += moving * dt;
+    const bob = s.settings.cameraShake && moving > 0.3 ? Math.sin(walked.current * 4.6) * 0.022 : 0;
+    camera.position.set(player.x, EYE + bob, player.z);
+    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+
+    if (tick.current++ % 4) return;
+    const dir = camera.getWorldDirection(new THREE.Vector3());
+    let focus: Focus = null;
+    if (active) {
+      let best = REACH;
+      for (const r of layout.racks) for (const slot of r.slots) {
+        const t = rayBox(camera.position, dir, slot.box);
+        if (t < best) { best = t; focus = { kind: 'product', id: slot.productId }; }
+      }
+      const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
+      if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
+      if (!focus && layout.counters.some((c) => near(c.x, Math.min(c.z + c.len / 2, Math.max(c.z - c.len / 2, player.z)), 1.5))) focus = { kind: 'till' };
+    }
+    const zone = layout.zoneAt(player)?.id ?? null;
+    if (!sameFocus(focus, s.focus) || zone !== s.zone) useStore.setState({ focus, zone });
+
+    if (s.route && tick.current % 20 === 1) {
+      const { goal, name } = s.route;
+      if (Math.hypot(goal.x - player.x, goal.z - player.z) < 1) {
+        useStore.setState({ route: null });
+        s.toast(translate(s.lang, 'arrived', name));
+      } else if (moving > 0.2) {
+        const points = layout.path(player, goal);
+        if (points.length) useStore.setState({ route: { goal, name, points } });
+      }
+    }
+  });
+  return null;
+}
+
+/** Мягкие отражения для металла и пластика. */
+function Reflections() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = env.texture;
+    scene.environmentIntensity = 0.45;
+    return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
+  }, [gl, scene]);
+  return null;
+}
+
+export function lockPointer(el: Element | null) {
+  // Захват может быть запрещён (iframe, автотесты) — тогда остаётся поворот перетаскиванием.
+  const p = (el as HTMLElement | null)?.requestPointerLock?.() as Promise<void> | undefined;
+  p?.catch?.(() => {});
+}
+
+export default memo(function Store3D() {
+  const layout = useStore((s) => s.layout)!;
+  const map = useStore((s) => s.map)!;
+  const lang = useStore((s) => s.lang);
+  const q = useStore((s) => s.settings.graphicsQuality);
+  return (
+    <Canvas
+      key={q}
+      id="view"
+      shadows={q === 'high'}
+      dpr={q === 'low' ? 1 : q === 'medium' ? [1, 1.5] : [1, 2]}
+      gl={{ antialias: q !== 'low', powerPreference: 'high-performance' }}
+      camera={{ fov: 62, near: 0.05, far: 80 }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.92; }}
+    >
+      <color attach="background" args={['#171413']} />
+      <hemisphereLight args={['#fff8ee', '#8d7462', 1.75]} />
+      <directionalLight
+        position={[layout.width * 0.35, 18, layout.height * 0.8]} intensity={1.5} color="#fff3e2" castShadow={q === 'high'}
+        shadow-mapSize={[4096, 4096]} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-far={60} shadow-bias={-0.0006} shadow-normalBias={0.03}
+      />
+      <directionalLight position={[layout.width * 0.8, 8, -10]} intensity={0.55} color="#e6f0ff" />
+      {/* Player первым: тележка берёт уже обновлённую позицию */}
+      <Player layout={layout} />
+      <Reflections />
+      <Room layout={layout} />
+      <Racks racks={layout.racks} />
+      <Goods layout={layout} lang={lang} rich={q !== 'low'} />
+      <Signs layout={layout} sections={map.sections} lang={lang} />
+      <Counters layout={layout} />
+      {layout.scale && <Scale at={layout.scale} />}
+      <Trolley layout={layout} />
+      <RouteArrows />
+    </Canvas>
+  );
+});
