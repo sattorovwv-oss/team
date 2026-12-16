@@ -1,0 +1,244 @@
+import { useEffect, useRef } from 'react';
+import { brandOf, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
+import { player, useStore, useT } from '../store';
+import { act, lockPointer, stick, undo } from '../three/Store3D';
+import { toWorld } from '../three/layout';
+import { Icon, Price, Thumb } from './kit';
+
+export const TOUCH = matchMedia('(pointer: coarse)').matches;
+
+export function LangSwitch() {
+  const { lang, setSettings } = useStore();
+  return (
+    <div className="seg is-dark" role="group">
+      {LANGS.map((l) => <button key={l} aria-pressed={l === lang} onClick={() => setSettings({ language: l })}>{LANG_NAMES[l]}</button>)}
+    </div>
+  );
+}
+
+export function Start() {
+  const t = useT();
+  const { products, user, open } = useStore();
+  const show = ['coca-cola-1-5', 'sut-3-2', 'kok-choy-zira'].map((s) => [...products.values()].find((p) => p.slug === s)).filter((p) => !!p);
+  const enter = () => {
+    useStore.setState({ entered: true });
+    if (!TOUCH) lockPointer(document.querySelector('#view canvas'));
+  };
+  return (
+    <main className="start">
+      <div className="start-top"><LangSwitch /></div>
+      <div className="sign">
+        <div className="sign-red">
+          <h1>Korzinka <em>3D</em></h1>
+          <div className="sign-art">{show.map((p) => <Thumb key={p.id} p={p} size={180} />)}</div>
+        </div>
+        <p className="sign-band">{t('tagline')}</p>
+        <div className="sign-card">
+          <p>{t('intro')}</p>
+          <button className="btn btn-l" autoFocus onClick={enter}>{t('enter')} <Icon name="arrow" /></button>
+          {user
+            ? <button className="link" onClick={() => open({ kind: 'account', tab: 'profile' })}><Icon name="user" size={18} /> {user.fullName}</button>
+            : <button className="link" onClick={() => open({ kind: 'auth' })}><Icon name="user" size={18} /> {t('login')} / {t('register')}</button>}
+        </div>
+      </div>
+      {!TOUCH && (
+        <ul className="rail">
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {t('walk')}</li>
+          <li><span className="mouse" /> {t('look')}</li>
+          <li><kbd>E</kbd> {t('take')}</li><li><kbd>B</kbd> {t('cart')}</li><li><kbd>F</kbd> {t('search')}</li>
+        </ul>
+      )}
+    </main>
+  );
+}
+
+function MiniMap() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const g = ref.current!.getContext('2d')!;
+    const S = 320;
+    const K = 13; // пикселей на метр
+    let id = 0;
+    let n = 0;
+    const draw = () => {
+      id = requestAnimationFrame(draw);
+      if (n++ % 2) return;
+      const { layout, route } = useStore.getState();
+      if (!layout) return;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = '#cdc3b3';
+      g.fillRect(0, 0, S, S);
+      g.translate(S / 2, S * 0.6);
+      g.rotate(player.yaw);
+      g.scale(K, K);
+      g.translate(-player.x, -player.z);
+      g.fillStyle = '#f3ecdf';
+      g.fillRect(0, 0, layout.width, layout.height);
+      g.strokeStyle = '#e5d9c5'; g.lineWidth = 0.05;
+      g.beginPath();
+      for (let x = 0; x <= layout.width; x += 2) { g.moveTo(x, 0); g.lineTo(x, layout.height); }
+      for (let y = 0; y <= layout.height; y += 2) { g.moveTo(0, y); g.lineTo(layout.width, y); }
+      g.stroke();
+      for (const r of layout.racks) {
+        const a = toWorld(r, -r.len / 2, -r.depth / 2);
+        const b = toWorld(r, r.len / 2, r.depth / 2);
+        g.fillStyle = r.section.color ?? '#999';
+        g.fillRect(Math.min(a.x, b.x), Math.min(a.z, b.z), Math.abs(a.x - b.x), Math.abs(a.z - b.z));
+      }
+      for (const c of layout.counters) {
+        g.fillStyle = '#26262b'; g.fillRect(c.x - c.width / 2, c.z - c.len / 2, c.width, c.len);
+        g.fillStyle = '#ffdf3a'; g.fillRect(c.x - 0.1, c.z - c.len / 3, 0.2, c.len * 0.66);
+      }
+      if (layout.scale) { g.fillStyle = '#8a8a90'; g.fillRect(layout.scale.x - 0.35, layout.scale.z - 0.35, 0.7, 0.7); }
+      g.strokeStyle = '#2a2a30'; g.lineWidth = 0.22;
+      g.strokeRect(0, 0, layout.width, layout.height);
+      if (route) {
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        for (const [c, w] of [['#fff', 0.75], ['#d8232a', 0.42]] as const) {
+          g.strokeStyle = c; g.lineWidth = w;
+          g.beginPath(); g.moveTo(player.x, player.z);
+          route.points.slice(1).forEach((p) => g.lineTo(p.x, p.z));
+          g.stroke();
+        }
+        g.fillStyle = '#d8232a'; g.beginPath(); g.arc(route.goal.x, route.goal.z, 0.5, 0, 7); g.fill();
+      }
+      g.setTransform(1, 0, 0, 1, S / 2, S * 0.6);
+      g.fillStyle = '#17151a'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(0, -22); g.lineTo(16, 18); g.lineTo(0, 9); g.lineTo(-16, 18); g.closePath(); g.stroke(); g.fill();
+    };
+    draw();
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return <canvas ref={ref} width={320} height={320} />;
+}
+
+function RouteChip() {
+  const { route, lang } = useStore();
+  const t = useT();
+  const arrow = useRef<HTMLSpanElement>(null);
+  const dist = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!route) return;
+    let id = 0;
+    const draw = () => {
+      id = requestAnimationFrame(draw);
+      const [, next = route.goal] = route.points;
+      const a = Math.atan2(next.x - player.x, -(next.z - player.z)) + player.yaw;
+      arrow.current!.style.transform = `rotate(${a}rad)`;
+      let d = 0;
+      let p: { x: number; z: number } = player;
+      for (const q of route.points.slice(1)) { d += Math.hypot(q.x - p.x, q.z - p.z); p = q; }
+      dist.current!.textContent = t('meters', Math.max(1, Math.round(d)));
+    };
+    draw();
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, lang]);
+  if (!route) return null;
+  return (
+    <div className="route">
+      <span className="route-arrow"><span ref={arrow}><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 20V5M5.500 11L12 4.500 18.500 11" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span></span>
+      <span><b>{route.name}</b><small ref={dist} /></span>
+      <button onClick={() => useStore.setState({ route: null })} aria-label={t('stopRoute')}><Icon name="x" size={17} /><kbd>X</kbd></button>
+    </div>
+  );
+}
+
+function FocusCard() {
+  const { focus, products, cart, lang, busy } = useStore();
+  const t = useT();
+  if (!focus) return null;
+  if (focus.kind !== 'product') {
+    const empty = focus.kind === 'till' && !cart?.items.length;
+    return (
+      <button className="prompt" onClick={act}>
+        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : 'scale'} /></span>
+        {focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
+      </button>
+    );
+  }
+  const p = products.get(focus.id);
+  if (!p) return null;
+  const line = cart?.items.find((l) => l.productId === p.id);
+  const out = p.stock <= (line?.quantity ?? 0);
+  return (
+    <div className="focus">
+      {p.promoLabel && <div className={`tab${p.promoType === 'super_narx' ? ' is-yellow' : ''}`}>{pick(lang, p.promoLabel)}{p.discountPercent > 0 && <span> −{p.discountPercent} %</span>}</div>}
+      <div className={`ticket focus-main${p.promoType === 'super_narx' ? ' is-yellow' : ''}`}>
+        <Thumb p={p} size={76} />
+        <div className="focus-name">
+          <b>{brandOf(lang, p)}{pick(lang, p.name)}</b>
+          <small>{[p.size, p.shelf && `${t('shelf')} ${p.shelf}`].filter(Boolean).join(' · ')}</small>
+          <small className={p.stock <= 0 ? 'bad' : ''}>{p.stock > 0 ? `${t('stock')}: ${qty(lang, p.stock, p.unit)}` : t('outOfStock')}</small>
+        </div>
+        <div className="focus-price">{p.oldPrice && <s>{num(p.oldPrice)}</s>}<Price value={p.price} unit={p.unit} size={44} /></div>
+      </div>
+      <div className="focus-rail">
+        <button onClick={act} disabled={out || busy.has(p.id)}><kbd>E</kbd> {out ? t('outOfStock') : t('takeN', qty(lang, p.weightStep, p.unit))}</button>
+        {line && <button onClick={undo} disabled={busy.has(p.id)}><kbd>R</kbd> {t('putBack')}</button>}
+        <button onClick={() => useStore.getState().open({ kind: 'product', id: p.id })}><kbd>Q</kbd> {t('aboutItem')}</button>
+        {line && <span>{t('inCart', qty(lang, line.quantity, p.unit))}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Joystick() {
+  const knob = useRef<HTMLSpanElement>(null);
+  const set = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    let x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
+    let y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    Object.assign(stick, { x, y });
+    knob.current!.style.transform = `translate(${x * 38}px, ${y * 38}px)`;
+  };
+  const end = () => { Object.assign(stick, { x: 0, y: 0 }); if (knob.current) knob.current.style.transform = ''; };
+  useEffect(() => end, []);
+  return (
+    <div className="stick" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={(e) => e.buttons > 0 && set(e)} onPointerUp={end} onPointerCancel={end}>
+      <span ref={knob} />
+    </div>
+  );
+}
+
+export function Toasts() {
+  const toasts = useStore((s) => s.toasts);
+  return (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((x) => <div key={x.id} className={`toast${x.bad ? ' is-bad' : ''}`}>{x.delta && <b className={x.delta[0] === '+' ? 'plus' : 'minus'}>{x.delta}</b>} {x.text}</div>)}
+    </div>
+  );
+}
+
+export function Hud() {
+  const { cart, zone, map, lang, focus, locked, open, user, panel } = useStore();
+  const t = useT();
+  const section = map?.sections.find((s) => s.id === zone);
+  return (
+    <div className="hud" inert={!!panel}>
+      <div className="mm">
+        <button className="mm-round" onClick={() => open({ kind: 'map' })} aria-label={t('map')}><MiniMap /></button>
+        <kbd>M</kbd>
+        {section && <div className="zone"><b>{pick(lang, section.name)}</b><small>{pick(lang === 'ru' ? 'uz' : 'ru', section.name)}</small></div>}
+      </div>
+      <RouteChip />
+      <nav className="top">
+        <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
+        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><Icon name="user" /><kbd>P</kbd></button>
+        <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
+        <button className="cartbtn" onClick={() => open({ kind: 'cart' })}>
+          <span className="cartico"><Icon name="basket" size={26} />{!!cart?.summary.units && <em>{cart.summary.units}</em>}</span>
+          {cart?.summary.subtotal ? num(cart.summary.subtotal) : t('cart')}<kbd>B</kbd>
+        </button>
+      </nav>
+      {!panel && <span className={`dot${focus?.kind === 'product' ? ' is-on' : ''}`} />}
+      <div className="bottom">
+        <FocusCard />
+        {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
+      </div>
+      {TOUCH && <Joystick />}
+    </div>
+  );
+}
