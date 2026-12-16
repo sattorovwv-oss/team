@@ -288,8 +288,9 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
 
   return (
     <group ref={group}>
-      <instancedMesh key={`g${items.length}`} ref={goods} args={[v.shelf, v.material, items.length]} castShadow receiveShadow />
-      <instancedMesh key={`t${labels.length}`} ref={tags} args={[rack.style === 'produce' ? CHALK_BOARD : PRICE_TAG, tag, labels.length]} />
+      {/* Геометрия и материал — не в args: иначе при новой цене меш создаётся заново и теряет расстановку. */}
+      <instancedMesh key={`g${items.length}`} ref={goods} args={[undefined, undefined, items.length]} geometry={v.shelf} material={v.material} castShadow receiveShadow />
+      <instancedMesh key={`t${labels.length}`} ref={tags} args={[undefined, undefined, labels.length]} geometry={rack.style === 'produce' ? CHALK_BOARD : PRICE_TAG} material={tag} />
     </group>
   );
 }
