@@ -1,0 +1,7 @@
+{
+ "statusCode": 400,
+ "error": "Bad Request",
+ "message": "\"Banan, Ekvador\": quantity must be a multiple of 0.5 kg",
+ "path": "/api/cart/items",
+ "timestamp": "2026-12-16T11:18:13.636Z"
+}

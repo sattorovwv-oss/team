@@ -1,0 +1,500 @@
+[
+ {
+  "id": 1,
+  "createdAt": "2026-12-16T04:20:28.661Z",
+  "updatedAt": "2026-12-16T04:20:28.661Z",
+  "slug": "meva-sabzavot",
+  "name": {
+   "en": "Fruit & vegetables",
+   "ru": "Фрукты и овощи",
+   "uz": "Meva va sabzavotlar"
+  },
+  "image": null,
+  "color": "#4caf50",
+  "icon": "apple",
+  "parentId": null,
+  "children": [
+   {
+    "id": 2,
+    "createdAt": "2026-12-16T04:20:28.669Z",
+    "updatedAt": "2026-12-16T04:20:28.669Z",
+    "slug": "mevalar",
+    "name": {
+     "en": "Fruit",
+     "ru": "Фрукты",
+     "uz": "Mevalar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "children": [],
+    "sortOrder": 0,
+    "isActive": true,
+    "productCount": 5
+   },
+   {
+    "id": 3,
+    "createdAt": "2026-12-16T04:20:28.676Z",
+    "updatedAt": "2026-12-16T04:20:28.676Z",
+    "slug": "sabzavotlar",
+    "name": {
+     "en": "Vegetables",
+     "ru": "Овощи",
+     "uz": "Sabzavotlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 1,
+    "children": [],
+    "sortOrder": 1,
+    "isActive": true,
+    "productCount": 4
+   }
+  ],
+  "sortOrder": 0,
+  "isActive": true,
+  "productCount": 0
+ },
+ {
+  "id": 4,
+  "createdAt": "2026-12-16T04:20:28.684Z",
+  "updatedAt": "2026-12-16T04:20:28.684Z",
+  "slug": "non-pishiriqlar",
+  "name": {
+   "en": "Bread & bakery",
+   "ru": "Хлеб и выпечка",
+   "uz": "Non va pishiriqlar"
+  },
+  "image": null,
+  "color": "#d49a4a",
+  "icon": "bread",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 1,
+  "isActive": true,
+  "productCount": 4
+ },
+ {
+  "id": 5,
+  "createdAt": "2026-12-16T04:20:28.690Z",
+  "updatedAt": "2026-12-16T04:20:28.690Z",
+  "slug": "sut-mahsulotlari",
+  "name": {
+   "en": "Dairy",
+   "ru": "Молочные продукты",
+   "uz": "Sut mahsulotlari"
+  },
+  "image": null,
+  "color": "#4fa3e0",
+  "icon": "milk",
+  "parentId": null,
+  "children": [
+   {
+    "id": 6,
+    "createdAt": "2026-12-16T04:20:28.701Z",
+    "updatedAt": "2026-12-16T04:20:28.701Z",
+    "slug": "sut-kefir",
+    "name": {
+     "en": "Milk & kefir",
+     "ru": "Молоко и кефир",
+     "uz": "Sut va kefir"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "children": [],
+    "sortOrder": 0,
+    "isActive": true,
+    "productCount": 5
+   },
+   {
+    "id": 7,
+    "createdAt": "2026-12-16T04:20:28.708Z",
+    "updatedAt": "2026-12-16T04:20:28.708Z",
+    "slug": "pishloq",
+    "name": {
+     "en": "Cheese",
+     "ru": "Сыр",
+     "uz": "Pishloq"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "children": [],
+    "sortOrder": 1,
+    "isActive": true,
+    "productCount": 3
+   },
+   {
+    "id": 8,
+    "createdAt": "2026-12-16T04:20:28.715Z",
+    "updatedAt": "2026-12-16T04:20:28.715Z",
+    "slug": "tuxum",
+    "name": {
+     "en": "Eggs",
+     "ru": "Яйца",
+     "uz": "Tuxum"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 5,
+    "children": [],
+    "sortOrder": 2,
+    "isActive": true,
+    "productCount": 2
+   }
+  ],
+  "sortOrder": 2,
+  "isActive": true,
+  "productCount": 0
+ },
+ {
+  "id": 9,
+  "createdAt": "2026-12-16T04:20:28.722Z",
+  "updatedAt": "2026-12-16T04:20:28.722Z",
+  "slug": "gosht-kolbasa",
+  "name": {
+   "en": "Meat & sausages",
+   "ru": "Мясо и колбасы",
+   "uz": "Goʻsht va kolbasa"
+  },
+  "image": null,
+  "color": "#d9534f",
+  "icon": "meat",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 3,
+  "isActive": true,
+  "productCount": 4
+ },
+ {
+  "id": 10,
+  "createdAt": "2026-12-16T04:20:28.729Z",
+  "updatedAt": "2026-12-16T04:20:28.729Z",
+  "slug": "muzlatilgan",
+  "name": {
+   "en": "Frozen food",
+   "ru": "Замороженные продукты",
+   "uz": "Muzlatilgan mahsulotlar"
+  },
+  "image": null,
+  "color": "#5bc0de",
+  "icon": "snow",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 4,
+  "isActive": true,
+  "productCount": 3
+ },
+ {
+  "id": 11,
+  "createdAt": "2026-12-16T04:20:28.737Z",
+  "updatedAt": "2026-12-16T04:20:28.737Z",
+  "slug": "bakaleya",
+  "name": {
+   "en": "Pantry",
+   "ru": "Бакалея",
+   "uz": "Oziq-ovqat"
+  },
+  "image": null,
+  "color": "#c9a227",
+  "icon": "grain",
+  "parentId": null,
+  "children": [
+   {
+    "id": 12,
+    "createdAt": "2026-12-16T04:20:28.745Z",
+    "updatedAt": "2026-12-16T04:20:28.745Z",
+    "slug": "guruch-makaron",
+    "name": {
+     "en": "Rice & pasta",
+     "ru": "Рис и макароны",
+     "uz": "Guruch va makaron"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "children": [],
+    "sortOrder": 0,
+    "isActive": true,
+    "productCount": 3
+   },
+   {
+    "id": 13,
+    "createdAt": "2026-12-16T04:20:28.752Z",
+    "updatedAt": "2026-12-16T04:20:28.752Z",
+    "slug": "yog",
+    "name": {
+     "en": "Cooking oil",
+     "ru": "Растительное масло",
+     "uz": "Oʻsimlik yogʻi"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "children": [],
+    "sortOrder": 1,
+    "isActive": true,
+    "productCount": 2
+   },
+   {
+    "id": 14,
+    "createdAt": "2026-12-16T04:20:28.758Z",
+    "updatedAt": "2026-12-16T04:20:28.758Z",
+    "slug": "tayyor-taomlar",
+    "name": {
+     "en": "Salads & ready meals",
+     "ru": "Салаты и готовая еда",
+     "uz": "Salatlar va tayyor taomlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 11,
+    "children": [],
+    "sortOrder": 2,
+    "isActive": true,
+    "productCount": 3
+   }
+  ],
+  "sortOrder": 5,
+  "isActive": true,
+  "productCount": 1
+ },
+ {
+  "id": 15,
+  "createdAt": "2026-12-16T04:20:28.764Z",
+  "updatedAt": "2026-12-16T04:20:28.764Z",
+  "slug": "choy-qahva",
+  "name": {
+   "en": "Tea & coffee",
+   "ru": "Чай и кофе",
+   "uz": "Choy va qahva"
+  },
+  "image": null,
+  "color": "#8d6e63",
+  "icon": "cup",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 6,
+  "isActive": true,
+  "productCount": 3
+ },
+ {
+  "id": 16,
+  "createdAt": "2026-12-16T04:20:28.770Z",
+  "updatedAt": "2026-12-16T04:20:28.770Z",
+  "slug": "shirinliklar",
+  "name": {
+   "en": "Sweets",
+   "ru": "Сладости",
+   "uz": "Shirinliklar"
+  },
+  "image": null,
+  "color": "#e91e63",
+  "icon": "candy",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 7,
+  "isActive": true,
+  "productCount": 3
+ },
+ {
+  "id": 17,
+  "createdAt": "2026-12-16T04:20:28.776Z",
+  "updatedAt": "2026-12-16T04:20:28.776Z",
+  "slug": "gazaklar",
+  "name": {
+   "en": "Snacks",
+   "ru": "Снеки",
+   "uz": "Gazaklar"
+  },
+  "image": null,
+  "color": "#ff9800",
+  "icon": "chips",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 8,
+  "isActive": true,
+  "productCount": 4
+ },
+ {
+  "id": 18,
+  "createdAt": "2026-12-16T04:20:28.783Z",
+  "updatedAt": "2026-12-16T04:20:28.783Z",
+  "slug": "ichimliklar",
+  "name": {
+   "en": "Drinks",
+   "ru": "Напитки",
+   "uz": "Ichimliklar"
+  },
+  "image": null,
+  "color": "#2196f3",
+  "icon": "bottle",
+  "parentId": null,
+  "children": [
+   {
+    "id": 19,
+    "createdAt": "2026-12-16T04:20:28.789Z",
+    "updatedAt": "2026-12-16T04:20:28.789Z",
+    "slug": "gazlangan",
+    "name": {
+     "en": "Water & soft drinks",
+     "ru": "Вода и газировка",
+     "uz": "Suv va gazlangan ichimliklar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "children": [],
+    "sortOrder": 0,
+    "isActive": true,
+    "productCount": 2
+   },
+   {
+    "id": 20,
+    "createdAt": "2026-12-16T04:20:28.796Z",
+    "updatedAt": "2026-12-16T04:20:28.796Z",
+    "slug": "energetiklar",
+    "name": {
+     "en": "Energy drinks & iced tea",
+     "ru": "Энергетики и холодный чай",
+     "uz": "Energetiklar va sovuq choy"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "children": [],
+    "sortOrder": 1,
+    "isActive": true,
+    "productCount": 2
+   },
+   {
+    "id": 21,
+    "createdAt": "2026-12-16T04:20:28.802Z",
+    "updatedAt": "2026-12-16T04:20:28.802Z",
+    "slug": "sharbatlar",
+    "name": {
+     "en": "Juices",
+     "ru": "Соки",
+     "uz": "Sharbatlar"
+    },
+    "image": null,
+    "color": null,
+    "icon": null,
+    "parentId": 18,
+    "children": [],
+    "sortOrder": 2,
+    "isActive": true,
+    "productCount": 2
+   }
+  ],
+  "sortOrder": 9,
+  "isActive": true,
+  "productCount": 0
+ },
+ {
+  "id": 22,
+  "createdAt": "2026-12-16T04:20:28.809Z",
+  "updatedAt": "2026-12-16T04:20:28.809Z",
+  "slug": "gigiyena",
+  "name": {
+   "en": "Personal care",
+   "ru": "Личная гигиена",
+   "uz": "Shaxsiy gigiyena"
+  },
+  "image": null,
+  "color": "#9c27b0",
+  "icon": "soap",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 10,
+  "isActive": true,
+  "productCount": 2
+ },
+ {
+  "id": 23,
+  "createdAt": "2026-12-16T04:20:28.817Z",
+  "updatedAt": "2026-12-16T04:20:28.817Z",
+  "slug": "maishiy-kimyo",
+  "name": {
+   "en": "Household",
+   "ru": "Бытовая химия",
+   "uz": "Maishiy kimyo"
+  },
+  "image": null,
+  "color": "#00bcd4",
+  "icon": "spray",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 11,
+  "isActive": true,
+  "productCount": 1
+ },
+ {
+  "id": 24,
+  "createdAt": "2026-12-16T04:20:28.823Z",
+  "updatedAt": "2026-12-16T04:20:28.823Z",
+  "slug": "bolalar",
+  "name": {
+   "en": "For kids",
+   "ru": "Для детей",
+   "uz": "Bolalar uchun"
+  },
+  "image": null,
+  "color": "#ffc107",
+  "icon": "baby",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 12,
+  "isActive": true,
+  "productCount": 3
+ },
+ {
+  "id": 25,
+  "createdAt": "2026-12-16T04:20:28.832Z",
+  "updatedAt": "2026-12-16T04:20:28.832Z",
+  "slug": "uy-hayvonlari",
+  "name": {
+   "en": "Pet supplies",
+   "ru": "Для животных",
+   "uz": "Uy hayvonlari uchun"
+  },
+  "image": null,
+  "color": "#795548",
+  "icon": "paw",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 13,
+  "isActive": true,
+  "productCount": 2
+ },
+ {
+  "id": 26,
+  "createdAt": "2026-12-16T04:20:28.838Z",
+  "updatedAt": "2026-12-16T04:20:28.838Z",
+  "slug": "kanselyariya",
+  "name": {
+   "en": "Stationery",
+   "ru": "Канцелярия",
+   "uz": "Kanselyariya"
+  },
+  "image": null,
+  "color": "#607d8b",
+  "icon": "pen",
+  "parentId": null,
+  "children": [],
+  "sortOrder": 14,
+  "isActive": true,
+  "productCount": 3
+ }
+]

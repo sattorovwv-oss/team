@@ -1,0 +1,30 @@
+{
+ "productId": 1,
+ "section": {
+  "id": 2,
+  "createdAt": "2026-12-16T04:20:28.859Z",
+  "updatedAt": "2026-12-16T04:20:28.859Z",
+  "slug": "mevalar",
+  "name": {
+   "en": "Fruit",
+   "ru": "Фрукты",
+   "uz": "Mevalar"
+  },
+  "type": "zone",
+  "color": "#4caf50",
+  "x": 2,
+  "y": 2,
+  "width": 8,
+  "height": 4,
+  "sortOrder": 1
+ },
+ "shelf": "A-1",
+ "target": {
+  "x": 6,
+  "y": 4
+ },
+ "checkout": {
+  "x": 20,
+  "y": 24
+ }
+}

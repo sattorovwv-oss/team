@@ -1,0 +1,9 @@
+{
+ "statusCode": 400,
+ "error": "Bad Request",
+ "message": [
+  "quantity must not be greater than 999"
+ ],
+ "path": "/api/cart/items",
+ "timestamp": "2026-12-16T11:18:16.850Z"
+}

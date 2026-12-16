@@ -1,0 +1,142 @@
+{
+ "label": {
+  "productId": 1,
+  "name": {
+   "en": "Bananas, Ecuador",
+   "ru": "Бананы, Эквадор",
+   "uz": "Banan, Ekvador"
+  },
+  "weightKg": 0.5,
+  "pricePerKg": 21900,
+  "total": 10950,
+  "savings": 1500,
+  "code": "210000100500"
+ },
+ "cart": {
+  "items": [
+   {
+    "id": 15,
+    "createdAt": "2026-12-16T11:18:09.521Z",
+    "updatedAt": "2026-12-16T11:18:09.521Z",
+    "userId": 2,
+    "productId": 42,
+    "product": {
+     "id": 42,
+     "createdAt": "2026-12-16T04:20:29.032Z",
+     "updatedAt": "2026-12-16T04:20:29.032Z",
+     "slug": "qahva-3in1",
+     "name": {
+      "en": "3-in-1 coffee drink",
+      "ru": "Кофейный напиток 3 в 1",
+      "uz": "3 in 1 qahva ichimligi"
+     },
+     "description": {
+      "en": "3-in-1 coffee drink — quality product.",
+      "ru": "Кофейный напиток 3 в 1 — качественный продукт.",
+      "uz": "3 in 1 qahva ichimligi — sifatli mahsulot."
+     },
+     "price": 2500,
+     "oldPrice": null,
+     "discountPercent": 0,
+     "unit": "piece",
+     "promoType": "one_plus_one",
+     "promoLabel": {
+      "uz": "Aksiya 1+1",
+      "ru": "Акция 1+1",
+      "en": "1+1 deal"
+     },
+     "weightStep": 1,
+     "sectionId": 10,
+     "shelf": "A-3",
+     "size": "20 g",
+     "barcode": null,
+     "images": [],
+     "stock": 500,
+     "minStock": 20,
+     "categoryId": 15,
+     "brandId": 1,
+     "brand": {
+      "id": 1,
+      "createdAt": "2026-12-16T04:20:28.844Z",
+      "updatedAt": "2026-12-16T04:20:28.844Z",
+      "name": "Nestle",
+      "slug": "nestle",
+      "logo": null,
+      "country": null
+     },
+     "rating": 0,
+     "reviewCount": 0,
+     "isNew": false,
+     "isActive": true
+    },
+    "quantity": 2,
+    "lineTotal": 2500,
+    "savings": 2500,
+    "freeUnits": 1,
+    "available": true
+   },
+   {
+    "id": 16,
+    "createdAt": "2026-12-16T11:18:10.609Z",
+    "updatedAt": "2026-12-16T11:18:10.609Z",
+    "userId": 2,
+    "productId": 1,
+    "product": {
+     "id": 1,
+     "createdAt": "2026-12-16T04:20:29.032Z",
+     "updatedAt": "2026-12-16T06:12:06.572Z",
+     "slug": "banan-ekvador",
+     "name": {
+      "en": "Bananas, Ecuador",
+      "ru": "Бананы, Эквадор",
+      "uz": "Banan, Ekvador"
+     },
+     "description": {
+      "en": "Bananas, Ecuador — quality product.",
+      "ru": "Бананы, Эквадор — качественный продукт.",
+      "uz": "Banan, Ekvador — sifatli mahsulot."
+     },
+     "price": 21900,
+     "oldPrice": 24900,
+     "discountPercent": 12,
+     "unit": "kg",
+     "promoType": "super_narx",
+     "promoLabel": {
+      "uz": "Super narx",
+      "ru": "Супер цена",
+      "en": "Super price"
+     },
+     "weightStep": 0.5,
+     "sectionId": 2,
+     "shelf": "A-1",
+     "size": null,
+     "barcode": null,
+     "images": [],
+     "stock": 294,
+     "minStock": 10,
+     "categoryId": 2,
+     "brandId": null,
+     "brand": null,
+     "rating": 0,
+     "reviewCount": 0,
+     "isNew": false,
+     "isActive": true
+    },
+    "quantity": 0.5,
+    "lineTotal": 10950,
+    "savings": 1500,
+    "freeUnits": 0,
+    "available": true
+   }
+  ],
+  "summary": {
+   "positions": 2,
+   "units": 3,
+   "subtotal": 13450,
+   "savings": 4000,
+   "deliveryFee": 15000,
+   "freeDeliveryFrom": 200000,
+   "total": 28450
+  }
+ }
+}
