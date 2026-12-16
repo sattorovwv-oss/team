@@ -25,11 +25,11 @@ function BonusRow({ max, value, onChange }: { max: number; value: number; onChan
 }
 
 export function CheckoutPanel() {
-  const { lang, settings, open } = useStore();
+  const { lang, settings, open, toast, refreshUser } = useStore();
   const t = useT();
   const session = useStore((s) => s.session);
   const [error, setError] = useState<unknown>(null);
-  const [paying, setPaying] = useState(false);
+  const [busy, setBusy] = useState(false); // идёт оплата или сверка с сервером
   const [bonus, setBonus] = useState(0);
   const run = useRef(0);
   const fast = useRef(false);
@@ -42,11 +42,26 @@ export function CheckoutPanel() {
     const me = ++run.current;
     const live = () => me === run.current;
     setError(null);
+    setBusy(true);
     try {
       // После сбоя связи строка могла успеть отсканироваться — берём состояние с сервера.
       let s = from ? await api.checkoutState(from.id) : await api.checkout();
-      if (!live()) { if (!from) void api.cancelCheckout(s.id).catch(() => {}); return; }
+      let ours = !from; // сессию открыл этот вызов: если окно уже закрыли, её надо отменить
+      if (live() && s.status === 'paid') {
+        // Оплата прошла, до нас не дошёл только ответ.
+        paid.current = true;
+        toast(t('thanks'));
+        open({ kind: 'account', tab: 'orders' });
+        return void refreshUser().catch(() => {});
+      }
+      if (live() && s.status === 'cancelled') {
+        // Кассу открыли заново в другом окне или в приложении.
+        s = await api.checkout();
+        ours = true;
+      }
+      if (!live()) { if (ours) void api.cancelCheckout(s.id).catch(() => {}); return; }
       put(s);
+      setBusy(false);
       await wait(700);
       while (live() && s.scannedCount < s.positions) {
         s = fast.current ? await api.scanAll(s.id) : (await api.scan(s.id)).session;
@@ -55,7 +70,7 @@ export function CheckoutPanel() {
         beep('scan', useStore.getState().settings);
         await wait(380);
       }
-    } catch (e) { if (live()) setError(e); }
+    } catch (e) { if (live()) { setError(e); setBusy(false); } }
   }, []);
 
   useEffect(() => {
@@ -71,8 +86,8 @@ export function CheckoutPanel() {
 
   const ready = !!session && session.scannedCount === session.positions;
   const pay = async (m: PayMethod) => {
-    if (!session || paying) return;
-    setPaying(true);
+    if (!session || busy) return;
+    setBusy(true);
     setError(null);
     try {
       const receipt = await api.pay(session.id, m, bonus);
@@ -86,7 +101,7 @@ export function CheckoutPanel() {
     } catch (e) {
       setError(e);
       if (e instanceof ApiError && e.status === 400) void useStore.getState().refreshProducts();
-      setPaying(false);
+      setBusy(false);
     }
   };
   const lines = session?.items.filter((l) => l.scanned) ?? [];
@@ -96,7 +111,7 @@ export function CheckoutPanel() {
         {error ? <><ErrorBox error={error} retry={() => void scan(session)} /><button className="link" onClick={() => open({ kind: 'cart' })}><Icon name="back" size={18} /> {t('cart')}</button></> : null}
         <h3>{t('howPay')}</h3>
         {ready && <BonusRow max={session.subtotal} value={bonus} onChange={setBonus} />}
-        <div className="pays">{PAY.map(([m, i]) => <button key={m} className="pay" disabled={!ready || paying} onClick={() => void pay(m)}><Icon name={i} size={28} />{t(m)}</button>)}</div>
+        <div className="pays">{PAY.map(([m, i]) => <button key={m} className="pay" disabled={!ready || busy} onClick={() => void pay(m)}><Icon name={i} size={28} />{t(m)}</button>)}</div>
         <div className="demo"><b>{t('demo')}</b><span>{t('demoHint')}</span></div>
       </div>
     }>
@@ -253,8 +268,8 @@ export function OrderPanel() {
       <div className="sumbox">
         <div className="line"><span>{t('goods')}</span><span>{money(lang, s.subtotal)}</span></div>
         {type === 'delivery' && <div className="line"><span>{t('d_delivery')}<small> {s.deliveryFee > 0 && t('freeFrom', money(lang, s.freeDeliveryFrom))}</small></span><span>{s.deliveryFee ? money(lang, s.deliveryFee) : t('free')}</span></div>}
-        {bonus > 0 && <div className="line save"><span>{t('bonusUsed')}</span><b>−{money(lang, bonus)}</b></div>}
         <div className="line total"><span>{t('total')}</span><Price total value={gross} size={40} /></div>
+        {bonus > 0 && <div className="line save"><span>{t('bonusUsed')}</span><b>−{money(lang, Math.min(bonus, gross))}</b></div>}
         {error ? <ErrorBox error={error} retry={() => void send()} /> : null}
         <button className="btn btn-l" disabled={busy || (type === 'delivery' ? !addressId : !storeId)} onClick={() => void send()}>{t('placeOrder')} <Icon name="arrow" /></button>
       </div>

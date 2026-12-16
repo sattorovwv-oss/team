@@ -55,15 +55,22 @@ function inOrder<R>(fn: () => Promise<R>): Promise<R> {
   return p;
 }
 
+/** Сервер пишет ошибки по-английски и без кодов (API_REQUESTS.md, п. 4), поэтому узнаём их по тексту. */
+const KNOWN: [RegExp, Key][] = [
+  [/only ([\d.]+)(?: kg)? left/i, 'e_stock'], [/not enough bonus: balance (\d+)/i, 'e_bonus'], [/no longer sold/i, 'e_gone'], [/cart is empty/i, 'cartEmpty'],
+  [/checkout is already/i, 'e_till'], [/cannot be cancelled/i, 'e_noCancel'], [/wrong phone or password/i, 'e_auth'], [/account is blocked/i, 'e_blocked'],
+  [/current password/i, 'e_pass'], [/phone must/i, 'e_phone'], [/email must/i, 'e_email'],
+];
 export function errorText(lang: Lang, e: unknown): string {
   if (!(e instanceof ApiError)) { console.error(e); return translate(lang, 'e_server'); }
   if (e.status === 0) return translate(lang, 'noNet');
   if (e.status >= 500) return translate(lang, 'e_server');
+  for (const [re, key] of KNOWN) {
+    const m = re.exec(e.message);
+    if (m) return translate(lang, key, m[1]);
+  }
   if (e.status === 401) return translate(lang, 'e_session');
   if (e.status === 409) return translate(lang, 'e_exists');
-  const left = /only ([\d.]+)(?: kg)? left/i.exec(e.message);
-  if (left) return translate(lang, 'e_stock', left[1]);
-  if (/phone must/i.test(e.message)) return translate(lang, 'e_phone');
   return e.message;
 }
 

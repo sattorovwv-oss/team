@@ -1,19 +1,19 @@
 import { type FormEvent, useState } from 'react';
-import { api, ApiError } from '../api/client';
+import { api } from '../api/client';
 import type { Address, Order } from '../api/types';
 import { type Key, LANG_NAMES, LANGS, money, num, pick, qty } from '../i18n';
 import { type AccountTab, errorText, type Panel as PanelState, useStore, useT } from '../store';
 import { dateTime, Field, Icon, Loaded, Panel, Price, Thumb, useLoad } from './kit';
 
 /** Отправка формы: блокировка кнопки и понятная ошибка. */
-function useSubmit(fn: () => Promise<void>, explain?: (e: unknown) => string | undefined) {
+function useSubmit(fn: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError('');
-    try { await fn(); } catch (x) { setError(explain?.(x) ?? errorText(useStore.getState().lang, x)); }
+    try { await fn(); } catch (x) { setError(errorText(useStore.getState().lang, x)); }
     setBusy(false);
   };
   return { busy, onSubmit, error: error && <p className="bad" role="alert">{error}</p> };
@@ -31,7 +31,7 @@ export function AuthPanel({ then }: { then?: PanelState }) {
       : await api.register({ phone: clean(f.phone), fullName: f.fullName.trim(), password: f.password, language: lang, ...(f.email.trim() ? { email: f.email.trim() } : {}) });
     await auth(r.accessToken);
     open(then ?? null);
-  }, (e) => (e instanceof ApiError && e.status === 401 ? t('e_auth') : undefined));
+  });
   return (
     <Panel title={mode === 'login' ? t('login') : t('register')} wide={460}>
       <form className="pad form" onSubmit={form.onSubmit}>
@@ -175,8 +175,7 @@ function Profile() {
     useStore.setState({ user: await api.updateMe({ fullName: name.trim(), ...(email.trim() ? { email: email.trim() } : {}) }) });
     toast(t('savedOk'));
   });
-  const pass = useSubmit(async () => { await api.password(cur, next); setCur(''); setNext(''); toast(t('savedOk')); },
-    (e) => (e instanceof ApiError && (e.status === 400 || e.status === 401) ? e.message : undefined));
+  const pass = useSubmit(async () => { await api.password(cur, next); setCur(''); setNext(''); toast(t('savedOk')); });
   if (!user) return null;
   return (
     <div className="form">
