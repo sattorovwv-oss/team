@@ -33,7 +33,8 @@ function Player({ layout }: { layout: Layout }) {
   const { camera, gl } = useThree();
   const speed = useRef({ x: 0, z: 0 });
   const walked = useRef(0);
-  const tick = useRef(0);
+  const looked = useRef(0);
+  const routed = useRef(0);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -96,8 +97,11 @@ function Player({ layout }: { layout: Layout }) {
     };
   }, [gl]);
 
-  useFrame((_, raw) => {
-    const dt = Math.min(raw, 0.05);
+  useFrame(({ clock }, raw) => {
+    // Редкие кадры делим на короткие шаги: скорость ходьбы не должна зависеть от видеокарты.
+    const time = Math.min(raw, 0.5);
+    const steps = Math.ceil(time / 0.05) || 1;
+    const dt = time / steps;
     const s = useStore.getState();
     if (player.teleport) {
       Object.assign(player, { pitch: 0 }, player.teleport);
@@ -115,21 +119,24 @@ function Player({ layout }: { layout: Layout }) {
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const k = 1 - Math.exp(-dt * 10);
-    speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
-    speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
-    const nx = player.x + speed.current.x * dt;
-    const nz = player.z + speed.current.z * dt;
-    const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
-    if (stuck || !layout.blocked(nx, player.z)) player.x = nx; else speed.current.x = 0;
-    if (stuck || !layout.blocked(player.x, nz)) player.z = nz; else speed.current.z = 0;
+    for (let i = 0; i < steps; i++) {
+      speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
+      speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
+      const nx = player.x + speed.current.x * dt;
+      const nz = player.z + speed.current.z * dt;
+      const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
+      if (stuck || !layout.blocked(nx, player.z)) player.x = nx; else speed.current.x = 0;
+      if (stuck || !layout.blocked(player.x, nz)) player.z = nz; else speed.current.z = 0;
+    }
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
-    walked.current += moving * dt;
+    walked.current += moving * time;
     const bob = s.settings.cameraShake && moving > 0.3 ? Math.sin(walked.current * 4.6) * 0.022 : 0;
     camera.position.set(player.x, EYE + bob, player.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
 
-    if (tick.current++ % 4) return;
+    if (clock.elapsedTime - looked.current < 0.06) return;
+    looked.current = clock.elapsedTime;
     const dir = camera.getWorldDirection(new THREE.Vector3());
     let focus: Focus = null;
     if (active) {
@@ -145,7 +152,8 @@ function Player({ layout }: { layout: Layout }) {
     const zone = layout.zoneAt(player)?.id ?? null;
     if (!sameFocus(focus, s.focus) || zone !== s.zone) useStore.setState({ focus, zone });
 
-    if (s.route && tick.current % 20 === 1) {
+    if (s.route && clock.elapsedTime - routed.current > 0.3) {
+      routed.current = clock.elapsedTime;
       const { goal, name } = s.route;
       if (Math.hypot(goal.x - player.x, goal.z - player.z) < 1) {
         useStore.setState({ route: null });
@@ -169,6 +177,36 @@ function Reflections() {
     scene.environmentIntensity = 0.45;
     return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
+  return null;
+}
+
+/** Зал неподвижен, поэтому тени считаем один раз и после смены товара, а не каждый кадр. */
+function StaticShadows() {
+  const gl = useThree((s) => s.gl);
+  const layout = useStore((s) => s.layout);
+  const products = useStore((s) => s.products);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, layout, products]);
+  return null;
+}
+
+/** Кадров мало — снижаем разрешение 3D-картинки (интерфейс поверх остаётся чётким), стало свободнее — возвращаем. */
+function AdaptiveResolution() {
+  const get = useThree((s) => s.get);
+  const seen = useRef({ time: 0, frames: 0 });
+  useFrame((_, dt) => {
+    const s = seen.current;
+    s.time += dt;
+    s.frames++;
+    if (s.time < 2) return;
+    const fps = s.frames / s.time;
+    const { viewport: { dpr, initialDpr }, setDpr } = get();
+    if (fps < 25 && dpr > initialDpr * 0.6) setDpr(Math.max(initialDpr * 0.6, dpr * 0.8));
+    if (fps > 50 && dpr < initialDpr) setDpr(Math.min(initialDpr, dpr * 1.25));
+    s.time = s.frames = 0;
+  });
   return null;
 }
 
@@ -203,9 +241,11 @@ export default memo(function Store3D() {
       {/* Player первым: тележка берёт уже обновлённую позицию */}
       <Player layout={layout} />
       <Reflections />
+      <AdaptiveResolution />
+      {q === 'high' && <StaticShadows />}
       <Room layout={layout} />
       <Racks racks={layout.racks} />
-      <Goods layout={layout} lang={lang} rich={q !== 'low'} />
+      <Goods layout={layout} lang={lang} quality={q} />
       <Signs layout={layout} sections={map.sections} lang={lang} />
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}

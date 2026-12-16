@@ -1,28 +1,42 @@
+import { useFrame } from '@react-three/fiber';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import type { Lang, Product, Section } from '../api/types';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Lang, Product, Section, Settings } from '../api/types';
 import { useStore } from '../store';
 import { DEPTH, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
 import { boardTexture, ceilingTexture, crateTexture, floorTexture, posterTexture, shadowTexture, signTexture, streetTexture, tagTexture, wallTexture } from './textures';
-import { rand, visualOf } from './visuals';
+import { rand, type Visual, visualOf } from './visuals';
 
 export const CEILING = 3.5;
 const M = THREE.Matrix4;
+type Quality = Settings['graphicsQuality'];
+/** Ближе скольких метров до стеллажа товар рисуется подробно. */
+const DETAIL: Record<Quality, number> = { low: 0, medium: 3, high: 8 };
 
-/** Освобождает текстуру, когда компонент ушёл или данные сменились. */
-function useTexture(make: () => THREE.Texture, deps: unknown[]) {
+/** Создаёт текстуру, геометрию или материал и освобождает, когда компонент ушёл или данные сменились. */
+function useOwned<T extends { dispose(): void }>(make: () => T, deps: unknown[]): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const t = useMemo(make, deps);
   useEffect(() => () => t.dispose(), [t]);
   return t;
 }
 
+/** Коробка с цветом в вершинах. Такие коробки складываются в одну геометрию и рисуются за один вызов. */
+function slab(w: number, h: number, d: number, x: number, y: number, z: number, color: string): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const c = new THREE.Color(color);
+  const rgb = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 0; i < rgb.length; i += 3) c.toArray(rgb, i);
+  return g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+}
+
 export function Room({ layout }: { layout: Layout }) {
   const { width: w, height: h } = layout;
-  const floor = useTexture(() => floorTexture(w, h), [w, h]);
-  const ceiling = useTexture(() => ceilingTexture(w, h), [w, h]);
-  const wall = useTexture(wallTexture, []);
-  const street = useTexture(streetTexture, []);
+  const floor = useOwned(() => floorTexture(w, h), [w, h]);
+  const ceiling = useOwned(() => ceilingTexture(w, h), [w, h]);
+  const wall = useOwned(wallTexture, []);
+  const street = useOwned(streetTexture, []);
   const lights = useRef<THREE.InstancedMesh>(null);
   const strips = useMemo(() => {
     const out: [number, number][] = [];
@@ -35,6 +49,11 @@ export function Room({ layout }: { layout: Layout }) {
     lights.current!.computeBoundingSphere();
   }, [strips]);
   const door = layout.entrance ? layout.entrance.x + layout.entrance.width / 2 : w / 2;
+  const frame = useOwned(() => mergeGeometries([
+    ...Array.from({ length: Math.round(w / 2) + 1 }, (_, i) => slab(0.09, CEILING, 0.09, i * 2, CEILING / 2, h, '#34373b')),
+    ...[0.06, 2.5, CEILING - 0.08].map((y) => slab(w, 0.12, 0.1, w / 2, y, h, '#34373b')),
+    slab(2.4, 0.34, 0.3, door, 2.7, h - 0.15, '#d9d7d2'),
+  ])!, [w, h, door]);
 
   return (
     <group>
@@ -61,25 +80,10 @@ export function Room({ layout }: { layout: Layout }) {
         <planeGeometry args={[w + 6, 4.2]} />
         <meshBasicMaterial map={street} />
       </mesh>
-      {Array.from({ length: Math.round(w / 2) + 1 }, (_, i) => (
-        <mesh key={i} position={[i * 2, CEILING / 2, h]}>
-          <boxGeometry args={[0.09, CEILING, 0.09]} />
-          <meshStandardMaterial color="#34373b" />
-        </mesh>
-      ))}
-      {[0.06, 2.5, CEILING - 0.08].map((y) => (
-        <mesh key={y} position={[w / 2, y, h]}>
-          <boxGeometry args={[w, 0.12, 0.1]} />
-          <meshStandardMaterial color="#34373b" />
-        </mesh>
-      ))}
+      <mesh geometry={frame}><meshStandardMaterial vertexColors /></mesh>
       <mesh position={[door, 0.012, h - 0.75]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[2.4, 1.2]} />
         <meshStandardMaterial color="#242424" roughness={1} />
-      </mesh>
-      <mesh position={[door, 2.7, h - 0.15]}>
-        <boxGeometry args={[2.4, 0.34, 0.3]} />
-        <meshStandardMaterial color="#d9d7d2" />
       </mesh>
       <Poster x={door + 4} z={h - 0.08} title={'Yangi\nuzilgan'} sub="Свежее каждый день" bg="#1f7a4c" fg="#fff" />
       <Poster x={door + 8} z={h - 0.08} title={'Super\nnarxlar'} sub="Каждую неделю" bg="#ffdf3a" fg="#b5161d" />
@@ -90,7 +94,7 @@ export function Room({ layout }: { layout: Layout }) {
 }
 
 function Poster({ x, z, title, sub, bg, fg }: { x: number; z: number; title: string; sub: string; bg: string; fg: string }) {
-  const map = useTexture(() => posterTexture(title, sub, bg, fg), [title]);
+  const map = useOwned(() => posterTexture(title, sub, bg, fg), [title]);
   return (
     <mesh position={[x, 1.6, z]} rotation-y={Math.PI}>
       <planeGeometry args={[1.05, 1.53]} />
@@ -105,113 +109,127 @@ const STYLE = {
   produce: { frame: '#34302d', board: '#8a5a3f', back: '#c19a70' },
 };
 
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, color: string, extra?: object) => (
-  <mesh key={`${x}|${y}|${z}|${w}`} position={[x, y, z]} castShadow receiveShadow>
-    <boxGeometry args={[w, h, d]} />
-    <meshStandardMaterial color={color} roughness={0.75} {...extra} />
-  </mesh>
-);
+/** Вся мебель зала в пяти геометриях, по одной на материал: вместо сотен вызовов отрисовки — пять. */
+function furniture(racks: Rack[]) {
+  const sets = { solid: [], back: [], crate: [], shade: [], lamp: [] } as Record<'solid' | 'back' | 'crate' | 'shade' | 'lamp', THREE.BufferGeometry[]>;
+  for (const r of racks) {
+    const { frame, board, back } = STYLE[r.style];
+    const { len, depth: d } = r;
+    const at = new M().makeRotationY(r.turned ? Math.PI / 2 : 0).setPosition(r.x, 0, r.z);
+    const put = (set: keyof typeof sets, g: THREE.BufferGeometry) => sets[set].push(g.applyMatrix4(at));
+    put('shade', new THREE.PlaneGeometry(len * 1.42 + 0.3, d * 1.75).rotateX(-Math.PI / 2).translate(0, 0.006, 0));
+    put('solid', slab(len, 0.12, d, 0, 0.06, 0, frame));
+    if (r.style === 'produce') {
+      put('crate', new THREE.BoxGeometry(len, 0.5, d * 0.86).translate(0, 0.36, 0));
+      put('solid', slab(len, 0.42, 0.07, 0, 0.86, 0, back));
+      for (const s of [1, -1]) {
+        put('solid', slab(len, 0.04, d * 0.56, 0, 0, 0, '#2a2c2b').rotateX(s * 0.5).translate(0, 0.8, s * d * 0.26));
+        put('solid', slab(len + 0.04, 0.17, 0.05, 0, 0.68, s * (d / 2), board));
+      }
+      for (const s of r.slots.filter((q) => q.side === 1).slice(1)) put('solid', slab(0.03, 0.4, d * 0.94, s.from, 0.8, 0, back));
+      continue;
+    }
+    const cold = r.style === 'fridge';
+    put(cold ? 'back' : 'solid', slab(len, RACK_H, 0.05, 0, RACK_H / 2, 0, back));
+    put('solid', slab(len, 0.05, d * (cold ? 1 : 0.5), 0, RACK_H, 0, frame));
+    for (const s of [1, -1]) {
+      put('solid', slab(0.05, RACK_H, d, s * (len / 2 - 0.025), RACK_H / 2, 0, frame));
+      // белая кромка под ценники
+      for (const y of TIER_Y) put('solid', slab(len, 0.07, 0.012, 0, y - 0.03, s * (d * 0.49 + 0.006), cold ? '#ffffff' : '#c9c6c1'));
+      if (cold) put('lamp', new THREE.BoxGeometry(len - 0.12, 0.03, 0.03).translate(0, RACK_H - 0.05, s * (d / 2 - 0.05)));
+    }
+    for (const y of TIER_Y) put('solid', slab(len, 0.025, d * 0.98, 0, y - 0.008, 0, board));
+  }
+  const merge = (list: THREE.BufferGeometry[]) => (list.length ? mergeGeometries(list) : undefined);
+  return { solid: merge(sets.solid), back: merge(sets.back), crate: merge(sets.crate), shade: merge(sets.shade), lamp: merge(sets.lamp) };
+}
 
 export const Racks = memo(function Racks({ racks }: { racks: Rack[] }) {
-  const shadow = useTexture(shadowTexture, []);
-  const crate = useTexture(crateTexture, []);
-  return racks.map((r) => {
-    const c = STYLE[r.style];
-    const d = r.depth;
-    return (
-      <group key={r.id} position={[r.x, 0, r.z]} rotation-y={r.turned ? Math.PI / 2 : 0}>
-        <mesh rotation-x={-Math.PI / 2} position-y={0.006}>
-          <planeGeometry args={[r.len * 1.42 + 0.3, d * 1.75]} />
-          <meshBasicMaterial map={shadow} transparent depthWrite={false} />
-        </mesh>
-        {r.style === 'produce' ? (
-          <>
-            <mesh position-y={0.36} castShadow receiveShadow>
-              <boxGeometry args={[r.len, 0.5, d * 0.86]} />
-              <meshStandardMaterial map={crate} roughness={0.85} />
-            </mesh>
-            {box(r.len, 0.12, d, 0, 0.06, 0, c.frame)}
-            {[1, -1].map((s) => (
-              <group key={s}>
-                <mesh position={[0, 0.8, s * d * 0.26]} rotation-x={s * 0.5} receiveShadow>
-                  <boxGeometry args={[r.len, 0.04, d * 0.56]} />
-                  <meshStandardMaterial color="#2a2c2b" roughness={0.9} />
-                </mesh>
-                {box(r.len + 0.04, 0.17, 0.05, 0, 0.68, s * (d / 2), c.board)}
-              </group>
-            ))}
-            {box(r.len, 0.42, 0.07, 0, 0.86, 0, c.back)}
-            {r.slots.filter((s) => s.side === 1).map((s, i) => i > 0 && box(0.03, 0.4, d * 0.94, s.from, 0.8, 0, c.back))}
-          </>
-        ) : (
-          <>
-            {box(r.len, RACK_H, 0.05, 0, RACK_H / 2, 0, c.back, r.style === 'fridge' ? { emissive: '#bfe6ff', emissiveIntensity: 0.22 } : undefined)}
-            {box(r.len, 0.12, d, 0, 0.06, 0, c.frame)}
-            {TIER_Y.map((y) => box(r.len, 0.025, d * 0.98, 0, y - 0.008, 0, c.board))}
-            {box(r.len, 0.05, d * (r.style === 'fridge' ? 1 : 0.5), 0, RACK_H, 0, c.frame)}
-            {[-1, 1].map((s) => box(0.05, RACK_H, d, s * (r.len / 2 - 0.025), RACK_H / 2, 0, c.frame))}
-            {/* белая кромка под ценники */}
-            {TIER_Y.flatMap((y) => [1, -1].map((s) => box(r.len, 0.07, 0.012, 0, y - 0.03, s * (d * 0.49 + 0.006), r.style === 'fridge' ? '#ffffff' : '#c9c6c1')))}
-            {r.style === 'fridge' && [1, -1].map((s) => (
-              <mesh key={s} position={[0, RACK_H - 0.05, s * (d / 2 - 0.05)]}>
-                <boxGeometry args={[r.len - 0.12, 0.03, 0.03]} />
-                <meshBasicMaterial color="#f2fbff" toneMapped={false} />
-              </mesh>
-            ))}
-          </>
-        )}
-      </group>
-    );
-  });
+  const shade = useOwned(shadowTexture, []);
+  const crate = useOwned(crateTexture, []);
+  const g = useMemo(() => furniture(racks), [racks]);
+  useEffect(() => () => Object.values(g).forEach((x) => x?.dispose()), [g]);
+  return (
+    <>
+      {g.shade && <mesh geometry={g.shade}><meshBasicMaterial map={shade} transparent depthWrite={false} /></mesh>}
+      {g.solid && <mesh geometry={g.solid} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.75} /></mesh>}
+      {g.back && <mesh geometry={g.back} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.75} emissive="#bfe6ff" emissiveIntensity={0.22} /></mesh>}
+      {g.crate && <mesh geometry={g.crate} castShadow receiveShadow><meshStandardMaterial map={crate} roughness={0.85} /></mesh>}
+      {g.lamp && <mesh geometry={g.lamp}><meshBasicMaterial color="#f2fbff" toneMapped={false} /></mesh>}
+    </>
+  );
 });
+
+const BOARD = mergeGeometries([0, Math.PI].map((r) => new THREE.PlaneGeometry(1.95, 0.57).translate(0, 0, 0.012).rotateY(r)))!;
 
 export const Signs = memo(function Signs({ layout, sections, lang }: { layout: Layout; sections: Section[]; lang: Lang }) {
-  return sections.filter((s) => s.type !== 'entrance').map((s) => {
-    const r = layout.racks.find((q) => q.section.id === s.id);
-    return <Sign key={s.id} section={s} lang={lang} turned={!!r?.turned} />;
-  });
+  const list = useMemo(() => sections.filter((s) => s.type !== 'entrance').map((s) => {
+    const turned = !!layout.racks.find((q) => q.section.id === s.id)?.turned;
+    const size = s.type === 'scale' ? 0.6 : 1;
+    return { section: s, at: new M().compose(new THREE.Vector3(s.x + s.width / 2, 2.72, s.y + s.height / 2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turned ? Math.PI / 2 : 0, 0)), new THREE.Vector3().setScalar(size)) };
+  }), [layout, sections]);
+  const rods = useMemo(() => (list.length ? mergeGeometries(list.flatMap(({ at }) => [-0.7, 0.7].map((x) => new THREE.CylinderGeometry(0.008, 0.008, 0.52, 6).translate(x, 0.52, 0).applyMatrix4(at)))) : undefined), [list]);
+  useEffect(() => () => rods?.dispose(), [rods]);
+  return (
+    <>
+      {rods && <mesh geometry={rods}><meshBasicMaterial color="#888" /></mesh>}
+      {list.map(({ section, at }) => <Sign key={section.id} section={section} at={at} lang={lang} />)}
+    </>
+  );
 });
 
-function Sign({ section: s, lang, turned }: { section: Section; lang: Lang; turned: boolean }) {
-  const map = useTexture(() => signTexture(s, lang), [s, lang]);
-  const small = s.type === 'scale' ? 0.6 : 1;
+function Sign({ section, at, lang }: { section: Section; at: THREE.Matrix4; lang: Lang }) {
+  const map = useOwned(() => signTexture(section, lang), [section, lang]);
   return (
-    <group position={[s.x + s.width / 2, 2.72, s.y + s.height / 2]} rotation-y={turned ? Math.PI / 2 : 0} scale={small}>
-      {[0, Math.PI].map((r) => (
-        <mesh key={r} rotation-y={r} position-z={r ? -0.012 : 0.012}>
-          <planeGeometry args={[1.95, 0.57]} />
-          <meshStandardMaterial map={map} transparent alphaTest={0.4} roughness={0.6} emissive="#fff" emissiveMap={map} emissiveIntensity={0.28} />
-        </mesh>
-      ))}
-      {[-0.7, 0.7].map((x) => (
-        <mesh key={x} position={[x, 0.52, 0]}>
-          <cylinderGeometry args={[0.008, 0.008, 0.52]} />
-          <meshBasicMaterial color="#888" />
-        </mesh>
-      ))}
-    </group>
+    <mesh geometry={BOARD} matrix={at} matrixAutoUpdate={false}>
+      <meshStandardMaterial map={map} transparent alphaTest={0.4} roughness={0.6} emissive="#fff" emissiveMap={map} emissiveIntensity={0.28} />
+    </mesh>
   );
 }
 
-/** Все выкладки одного товара: упаковки и ценники. Полнота полки зависит от остатка. */
-const Shelved = memo(function Shelved({ product, places, lang, rich }: { product: Product; places: { rack: Rack; slot: Slot }[]; lang: Lang; rich: boolean }) {
+const PRICE_TAG = new THREE.PlaneGeometry(0.24, 0.102);
+const CHALK_BOARD = new THREE.PlaneGeometry(0.36, 0.26);
+
+/** Товар на своём стеллаже. Ценник один на обе стороны. */
+const Shelved = memo(function Shelved({ product, rack, slots, lang, quality }: { product: Product; rack: Rack; slots: Slot[]; lang: Lang; quality: Quality }) {
   const v = visualOf(product);
+  const label = useOwned(() => (rack.style === 'produce' ? boardTexture : tagTexture)(product, lang), [rack.style, lang, product]);
+  const tag = useOwned(() => new THREE.MeshStandardMaterial({ map: label, roughness: 0.7, side: THREE.DoubleSide, emissive: '#fff', emissiveMap: label, emissiveIntensity: 0.18 }), [label]);
+  const sides = useMemo(() => ([1, -1] as const).map((side) => ({ side, slots: slots.filter((s) => s.side === side) })), [slots]);
+  return sides.map((s) => <Side key={s.side} {...s} product={product} v={v} rack={rack} tag={tag} quality={quality} />);
+});
+
+/** Выкладка с одной стороны стеллажа: упаковки и ценники. Полнота полки зависит от остатка. */
+function Side({ product, v, rack, slots, side, tag, quality }: { product: Product; v: Visual; rack: Rack; slots: Slot[]; side: 1 | -1; tag: THREE.Material; quality: Quality }) {
+  const group = useRef<THREE.Group>(null);
   const goods = useRef<THREE.InstancedMesh>(null);
   const tags = useRef<THREE.InstancedMesh>(null);
-  const produce = places[0].rack.style === 'produce';
+  const rich = quality !== 'low';
+  const face = side === 1 ? 0 : Math.PI;
+
+  useFrame(({ camera, gl }) => {
+    const dx = camera.position.x - rack.x;
+    const dz = camera.position.z - rack.z;
+    const across = (rack.turned ? dx : dz) * side;
+    // Дальнюю сторону закрывает спинка — не рисуем её. Низкие развалы видно и поверх, если стоять рядом.
+    // Пока считаются тени, нужны обе стороны.
+    group.current!.visible = across > (rack.style === 'produce' ? -3.5 : 0) || (gl.shadowMap.enabled && gl.shadowMap.needsUpdate);
+    // Подробная форма — только вблизи.
+    const along = Math.abs(rack.turned ? dz : dx) - rack.len / 2;
+    goods.current!.geometry = across > 0 && Math.max(across, along) < DETAIL[quality] ? v.geometry : v.shelf;
+  });
 
   const { items, labels } = useMemo(() => {
     const items: { m: THREE.Matrix4; keep: number }[] = [];
     const labels: THREE.Matrix4[] = [];
     const [w, h, d] = v.size;
-    const place = (rack: Rack, lx: number, y: number, lz: number, rot: THREE.Euler, scale = 1) => {
+    const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rack.turned ? Math.PI / 2 : 0, 0));
+    const place = (lx: number, y: number, lz: number, rot: THREE.Euler, scale = 1) => {
       const p = toWorld(rack, lx, lz);
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rack.turned ? Math.PI / 2 : 0, 0)).multiply(new THREE.Quaternion().setFromEuler(rot));
-      return new M().compose(new THREE.Vector3(p.x, y, p.z), q, new THREE.Vector3().setScalar(scale));
+      return new M().compose(new THREE.Vector3(p.x, y, p.z), turn.clone().multiply(new THREE.Quaternion().setFromEuler(rot)), new THREE.Vector3().setScalar(scale));
     };
     const round = ['bottle', 'can', 'jar', 'cup', 'cake'].includes(v.kind) ? -Math.PI / 2 : 0;
-    places.forEach(({ rack, slot }, pi) => {
-      const face = slot.side === 1 ? 0 : Math.PI;
+    slots.forEach((slot, pi) => {
       const span = slot.to - slot.from;
       if (rack.style === 'produce') {
         const reach = DEPTH / 2 - 0.14;
@@ -222,9 +240,9 @@ const Shelved = memo(function Shelved({ product, places, lang, rich }: { product
           const t = (b + 0.5) / nz;
           const lx = slot.from + 0.05 + ((a + 0.5 + (layer % 2) / 2) * (span - 0.1)) / nx + (rand(k) - 0.5) * w * 0.25;
           const y = 0.96 - t * 0.2 + layer * h * 0.6 + (rand(k + 1) - 0.5) * 0.012;
-          items.push({ m: place(rack, lx, y, slot.side * (0.08 + t * reach), new THREE.Euler((rand(k + 2) - 0.5) * 0.5, v.kind === 'produce' && w > 0.2 ? face + (rand(k + 3) - 0.5) * 0.8 : rand(k + 3) * 6.3, (rand(k + 4) - 0.5) * 0.5), 0.94 + rand(k + 5) * 0.14), keep: layer * 0.45 + t * 0.2 + rand(k + 6) * 0.3 });
+          items.push({ m: place(lx, y, side * (0.08 + t * reach), new THREE.Euler((rand(k + 2) - 0.5) * 0.5, v.kind === 'produce' && w > 0.2 ? face + (rand(k + 3) - 0.5) * 0.8 : rand(k + 3) * 6.3, (rand(k + 4) - 0.5) * 0.5), 0.94 + rand(k + 5) * 0.14), keep: layer * 0.45 + t * 0.2 + rand(k + 6) * 0.3 });
         }
-        labels.push(place(rack, (slot.from + slot.to) / 2, 1.3, slot.side * 0.045, new THREE.Euler(slot.side * -0.08, face, 0)));
+        labels.push(place((slot.from + slot.to) / 2, 1.3, side * 0.045, new THREE.Euler(side * -0.08, face, 0)));
         return;
       }
       const pitch = w * 1.07;
@@ -235,21 +253,21 @@ const Shelved = memo(function Shelved({ product, places, lang, rich }: { product
       const left = slot.from + (span - nx * pitch) / 2;
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) for (let c = 0; c < ny; c++) {
         const k = pi * 977 + a * 31 + b * 7 + c * 3;
-        const lz = slot.side * (rack.depth / 2 - 0.035 - d / 2 - b * d * 1.05);
-        items.push({ m: place(rack, left + (a + 0.5) * pitch, slot.box.y0 + 0.006 + c * h, lz, new THREE.Euler(0, face + round + (rand(k) - 0.5) * 0.09, 0)), keep: rand(pi * 977 + a * 31) * 0.55 + c * 0.22 + b * 0.2 });
+        const lz = side * (rack.depth / 2 - 0.035 - d / 2 - b * d * 1.05);
+        items.push({ m: place(left + (a + 0.5) * pitch, slot.box.y0 + 0.006 + c * h, lz, new THREE.Euler(0, face + round + (rand(k) - 0.5) * 0.09, 0)), keep: rand(pi * 977 + a * 31) * 0.55 + c * 0.22 + b * 0.2 });
       }
       const nt = Math.max(1, Math.round(span / 1.25));
       for (let i = 0; i < nt; i++) {
-        labels.push(place(rack, slot.from + ((i + 0.5) * span) / nt, slot.box.y0 - 0.034, slot.side * (rack.depth / 2 + 0.012), new THREE.Euler(slot.side === 1 ? -0.12 : 0.12, face, 0)));
+        labels.push(place(slot.from + ((i + 0.5) * span) / nt, slot.box.y0 - 0.034, side * (rack.depth / 2 + 0.012), new THREE.Euler(side === 1 ? -0.12 : 0.12, face, 0)));
       }
     });
     items.sort((a, b) => a.keep - b.keep);
     return { items, labels };
-  }, [places, v, rich]);
+  }, [rack, slots, side, face, v, rich]);
 
   // Полка «полная», пока остаток заметно выше minStock; при нуле — пустая.
   const fill = product.stock <= 0 ? 0 : Math.min(1, 0.12 + product.stock / Math.max(1, product.minStock * 1.6));
-  const shown = Math.min(items.length, Math.max(product.stock > 0 ? 1 : 0, Math.ceil(items.length * fill)), v.kind === 'produce' ? items.length : Math.max(0, Math.floor(product.stock)) * places.length);
+  const shown = Math.min(items.length, Math.max(product.stock > 0 ? 1 : 0, Math.ceil(items.length * fill)), v.kind === 'produce' ? items.length : Math.max(0, Math.floor(product.stock)) * slots.length);
 
   useLayoutEffect(() => {
     const mesh = goods.current!;
@@ -268,27 +286,20 @@ const Shelved = memo(function Shelved({ product, places, lang, rich }: { product
   }, [items, labels, v]);
   useLayoutEffect(() => { goods.current!.count = shown; }, [shown, items]);
 
-  const label = useTexture(() => (produce ? boardTexture(product, lang) : tagTexture(product, lang)), [produce, lang, product]);
   return (
-    <>
-      <instancedMesh key={`g${items.length}`} ref={goods} args={[v.geometry, v.material, items.length]} castShadow receiveShadow />
-      <instancedMesh key={`t${labels.length}`} ref={tags} args={[undefined, undefined, labels.length]}>
-        <planeGeometry args={produce ? [0.36, 0.26] : [0.24, 0.102]} />
-        <meshStandardMaterial map={label} roughness={0.7} side={THREE.DoubleSide} emissive="#fff" emissiveMap={label} emissiveIntensity={0.18} />
-      </instancedMesh>
-    </>
+    <group ref={group}>
+      <instancedMesh key={`g${items.length}`} ref={goods} args={[v.shelf, v.material, items.length]} castShadow receiveShadow />
+      <instancedMesh key={`t${labels.length}`} ref={tags} args={[rack.style === 'produce' ? CHALK_BOARD : PRICE_TAG, tag, labels.length]} />
+    </group>
   );
-});
+}
 
-export function Goods({ layout, lang, rich }: { layout: Layout; lang: Lang; rich: boolean }) {
+export function Goods({ layout, lang, quality }: { layout: Layout; lang: Lang; quality: Quality }) {
   const products = useStore((s) => s.products);
-  const places = useMemo(() => {
-    const m = new Map<number, { rack: Rack; slot: Slot }[]>();
-    for (const rack of layout.racks) for (const slot of rack.slots) m.set(slot.productId, [...(m.get(slot.productId) ?? []), { rack, slot }]);
-    return m;
-  }, [layout]);
-  return [...places].map(([id, list]) => {
+  const places = useMemo(() => layout.racks.flatMap((rack) =>
+    [...new Set(rack.slots.map((s) => s.productId))].map((id) => ({ id, rack, slots: rack.slots.filter((s) => s.productId === id) }))), [layout]);
+  return places.map(({ id, rack, slots }) => {
     const p = products.get(id);
-    return p && <Shelved key={id} product={p} places={list} lang={lang} rich={rich} />;
+    return p && <Shelved key={`${rack.id}|${id}`} product={p} rack={rack} slots={slots} lang={lang} quality={quality} />;
   });
 }

@@ -128,15 +128,15 @@ function frontUV(geo: THREE.BufferGeometry) {
   }
   return geo;
 }
-function lathe(points: [number, number][], h: number) {
-  const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 20);
+function lathe(points: [number, number][], h: number, fine: boolean) {
+  const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), fine ? 20 : 12);
   const pos = g.attributes.position;
   const uv = g.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) uv.setY(i, pos.getY(i) / h);
   return g;
 }
-function pillow(w: number, h: number, d: number) {
-  const g = new THREE.BoxGeometry(w, h, d, 8, 10, 1).translate(0, h / 2, 0);
+function pillow(w: number, h: number, d: number, fine: boolean) {
+  const g = new THREE.BoxGeometry(w, h, d, fine ? 8 : 4, fine ? 10 : 6, 1).translate(0, h / 2, 0);
   frontUV(g);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -152,13 +152,13 @@ function plain(geo: THREE.BufferGeometry) {
   return g;
 }
 
-function produceGeo(shape: string): THREE.BufferGeometry {
+function produceGeo(shape: string, fine: boolean): THREE.BufferGeometry {
   const [w, h, d] = PRODUCE_SIZE[shape];
   if (shape === 'banana') {
     // Гроздь: изогнутые плоды, сужающиеся к концам и сходящиеся у черенка.
     const parts = [-2, -1, 0, 1, 2].map((i) => {
       const R = 0.115;
-      const t = new THREE.TorusGeometry(R, 0.024, 8, 14, 2);
+      const t = new THREE.TorusGeometry(R, 0.024, fine ? 8 : 6, fine ? 14 : 8, 2);
       const p = t.attributes.position;
       const u = t.attributes.uv;
       for (let k = 0; k < p.count; k++) {
@@ -175,11 +175,16 @@ function produceGeo(shape: string): THREE.BufferGeometry {
     return mergeGeometries(parts)!;
   }
   if (shape === 'grape') {
-    const parts = Array.from({ length: 13 }, (_, i) =>
-      plain(new THREE.IcosahedronGeometry(0.026, 1).translate((rand(i) - 0.5) * 0.14 * (1 - i / 22), 0.03 + (i % 4) * 0.024, (rand(i + 40) - 0.5) * 0.11)));
+    const parts = Array.from({ length: 13 }, (_, i) => {
+      const berry = plain(new THREE.IcosahedronGeometry(0.026, fine ? 1 : 0));
+      // Нормали от центра: и грубая ягода выглядит круглой.
+      const { position, normal } = berry.attributes;
+      for (let k = 0; k < position.count; k++) normal.setXYZ(k, position.getX(k) / 0.026, position.getY(k) / 0.026, position.getZ(k) / 0.026);
+      return berry.translate((rand(i) - 0.5) * 0.14 * (1 - i / 22), 0.03 + (i % 4) * 0.024, (rand(i + 40) - 0.5) * 0.11);
+    });
     return mergeGeometries(parts)!;
   }
-  const g = new THREE.SphereGeometry(0.5, 14, 10).scale(w, h, d);
+  const g = new THREE.SphereGeometry(0.5, fine ? 14 : 10, fine ? 10 : 7).scale(w, h, d);
   if (shape === 'pear' || shape === 'onion') {
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
@@ -193,17 +198,17 @@ function produceGeo(shape: string): THREE.BufferGeometry {
   return g.translate(0, h / 2, 0);
 }
 
-function packGeo(kind: Kind): THREE.BufferGeometry {
+function packGeo(kind: Kind, fine: boolean): THREE.BufferGeometry {
   const [w, h, d] = SIZE[kind];
   const r = w / 2;
   const box = (bw: number, bh: number, bd: number) => frontUV(new THREE.BoxGeometry(bw, bh, bd).translate(0, bh / 2, 0));
   switch (kind) {
-    case 'bottle': return lathe([[0, 0], [r * 0.94, 0.004], [r, 0.02], [r, h * 0.56], [r * 0.86, h * 0.68], [r * 0.36, h * 0.84], [r * 0.34, h * 0.9], [r * 0.4, h * 0.9], [r * 0.4, h], [0, h]], h);
-    case 'can': return lathe([[0, 0], [r * 0.84, 0], [r, 0.014], [r, h - 0.02], [r * 0.84, h], [0, h - 0.004]], h);
-    case 'jar': return lathe([[0, 0], [r, 0.005], [r, h * 0.74], [r * 0.82, h * 0.8], [r * 0.88, h * 0.8], [r * 0.88, h], [0, h]], h);
-    case 'cup': return lathe([[0, 0], [r * 0.74, 0], [r * 0.98, h * 0.92], [r, h * 0.92], [r, h], [0, h]], h);
-    case 'cake': return lathe([[0, 0], [r, 0], [r, h * 0.94], [r * 0.95, h], [0, h]], h);
-    case 'bag': case 'sack': return pillow(w, h, d);
+    case 'bottle': return lathe([[0, 0], [r * 0.94, 0.004], [r, 0.02], [r, h * 0.56], [r * 0.86, h * 0.68], [r * 0.36, h * 0.84], [r * 0.34, h * 0.9], [r * 0.4, h * 0.9], [r * 0.4, h], [0, h]], h, fine);
+    case 'can': return lathe([[0, 0], [r * 0.84, 0], [r, 0.014], [r, h - 0.02], [r * 0.84, h], [0, h - 0.004]], h, fine);
+    case 'jar': return lathe([[0, 0], [r, 0.005], [r, h * 0.74], [r * 0.82, h * 0.8], [r * 0.88, h * 0.8], [r * 0.88, h], [0, h]], h, fine);
+    case 'cup': return lathe([[0, 0], [r * 0.74, 0], [r * 0.98, h * 0.92], [r, h * 0.92], [r, h], [0, h]], h, fine);
+    case 'cake': return lathe([[0, 0], [r, 0], [r, h * 0.94], [r * 0.95, h], [0, h]], h, fine);
+    case 'bag': case 'sack': return pillow(w, h, d, fine);
     case 'carton': {
       const body = box(w, h * 0.82, d);
       const roof = new THREE.CylinderGeometry(d * 0.06, d * 0.705, h * 0.18, 4, 1).rotateY(Math.PI / 4).translate(0, h * 0.91, 0);
@@ -212,7 +217,7 @@ function packGeo(kind: Kind): THREE.BufferGeometry {
       return mergeGeometries([plain(body), plain(roof)])!;
     }
     case 'loaf': {
-      const g = new THREE.CapsuleGeometry(d / 2, w - d, 6, 14).rotateZ(Math.PI / 2).scale(1, h / d, 1).translate(0, h / 2, 0);
+      const g = new THREE.CapsuleGeometry(d / 2, w - d, fine ? 6 : 3, fine ? 14 : 9).rotateZ(Math.PI / 2).scale(1, h / d, 1).translate(0, h / 2, 0);
       return frontUV(g);
     }
     case 'tray': case 'eggs': {
@@ -224,8 +229,20 @@ function packGeo(kind: Kind): THREE.BufferGeometry {
   }
 }
 
-export interface Visual { geometry: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; size: [number, number, number]; kind: Kind; tinted: boolean }
+/** geometry — подробная, для миниатюр и товара в тележке; shelf — лёгкая, для сотен штук на полках. */
+export interface Visual { geometry: THREE.BufferGeometry; shelf: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; size: [number, number, number]; kind: Kind; tinted: boolean }
 const cache = new Map<string, Visual>();
+
+// Форма одна на все товары вида: пара десятков геометрий вместо отдельной у каждого товара.
+const shapes = new Map<string, THREE.BufferGeometry>();
+function shapeOf(name: string, make: (fine: boolean) => THREE.BufferGeometry) {
+  const get = (fine: boolean) => {
+    const key = `${name}|${fine}`;
+    if (!shapes.has(key)) shapes.set(key, make(fine));
+    return shapes.get(key)!;
+  };
+  return { geometry: get(true), shelf: get(false) };
+}
 
 export function visualOf(p: Product): Visual {
   const image = p.images[0] ?? '';
@@ -238,7 +255,7 @@ export function visualOf(p: Product): Visual {
     const found = PRODUCE.find(([re]) => re.test(p.slug));
     const shape = found?.[2] ?? 'ball';
     const color = found?.[1] ?? p.category?.color ?? '#7cb342';
-    v = { geometry: produceGeo(shape), material: new THREE.MeshStandardMaterial({ color, roughness: 0.62 }), size: PRODUCE_SIZE[shape], kind, tinted: true };
+    v = { ...shapeOf(shape, (fine) => produceGeo(shape, fine)), material: new THREE.MeshStandardMaterial({ color, roughness: 0.62 }), size: PRODUCE_SIZE[shape], kind, tinted: true };
   } else {
     const seed = hash(p.slug);
     const known = PACK_COLOR.find(([re]) => re.test(p.slug))?.[1];
@@ -279,7 +296,7 @@ export function visualOf(p: Product): Visual {
       img.onload = () => { draw(img); thumbs.delete(key); };
       img.src = fileUrl(image);
     }
-    v = { geometry: packGeo(kind), material: new THREE.MeshStandardMaterial({ map: texture, roughness: kind === 'can' || kind === 'bottle' ? 0.35 : 0.7 }), size: [w, kind === 'tray' || kind === 'eggs' ? d * 0.95 : h, d], kind, tinted: false };
+    v = { ...shapeOf(kind, (fine) => packGeo(kind, fine)), material: new THREE.MeshStandardMaterial({ map: texture, roughness: kind === 'can' || kind === 'bottle' ? 0.35 : 0.7 }), size: [w, kind === 'tray' || kind === 'eggs' ? d * 0.95 : h, d], kind, tinted: false };
   }
   cache.set(key, v);
   return v;

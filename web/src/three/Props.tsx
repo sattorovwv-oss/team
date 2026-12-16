@@ -86,7 +86,7 @@ function Belt({ len }: { len: number }) {
       {session.items.map((l, i) => {
         const p = products.get(l.productId);
         const v = p && visualOf(p);
-        return <mesh key={l.productId} position={[-0.05 + (rand(i) - 0.5) * 0.2, 0.915, 0.1 + i * 0.24]} rotation-y={-Math.PI / 2} geometry={v?.geometry} material={v?.material} castShadow />;
+        return <mesh key={l.productId} position={[-0.05 + (rand(i) - 0.5) * 0.2, 0.915, 0.1 + i * 0.24]} rotation-y={-Math.PI / 2} geometry={v?.geometry} material={v?.material} />;
       })}
     </group>
   );
