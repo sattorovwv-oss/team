@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { join, shirtOf, useCrowd, walk, walkers } from '../presence';
 import { player, useStore } from '../store';
+import { ARM, overrun, steer } from './trolley';
+import { TrolleyModel } from './TrolleyModel';
 
 type Vec3 = [number, number, number];
 const SKIN = '#d9a98a';
@@ -57,7 +59,8 @@ export function Person({ shirt, badge = false, castShadow, ref }: { shirt: strin
 function Visitor({ id }: { id: string }) {
   const place = useRef<THREE.Group>(null);
   const man = useRef<THREE.Group>(null);
-  const step = useRef({ phase: 0, size: 0 });
+  const cart = useRef<THREE.Group>(null);
+  const step = useRef({ phase: 0, size: 0, swing: 0 });
   useFrame((_, dt) => {
     const w = walkers.get(id);
     if (!w) return;
@@ -71,15 +74,30 @@ function Visitor({ id }: { id: string }) {
     s.size += (Math.min(1, way / Math.max(dt, 0.001) / 2) * 0.55 - s.size) * (1 - Math.exp(-dt * 8));
     const swing = Math.sin(s.phase) * s.size;
     const [, armL, armR, legL, legR] = man.current!.children;
-    armL.rotation.x = legR.rotation.x = swing;
-    armR.rotation.x = legL.rotation.x = -swing;
+    legR.rotation.x = swing;
+    legL.rotation.x = -swing;
+    // Тележка впереди — руки на ручке; у полки она стоит рядом, и руки опущены.
+    const { layout } = useStore.getState();
+    if (!layout) return;
+    s.swing += (steer(layout, w.x, w.z, w.yaw, s.swing, ARM) - s.swing) * (1 - Math.exp(-dt * 10));
+    const a = w.yaw + s.swing;
+    const wall = overrun(layout, w.x, w.z, a, ARM);
+    const trolley = cart.current!;
+    trolley.position.set(w.x - Math.sin(a) * ARM + wall.x, 0, w.z - Math.cos(a) * ARM + wall.z);
+    trolley.rotation.y = a;
+    trolley.visible = node.visible;
+    const hold = -0.95 * (1 - Math.min(1, Math.abs(s.swing) / 0.5));
+    armL.rotation.x = armR.rotation.x = hold;
   });
   return (
-    <group ref={place}>
-      <Person ref={man} shirt={shirtOf(id)} />
-      {/* Тени в зале посчитаны заранее, поэтому под идущим человеком просто тёмный круг */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
-    </group>
+    <>
+      <group ref={place}>
+        <Person ref={man} shirt={shirtOf(id)} />
+        {/* Тени в зале посчитаны заранее, поэтому под идущим человеком просто тёмный круг */}
+        <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
+      </group>
+      <group ref={cart}><TrolleyModel /></group>
+    </>
   );
 }
 

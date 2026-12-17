@@ -19,6 +19,8 @@ export interface Toast { id: number; text: string; bad?: boolean; delta?: string
 /** Позиция игрока меняется каждый кадр, поэтому живёт вне React. */
 export const player = {
   x: 0, z: 0, yaw: 0, pitch: 0,
+  /** Насколько тележка отъехала вбок от взгляда, рад: + влево, − вправо. */
+  swing: 0,
   teleport: null as null | { x: number; z: number; yaw: number; pitch?: number },
 };
 
