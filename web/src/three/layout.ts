@@ -274,7 +274,10 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   const entrance = sections.find((s) => s.type === 'entrance') ?? null;
   const middle = { x: width / 2, z: height / 2 };
   // Место у входа у каждого своё, чтобы двое вошедших не оказались друг в друге.
-  const sp = entrance ? { x: entrance.x + entrance.width * (0.35 + Math.random() * 0.5), z: entrance.y + 0.2 + Math.random() } : { x: middle.x, z: height - 1 };
+  const anywhere = () => (entrance ? { x: entrance.x + entrance.width * (0.35 + Math.random() * 0.5), z: entrance.y + 0.2 + Math.random() } : { x: middle.x, z: height - 1 });
+  let sp = anywhere();
+  // Не внутри ворот и корзин у двери
+  for (let i = 0; i < 40 && blocked(sp.x, sp.z); i++) sp = anywhere();
 
   return {
     width, height, racks, counters, scale, entrance, solids, decor, till, access, path, blocked,
