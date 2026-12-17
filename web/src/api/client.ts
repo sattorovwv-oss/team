@@ -109,6 +109,6 @@ export const api = {
   orders: (page: number) => get<T.List<T.Order>>(`/orders/my?limit=20&page=${page}`),
   cancelOrder: (id: number) => post<T.Order>(`/orders/${id}/cancel`),
   bonus: () => get<T.Bonus>('/bonus/me?limit=50'),
-  /** На сервере ещё нет (API_REQUESTS.md, п. 14), поэтому вызывается только при VITE_PRESENCE=1. */
+  /** Сообщает, где стоит покупатель, и возвращает остальных, кто сейчас в зале. */
   presence: (me: T.Spot) => post<T.Spot[]>('/presence', me),
 };
