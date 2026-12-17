@@ -6,6 +6,7 @@ import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
+import { Visitors } from './People';
 import { Counters, RouteArrows, Scale, Trolley } from './Props';
 
 const EYE = 1.62;
@@ -250,6 +251,7 @@ export default memo(function Store3D() {
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
       <Trolley layout={layout} />
+      <Visitors />
       <RouteArrows />
     </Canvas>
   );

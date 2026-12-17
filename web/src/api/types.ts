@@ -9,6 +9,8 @@ export interface Settings {
   invertY: boolean; cameraShake: boolean; graphicsQuality: 'low' | 'medium' | 'high';
 }
 export interface User { id: number; phone: string; fullName: string; email?: string | null; language: Lang; bonusBalance: number }
+/** Место человека в зале: x, y в метрах на плане, как в /sections, angle — куда смотрит, в радианах. */
+export interface Spot { id: string; x: number; y: number; angle: number }
 export interface Auth { accessToken: string; expiresIn: string; user: User }
 
 export interface Category {
