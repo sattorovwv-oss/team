@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { api, ApiError, hasToken, setToken, setUnauthorizedHandler } from './api/client';
 import type { Banner, Cart, Category, Checkout, Lang, Product, Receipt, Settings, StoreMap, User } from './api/types';
+import { guest } from './guest';
 import { type Key, LANGS, pick, qty, translate } from './i18n';
 import { beep } from './sound';
 import { buildLayout, type Layout, type Vec2 } from './three/layout';
@@ -31,6 +32,8 @@ interface State {
   lang: Lang; settings: Settings; user: User | null;
   status: 'loading' | 'ready' | 'error'; loadError: unknown;
   map: StoreMap | null; layout: Layout | null; products: Map<number, Product>; categories: Category[]; banners: Banner[];
+  /** Уже взято с полки, но сервер ещё не ответил: товар → количество. */
+  pending: Map<number, number>;
   cart: Cart | null; busy: Set<number>; entered: boolean; panel: Panel | null; focus: Focus; route: Route | null;
   toasts: Toast[]; zone: number | null; trolley: boolean; locked: boolean;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
@@ -76,6 +79,10 @@ export function errorText(lang: Lang, e: unknown): string {
 
 const placement = (ps: Iterable<Product>) => [...ps].map((p) => `${p.id}:${p.sectionId}:${p.shelf}`).sort().join();
 
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+/** Сколько товара в корзине вместе с тем, что ещё отправляется. */
+export const inCart = (s: Pick<State, 'cart' | 'pending'>, id: number) => round3((s.cart?.items.find((l) => l.productId === id)?.quantity ?? 0) + (s.pending.get(id) ?? 0));
+
 export const useStore = create<State>((set, get) => {
   const cartCall = async (id: number, fn: () => Promise<Cart>) => {
     set((s) => ({ busy: new Set(s.busy).add(id) }));
@@ -90,6 +97,20 @@ export const useStore = create<State>((set, get) => {
       set((s) => { const busy = new Set(s.busy); busy.delete(id); return { busy }; });
     }
   };
+  // Без входа корзина лежит в браузере, после входа — на сервере.
+  const local = (change: () => void) => { change(); return Promise.resolve(guest.cart(get().products)); };
+  const remote = {
+    add: (id: number, q: number) => (get().user ? api.addToCart(id, q) : local(() => guest.add(id, q))),
+    set: (id: number, q: number) => (get().user ? (q > 0 ? api.setQuantity(id, q) : api.removeFromCart(id)) : local(() => guest.set(id, q))),
+    clear: () => (get().user ? api.clearCart() : local(() => guest.clear())),
+  };
+  const sending = new Set<number>();
+  const addPending = (s: State, id: number, q: number) => {
+    const pending = new Map(s.pending);
+    const n = round3((pending.get(id) ?? 0) + q);
+    if (n > 0) pending.set(id, n); else pending.delete(id);
+    return pending;
+  };
   const needUser = (then?: Panel) => {
     if (get().user) return false;
     get().open({ kind: 'auth', then });
@@ -98,7 +119,7 @@ export const useStore = create<State>((set, get) => {
 
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
-    map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, busy: new Set(),
+    map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
     entered: false, panel: null, focus: null, route: null, toasts: [], zone: null, trolley: true, locked: false, session: null,
 
     async load() {
@@ -116,6 +137,7 @@ export const useStore = create<State>((set, get) => {
       if (hasToken()) {
         await get().refreshUser().catch((e) => { if (!(e instanceof ApiError && e.status === 401)) get().fail(e); });
       }
+      if (!get().user && guest.lines().length) await get().refreshCart();
     },
     async refreshProducts() {
       const list = await api.products().catch(() => null);
@@ -127,7 +149,7 @@ export const useStore = create<State>((set, get) => {
       const fresh = list.map((p) => { const old = products.get(p.id); return old && JSON.stringify(old) === JSON.stringify(p) ? old : p; });
       set({ products: new Map(fresh.map((p) => [p.id, p])), layout: same ? layout : buildLayout(map, list) });
     },
-    async refreshCart() { if (get().user) set({ cart: await inOrder(api.cart) }); },
+    async refreshCart() { set({ cart: get().user ? await inOrder(api.cart) : guest.cart(get().products) }); },
     async refreshUser() {
       const [user, settings] = await Promise.all([api.me(), api.settings()]);
       set({ user, settings, lang: settings.language });
@@ -154,37 +176,57 @@ export const useStore = create<State>((set, get) => {
     },
     async auth(token) {
       setToken(token);
+      // Набранное до входа переносим в аккаунт. Если какой-то товар уже раскупили, остальные всё равно переедут.
+      const lines = [...guest.lines()];
+      let lost: unknown;
+      for (const [id, q] of lines) await inOrder(() => api.addToCart(id, q)).catch((e) => { lost = e; });
+      guest.clear();
       await get().refreshUser();
+      if (lost) get().fail(lost);
     },
     logout() {
       setToken(null);
-      set({ user: null, cart: null, panel: null });
+      set({ user: null, cart: null, pending: new Map(), panel: null });
       void get().refreshProducts();
     },
 
     async add(id, quantity) {
       const p = get().products.get(id);
-      if (!p || needUser(get().panel ?? undefined) || get().busy.has(id)) return;
+      if (!p) return;
       const q = quantity ?? p.weightStep;
-      if (await cartCall(id, () => api.addToCart(id, q))) {
-        const { lang, settings, toast } = get();
-        beep('take', settings);
-        toast(pick(lang, p.name), { delta: `+${qty(lang, q, p.unit)}` });
-      }
+      const left = round3(p.stock - inCart(get(), id));
+      if (q > left) return get().toast(translate(get().lang, 'e_stock', Math.max(0, left)), { bad: true });
+      // Товар сразу летит в тележку. Пока сервер отвечает, новые нажатия копятся и уходят одним запросом.
+      set((s) => ({ pending: addPending(s, id, q) }));
+      beep('take', get().settings);
+      if (sending.has(id)) return;
+      sending.add(id);
+      try {
+        for (let n = get().pending.get(id); n; n = get().pending.get(id)) {
+          const part = n;
+          const cart = await inOrder(() => remote.add(id, part));
+          set((s) => ({ cart, pending: addPending(s, id, -part) }));
+          get().toast(pick(get().lang, p.name), { delta: `+${qty(get().lang, part, p.unit)}` });
+        }
+      } catch (e) {
+        set((s) => ({ pending: addPending(s, id, -Infinity) }));
+        get().fail(e);
+        if (e instanceof ApiError && e.status === 400) void get().refreshProducts();
+      } finally { sending.delete(id); }
     },
     async putBack(id) {
       const p = get().products.get(id);
       const line = get().cart?.items.find((l) => l.productId === id);
-      if (!p || !line || get().busy.has(id)) return;
+      if (!p || !line || get().busy.has(id) || sending.has(id)) return;
       const left = Math.round((line.quantity - p.weightStep) * 1000) / 1000;
-      if (await cartCall(id, () => (left > 0 ? api.setQuantity(id, left) : api.removeFromCart(id)))) {
+      if (await cartCall(id, () => remote.set(id, left))) {
         const { lang, settings, toast } = get();
         beep('back', settings);
         toast(pick(lang, p.name), { delta: `−${qty(lang, p.weightStep, p.unit)}` });
       }
     },
-    async setQty(id, q) { await cartCall(id, () => (q > 0 ? api.setQuantity(id, q) : api.removeFromCart(id))); },
-    async clearCart() { try { set({ cart: await inOrder(api.clearCart) }); } catch (e) { get().fail(e); } },
+    async setQty(id, q) { await cartCall(id, () => remote.set(id, q)); },
+    async clearCart() { try { set({ cart: await inOrder(remote.clear) }); } catch (e) { get().fail(e); } },
 
     async favorite(id) {
       const p = get().products.get(id);
@@ -240,7 +282,7 @@ export const useStore = create<State>((set, get) => {
 setUnauthorizedHandler(() => {
   const s = useStore.getState();
   setToken(null);
-  useStore.setState({ user: null, cart: null });
+  useStore.setState({ user: null, cart: null, pending: new Map() });
   s.open({ kind: 'auth' });
   s.toast(translate(s.lang, 'e_session'), { bad: true });
 });

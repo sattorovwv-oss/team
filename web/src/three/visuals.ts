@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { fileUrl } from '../api/client';
 import type { Product } from '../api/types';
 import { glyphs } from '../i18n';
+import { PRODUCE, PRODUCE_ROUGH, PRODUCE_SIZE, produceGeo } from './produce';
 
 // Картинок товаров в API пока нет, поэтому упаковка рисуется сама: форма — по разделу,
 // цвет — по разделу, надпись — из названия. Появится images[0] — она ляжет на этикетку.
@@ -28,12 +29,6 @@ const COLD = new Set(['sut-kefir', 'sut-mahsulotlari', 'pishloq', 'tuxum', 'gosh
 export const isCold = (p: Product) => COLD.has(p.category?.slug ?? '');
 export const isProduce = (p: Product) => kindOf(p) === 'produce';
 
-const PRODUCE: [RegExp, string, string][] = [
-  // слово в slug, цвет, форма
-  [/banan/, '#f4cf2f', 'banana'], [/olma/, '#8cc63f', 'ball'], [/nok/, '#c9cf52', 'pear'], [/kivi/, '#7d5a34', 'ball'], [/uzum/, '#3b1f47', 'grape'],
-  [/pomidor/, '#e0556a', 'ball'], [/kartoshka/, '#c8a165', 'potato'], [/piyoz/, '#d9952f', 'onion'], [/karam/, '#b9d98a', 'cabbage'],
-];
-
 /** Узнаваемый цвет упаковки там, где цвет раздела сбивал бы с толку. */
 const PACK_COLOR: [RegExp, string][] = [
   [/coca-cola/, "#4a1a12"], [/red-bull/, "#24408e"], [/mineral/, "#5aa9d6"], [/olma-sharbati/, "#8fb83a"], [/anor/, "#a3243b"], [/choy-limon/, "#c98a1e"],
@@ -46,10 +41,6 @@ const SIZE: Record<Kind, [number, number, number]> = {
   bag: [0.24, 0.32, 0.1], box: [0.22, 0.24, 0.1], loaf: [0.26, 0.17, 0.17], cake: [0.34, 0.16, 0.34], tray: [0.28, 0.1, 0.22], eggs: [0.3, 0.11, 0.2],
   cheese: [0.24, 0.14, 0.16], tube: [0.24, 0.08, 0.07], sack: [0.3, 0.38, 0.14], pen: [0.1, 0.22, 0.1],
 };
-const PRODUCE_SIZE: Record<string, [number, number, number]> = {
-  ball: [0.12, 0.11, 0.12], pear: [0.11, 0.15, 0.11], banana: [0.24, 0.1, 0.16], grape: [0.17, 0.12, 0.14], potato: [0.14, 0.1, 0.11], onion: [0.13, 0.13, 0.13], cabbage: [0.24, 0.22, 0.24],
-};
-
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 export const rand = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -152,52 +143,6 @@ function plain(geo: THREE.BufferGeometry) {
   return g;
 }
 
-function produceGeo(shape: string, fine: boolean): THREE.BufferGeometry {
-  const [w, h, d] = PRODUCE_SIZE[shape];
-  if (shape === 'banana') {
-    // Гроздь: изогнутые плоды, сужающиеся к концам и сходящиеся у черенка.
-    const parts = [-2, -1, 0, 1, 2].map((i) => {
-      const R = 0.115;
-      const t = new THREE.TorusGeometry(R, 0.024, fine ? 8 : 6, fine ? 14 : 8, 2);
-      const p = t.attributes.position;
-      const u = t.attributes.uv;
-      for (let k = 0; k < p.count; k++) {
-        const s = u.getX(k);
-        const a = s * 2;
-        const thin = Math.max(0.16, Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, s))) ** 0.55));
-        const cx = R * Math.cos(a);
-        const cy = R * Math.sin(a);
-        p.setXYZ(k, cx + (p.getX(k) - cx) * thin, cy + (p.getY(k) - cy) * thin, p.getZ(k) * thin + i * 0.036 * Math.min(1, 0.25 + s * 1.5));
-      }
-      t.computeVertexNormals();
-      return plain(t.rotateZ(Math.PI * 1.5 - 1).translate(0, R + 0.012 + Math.abs(i) * 0.004, 0));
-    });
-    return mergeGeometries(parts)!;
-  }
-  if (shape === 'grape') {
-    const parts = Array.from({ length: 13 }, (_, i) => {
-      const berry = plain(new THREE.IcosahedronGeometry(0.026, fine ? 1 : 0));
-      // Нормали от центра: и грубая ягода выглядит круглой.
-      const { position, normal } = berry.attributes;
-      for (let k = 0; k < position.count; k++) normal.setXYZ(k, position.getX(k) / 0.026, position.getY(k) / 0.026, position.getZ(k) / 0.026);
-      return berry.translate((rand(i) - 0.5) * 0.14 * (1 - i / 22), 0.03 + (i % 4) * 0.024, (rand(i + 40) - 0.5) * 0.11);
-    });
-    return mergeGeometries(parts)!;
-  }
-  const g = new THREE.SphereGeometry(0.5, fine ? 14 : 10, fine ? 10 : 7).scale(w, h, d);
-  if (shape === 'pear' || shape === 'onion') {
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const t = Math.max(0, p.getY(i) / (h / 2));
-      const k = shape === 'pear' ? 1 - 0.5 * t : 1 - 0.75 * t ** 4;
-      p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k);
-      if (shape === 'onion' && t > 0.95) p.setY(i, p.getY(i) * 1.25);
-    }
-    g.computeVertexNormals();
-  }
-  return g.translate(0, h / 2, 0);
-}
-
 function packGeo(kind: Kind, fine: boolean): THREE.BufferGeometry {
   const [w, h, d] = SIZE[kind];
   const r = w / 2;
@@ -255,7 +200,7 @@ export function visualOf(p: Product): Visual {
     const found = PRODUCE.find(([re]) => re.test(p.slug));
     const shape = found?.[2] ?? 'ball';
     const color = found?.[1] ?? p.category?.color ?? '#7cb342';
-    v = { ...shapeOf(shape, (fine) => produceGeo(shape, fine)), material: new THREE.MeshStandardMaterial({ color, roughness: 0.62 }), size: PRODUCE_SIZE[shape], kind, tinted: true };
+    v = { ...shapeOf(`${shape}|${color}`, (fine) => produceGeo(shape, color, fine)), material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: PRODUCE_ROUGH[shape] ?? 0.62, side: shape === 'cabbage' ? THREE.DoubleSide : THREE.FrontSide }), size: PRODUCE_SIZE[shape], kind, tinted: true };
   } else {
     const seed = hash(p.slug);
     const known = PACK_COLOR.find(([re]) => re.test(p.slug))?.[1];

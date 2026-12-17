@@ -3,13 +3,15 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Lang, Product, Section, Settings } from '../api/types';
-import { useStore } from '../store';
+import { inCart, useStore } from '../store';
 import { DEPTH, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
 import { boardTexture, ceilingTexture, crateTexture, floorTexture, posterTexture, shadowTexture, signTexture, streetTexture, tagTexture, wallTexture } from './textures';
+import { isHidden, registerSide, type ShelfItem } from './stock';
 import { rand, type Visual, visualOf } from './visuals';
 
 export const CEILING = 3.5;
 const M = THREE.Matrix4;
+const NOTHING = new M().makeScale(0, 0, 0);
 type Quality = Settings['graphicsQuality'];
 /** Ближе скольких метров до стеллажа товар рисуется подробно. */
 const DETAIL: Record<Quality, number> = { low: 0, medium: 3, high: 8 };
@@ -220,7 +222,7 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
   });
 
   const { items, labels } = useMemo(() => {
-    const items: { m: THREE.Matrix4; keep: number }[] = [];
+    const items: (ShelfItem & { keep: number })[] = [];
     const labels: THREE.Matrix4[] = [];
     const [w, h, d] = v.size;
     const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rack.turned ? Math.PI / 2 : 0, 0));
@@ -240,7 +242,7 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
           const t = (b + 0.5) / nz;
           const lx = slot.from + 0.05 + ((a + 0.5 + (layer % 2) / 2) * (span - 0.1)) / nx + (rand(k) - 0.5) * w * 0.25;
           const y = 0.96 - t * 0.2 + layer * h * 0.6 + (rand(k + 1) - 0.5) * 0.012;
-          items.push({ m: place(lx, y, side * (0.08 + t * reach), new THREE.Euler((rand(k + 2) - 0.5) * 0.5, v.kind === 'produce' && w > 0.2 ? face + (rand(k + 3) - 0.5) * 0.8 : rand(k + 3) * 6.3, (rand(k + 4) - 0.5) * 0.5), 0.94 + rand(k + 5) * 0.14), keep: layer * 0.45 + t * 0.2 + rand(k + 6) * 0.3 });
+          items.push({ m: place(lx, y, side * (0.08 + t * reach), new THREE.Euler((rand(k + 2) - 0.5) * 0.5, v.kind === 'produce' && w > 0.2 ? face + (rand(k + 3) - 0.5) * 0.8 : rand(k + 3) * 6.3, (rand(k + 4) - 0.5) * 0.5), 0.94 + rand(k + 5) * 0.14), col: '', order: 0, keep: layer * 0.45 + t * 0.2 + rand(k + 6) * 0.3 });
         }
         labels.push(place((slot.from + slot.to) / 2, 1.3, side * 0.045, new THREE.Euler(side * -0.08, face, 0)));
         return;
@@ -254,7 +256,7 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) for (let c = 0; c < ny; c++) {
         const k = pi * 977 + a * 31 + b * 7 + c * 3;
         const lz = side * (rack.depth / 2 - 0.035 - d / 2 - b * d * 1.05);
-        items.push({ m: place(left + (a + 0.5) * pitch, slot.box.y0 + 0.006 + c * h, lz, new THREE.Euler(0, face + round + (rand(k) - 0.5) * 0.09, 0)), keep: rand(pi * 977 + a * 31) * 0.55 + c * 0.22 + b * 0.2 });
+        items.push({ m: place(left + (a + 0.5) * pitch, slot.box.y0 + 0.006 + c * h, lz, new THREE.Euler(0, face + round + (rand(k) - 0.5) * 0.09, 0)), col: `${pi}|${a}`, order: b * 10 - c, keep: rand(pi * 977 + a * 31) * 0.55 + c * 0.22 + b * 0.2 });
       }
       const nt = Math.max(1, Math.round(span / 1.25));
       for (let i = 0; i < nt; i++) {
@@ -266,14 +268,22 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
   }, [rack, slots, side, face, v, rich]);
 
   // Полка «полная», пока остаток заметно выше minStock; при нуле — пустая.
-  const fill = product.stock <= 0 ? 0 : Math.min(1, 0.12 + product.stock / Math.max(1, product.minStock * 1.6));
+  const fill = product.stock <= 0 ? 0 : Math.min(1, 0.12 + product.stock / Math.max(1, (product.minStock ?? 20) * 1.6));
   const shown = Math.min(items.length, Math.max(product.stock > 0 ? 1 : 0, Math.ceil(items.length * fill)), v.kind === 'produce' ? items.length : Math.max(0, Math.floor(product.stock)) * slots.length);
+
+  // Взятые штуки на полке не рисуем: на их месте пусто.
+  const key = `${rack.id}|${side}|${product.id}`;
+  const gone = useStore((s) => product.stock - inCart(s, product.id) <= 0);
+  useLayoutEffect(() => registerSide({
+    key, productId: product.id, items, size: v.size, heap: rack.style === 'produce', shown,
+    redraw: (i) => { goods.current!.setMatrixAt(i, isHidden(key, i) ? NOTHING : items[i].m); goods.current!.instanceMatrix.needsUpdate = true; },
+  }), [key, product.id, items, v, rack, shown]);
 
   useLayoutEffect(() => {
     const mesh = goods.current!;
     const color = new THREE.Color();
     items.forEach(({ m }, i) => {
-      mesh.setMatrixAt(i, m);
+      mesh.setMatrixAt(i, isHidden(key, i) ? NOTHING : m);
       if (v.tinted) mesh.setColorAt(i, color.setHSL(0, 0, 0.82 + rand(i) * 0.18));
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -283,8 +293,8 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
     labels.forEach((m, i) => tags.current!.setMatrixAt(i, m));
     tags.current!.instanceMatrix.needsUpdate = true;
     tags.current!.computeBoundingSphere();
-  }, [items, labels, v]);
-  useLayoutEffect(() => { goods.current!.count = shown; }, [shown, items]);
+  }, [items, labels, v, key]);
+  useLayoutEffect(() => { goods.current!.count = gone ? 0 : shown; }, [shown, items, gone]);
 
   return (
     <group ref={group}>
