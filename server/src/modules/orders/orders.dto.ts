@@ -95,3 +95,10 @@ export class OrderStatsDto {
   @ApiProperty({ example: { new: 8, completed: 100, cancelled: 4 } }) byStatus: Record<string, number>;
   @ApiProperty({ type: [TopProductDto] }) topProducts: TopProductDto[];
 }
+
+export class DailySalesDto {
+  @ApiProperty({ example: '2026-12-16' }) date: string;
+  @ApiProperty({ example: 137 }) orders: number;
+  @ApiProperty({ example: 98, description: 'Paid at the 3D checkout' }) inStore: number;
+  @ApiProperty({ example: 4812300, description: 'Completed orders, soʻm' }) revenue: number;
+}

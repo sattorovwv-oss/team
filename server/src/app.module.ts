@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BannersModule } from './modules/banners/banners.module';
 import { BonusModule } from './modules/bonus/bonus.module';
 import { CheckoutModule } from './modules/checkout/checkout.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { SectionsModule } from './modules/sections/sections.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { CartModule } from './modules/cart/cart.module';
@@ -19,6 +20,8 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { StoresModule } from './modules/stores/stores.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
+import { PresenceModule } from './modules/presence/presence.module';
+import { TalkModule } from './modules/talk/talk.module';
 
 @Module({
   imports: [
@@ -40,6 +43,9 @@ import { UsersModule } from './modules/users/users.module';
     BonusModule,
     SectionsModule,
     CheckoutModule,
+    PresenceModule,
+    TalkModule,
+    InventoryModule,
   ],
   controllers: [AppController],
 })

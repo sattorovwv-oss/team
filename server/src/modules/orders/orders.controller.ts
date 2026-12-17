@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { AdminOnly, Auth, CurrentUser, JwtUser } from '../../common/decorators';
 import { ApiPaginatedResponse } from '../../common/dto/paginated.decorator';
 import { ErrorResponseDto } from '../../common/dto/responses.dto';
 import { Order } from './order.entity';
 import {
-  AdminOrdersQueryDto, CancelOrderDto, CreateOrderDto, OrderStatsDto, OrdersQueryDto, UpdateOrderStatusDto, UpdatePaymentStatusDto,
+  AdminOrdersQueryDto, CancelOrderDto, CreateOrderDto, OrderStatsDto, DailySalesDto, OrdersQueryDto, UpdateOrderStatusDto, UpdatePaymentStatusDto,
 } from './orders.dto';
 import { OrdersService } from './orders.service';
 
@@ -43,6 +43,15 @@ export class OrdersController {
   @ApiOkResponse({ type: OrderStatsDto })
   stats() {
     return this.orders.stats();
+  }
+
+  @Get('stats/daily')
+  @AdminOnly()
+  @ApiOperation({ summary: '[Admin] Sales per day for the chart', description: 'Tashkent time. Revenue counts completed orders; `orders` counts everything not cancelled; `inStore` = paid at the 3D checkout.' })
+  @ApiQuery({ name: 'days', required: false, example: 14, description: '1–90, default 14' })
+  @ApiOkResponse({ type: [DailySalesDto] })
+  daily(@Query('days') days?: string) {
+    return this.orders.daily(Math.min(Math.max(Number(days) || 14, 1), 90));
   }
 
   @Get()
