@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { player, useStore } from '../store';
+import { Basket } from './Basket';
 import { type Counter, type Layout, rayBox, type Vec2 } from './layout';
 import { canvasTexture } from './textures';
 import { rand, visualOf } from './visuals';
@@ -149,8 +150,6 @@ export function Trolley({ layout }: { layout: Layout }) {
   const g = useTrolley();
   const ref = useRef<THREE.Group>(null);
   const swing = useRef(0);
-  const cart = useStore((s) => s.cart);
-  const products = useStore((s) => s.products);
 
   useFrame((_, dt) => {
     const node = ref.current!;
@@ -171,15 +170,7 @@ export function Trolley({ layout }: { layout: Layout }) {
       <mesh geometry={g.wires}><meshStandardMaterial color="#b9bdc2" metalness={0.75} roughness={0.3} /></mesh>
       <mesh geometry={g.handle}>{std('#d8232a')}</mesh>
       <mesh geometry={g.wheels}>{std('#222')}</mesh>
-      {cart?.items.slice(0, 14).map((l, i) => {
-        const p = products.get(l.productId) ?? l.product;
-        const v = visualOf(p);
-        return (
-          <mesh key={l.productId} geometry={v.geometry} material={v.material}
-            position={[((i % 3) - 1) * 0.11, 0.6 + Math.floor(i / 9) * 0.14, -0.16 - (Math.floor(i / 3) % 3) * 0.2]}
-            rotation={[-0.35 + rand(i) * 0.3, rand(i + 9) * 1.4 - 0.7, rand(i + 5) * 0.5 - 0.25]} scale={0.8} />
-        );
-      })}
+      <Basket trolley={ref} />
     </group>
   );
 }

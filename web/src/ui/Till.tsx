@@ -4,6 +4,7 @@ import type { Address, Branch, Checkout, Order, OrderPay, PayMethod, Receipt, Sc
 import { glyphs, type Key, money, num, pick, qty } from '../i18n';
 import { beep } from '../sound';
 import { player, useStore, useT } from '../store';
+import { markSold } from '../three/stock';
 import { AddressForm } from './Account';
 import { dateTime, ErrorBox, Field, Icon, type IconName, Loaded, Panel, Price, Thumb, useLoad } from './kit';
 
@@ -95,6 +96,7 @@ export function CheckoutPanel() {
       beep('paid', settings);
       const st = useStore.getState();
       if (st.user) useStore.setState({ user: { ...st.user, bonusBalance: receipt.bonusBalance } });
+      markSold();
       st.open({ kind: 'receipt', receipt });
       void st.refreshCart().catch(() => {});
       void st.refreshProducts();
@@ -261,6 +263,7 @@ export function OrderPanel() {
       beep('paid', useStore.getState().settings);
       toast(t('orderPlaced', o.number));
       api.me().then((u) => useStore.setState({ user: u }), () => {});
+      markSold();
       void refreshCart().catch(() => {});
       void refreshProducts();
       open({ kind: 'account', tab: 'orders' });

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
-import { player, useStore, useT } from '../store';
+import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, stick, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
 import { Icon, Price, Thumb } from './kit';
@@ -145,7 +145,7 @@ function RouteChip() {
 }
 
 function FocusCard() {
-  const { focus, products, cart, lang, busy } = useStore();
+  const { focus, products, cart, pending, lang, busy } = useStore();
   const t = useT();
   if (!focus) return null;
   if (focus.kind !== 'product') {
@@ -160,7 +160,9 @@ function FocusCard() {
   const p = products.get(focus.id);
   if (!p) return null;
   const line = cart?.items.find((l) => l.productId === p.id);
-  const out = p.stock <= (line?.quantity ?? 0);
+  const mine = inCart({ cart, pending }, p.id);
+  const left = Math.max(0, Math.round((p.stock - mine) * 1000) / 1000); // столько ещё на полке
+  const out = left <= 0;
   return (
     <div className="focus">
       {p.promoLabel && <div className={`tab${p.promoType === 'super_narx' ? ' is-yellow' : ''}`}>{pick(lang, p.promoLabel)}{p.discountPercent > 0 && <span> −{p.discountPercent} %</span>}</div>}
@@ -169,7 +171,7 @@ function FocusCard() {
         <div className="focus-name">
           <b>{brandOf(lang, p)}{pick(lang, p.name)}</b>
           <small>{[p.size, p.shelf && `${t('shelf')} ${p.shelf}`].filter(Boolean).join(' · ')}</small>
-          <small className={p.stock <= 0 ? 'bad' : ''}>{p.stock > 0 ? `${t('stock')}: ${qty(lang, p.stock, p.unit)}` : t('outOfStock')}</small>
+          <small className={out ? 'bad' : ''}>{!out ? `${t('stock')}: ${qty(lang, left, p.unit)}` : t('outOfStock')}</small>
         </div>
         <div className="focus-price">{p.oldPrice && <s>{num(p.oldPrice)}</s>}<Price value={p.price} unit={p.unit} size={44} /></div>
       </div>
@@ -177,7 +179,7 @@ function FocusCard() {
         <button onClick={act} disabled={out || busy.has(p.id)}><kbd>E</kbd> {out ? t('outOfStock') : t('takeN', qty(lang, p.weightStep, p.unit))}</button>
         {line && <button onClick={undo} disabled={busy.has(p.id)}><kbd>R</kbd> {t('putBack')}</button>}
         <button onClick={() => useStore.getState().open({ kind: 'product', id: p.id })}><kbd>Q</kbd> {t('aboutItem')}</button>
-        {line && <span>{t('inCart', qty(lang, line.quantity, p.unit))}</span>}
+        {mine > 0 && <span>{t('inCart', qty(lang, mine, p.unit))}</span>}
       </div>
     </div>
   );
