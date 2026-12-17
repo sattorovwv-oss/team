@@ -20,7 +20,7 @@ function tone(freq: number, at: number, len: number, vol: number, type: Oscillat
   o.stop(at + len + 0.05);
 }
 
-export function beep(kind: 'take' | 'back' | 'scan' | 'paid', s: Settings) {
+export function beep(kind: 'take' | 'back' | 'scan' | 'paid' | 'ring', s: Settings) {
   if (!s.volume) return;
   const c = audio();
   void c.resume();
@@ -29,6 +29,7 @@ export function beep(kind: 'take' | 'back' | 'scan' | 'paid', s: Settings) {
   if (kind === 'scan') tone(1850, t, 0.12, v * 0.6, 'square', c.destination);
   if (kind === 'take') { tone(520, t, 0.1, v, 'triangle', c.destination); tone(780, t + 0.07, 0.14, v, 'triangle', c.destination); }
   if (kind === 'back') { tone(620, t, 0.1, v, 'triangle', c.destination); tone(410, t + 0.07, 0.14, v, 'triangle', c.destination); }
+  if (kind === 'ring') [0, 0.18, 0.5, 0.68].forEach((d, i) => tone(i % 2 ? 880 : 700, t + d, 0.16, v, 'sine', c.destination));
   if (kind === 'paid') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.1, 0.35, v, 'triangle', c.destination));
 }
 

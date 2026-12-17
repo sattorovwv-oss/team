@@ -88,6 +88,16 @@ s { color: var(--dim); text-decoration-color: var(--red); }
 @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
 .stick { position: absolute; left: 22px; bottom: 120px; width: 124px; height: 124px; border-radius: 50%; background: #2a2a3080; border: 2px solid #ffffff60; display: grid; place-items: center; touch-action: none; } .stick span { width: 52px; height: 52px; border-radius: 50%; background: #ffffffd0; pointer-events: none; }
 
+/* Разговор с тем, кто рядом */
+.who { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #17151a; border: 2px solid #17151a; }
+.near, .callbar { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 18px 26px; box-shadow: 0 5px 16px #140a0555; font-weight: 500; }
+.near { background: #fff; } .near button, .callbar button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 11px 18px; white-space: nowrap; } .near button:hover { background: var(--cream); } .near em { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: grid; place-items: center; background: var(--red); color: #fff; font-size: 13px; font-weight: 700; font-style: normal; }
+.callbar { position: fixed; z-index: 31; top: 84px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 16px); background: var(--rail-d); color: #fff; } .callbar b { padding: 0 8px; font-variant-numeric: tabular-nums; } .callbar button { background: #56565f; } .callbar .is-yes { background: var(--green); } .callbar .is-no { background: var(--red); } .callbar [aria-pressed=true] { background: var(--yellow); color: var(--ink); }
+.toast.is-talk { display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 16px; border-radius: 12px; overflow-wrap: anywhere; } .toast .who { width: 28px; height: 28px; }
+.chat-title { display: flex; align-items: center; gap: 10px; } .chat { padding: 16px 18px; display: grid; gap: 12px; align-content: start; } .chat-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chat-lines { display: grid; gap: 8px; } .chat-lines p { justify-self: start; max-width: 85%; padding: 9px 13px; border-radius: 4px 16px 16px; background: var(--cream); overflow-wrap: anywhere; white-space: pre-wrap; } .chat-lines .is-mine { justify-self: end; border-radius: 16px 4px 16px 16px; background: var(--rail); color: #fff; } .chat-lines small { display: block; color: var(--yellow); }
+.chat-form { display: flex; gap: 10px; padding: 12px 14px; } .chat-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; } .chat-form input:focus { border-color: var(--ink); }
+
 /* Окна */
 .veil { position: fixed; inset: 0; z-index: 10; background: #17131199; display: grid; place-items: center; padding: 16px; animation: fade .15s; } .veil.is-side { padding: 0; justify-items: end; }
 @keyframes fade { from { opacity: 0; } }
@@ -152,7 +162,7 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
 @media (pointer: coarse) { kbd { display: none; } .focus-rail { gap: 6px 8px; } .focus-rail button { min-height: 42px; padding: 0 14px; border-radius: 10px 16px; background: #56565f; } .focus-rail button:first-child { background: var(--red); font-weight: 700; } }
 /* Телефон: мини-карта под кнопками, джойстик над карточкой товара */
 @media (max-width: 560px) {
-  .mm { top: 70px; } .route { top: 72px; left: auto; right: 12px; transform: none; max-width: calc(100vw - 140px); } .toasts { top: 136px; } .results { padding: 14px 12px; } .pay { font-size: 14px; }
+  .callbar { flex-wrap: wrap; justify-content: center; } .callbar button { padding: 0 10px; } .mm { top: 70px; } .route { top: 72px; left: auto; right: 12px; transform: none; max-width: calc(100vw - 140px); } .toasts { top: 136px; } .results { padding: 14px 12px; } .pay { font-size: 14px; }
   .order summary { flex-wrap: wrap; gap: 8px 14px; } .order summary > span:first-child { flex: 1 0 100%; } .order summary > b { margin-left: auto; } .stick { left: 14px; bottom: 244px; }
   .lines { padding: 6px 16px; } .lines li { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 10px; } .lines .pic { grid-row: auto; } .lines .thumb { width: 56px !important; height: 56px !important; } .l-name { grid-column: 2; } .lines .stepper { grid-area: 2 / 1 / 3 / 3; justify-self: start; } .lines .link { grid-area: 2 / 2 / 3 / 3; justify-self: end; } .lines .trash { grid-area: 2 / 3; }
   .account-main { padding: 16px 12px; } .deal { gap: 6px; } .deal .thumb { width: 48px !important; height: 48px !important; }

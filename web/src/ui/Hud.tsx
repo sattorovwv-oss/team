@@ -5,6 +5,7 @@ import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, stick, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
 import { Icon, Price, Thumb } from './kit';
+import { NearCard, Who } from './Talk';
 
 export const TOUCH = matchMedia('(pointer: coarse)').matches;
 
@@ -214,7 +215,7 @@ export function Toasts() {
   const toasts = useStore((s) => s.toasts);
   return (
     <div className="toasts" aria-live="polite">
-      {toasts.map((x) => <div key={x.id} className={`toast${x.bad ? ' is-bad' : ''}`}>{x.delta && <b className={x.delta[0] === '+' ? 'plus' : 'minus'}>{x.delta}</b>} {x.text}</div>)}
+      {toasts.map((x) => <div key={x.id} className={`toast${x.bad ? ' is-bad' : ''}${x.from ? ' is-talk' : ''}`}>{x.from && <Who id={x.from} />}{x.delta && <b className={x.delta[0] === '+' ? 'plus' : 'minus'}>{x.delta}</b>} {x.text}</div>)}
     </div>
   );
 }
@@ -242,6 +243,7 @@ export function Hud() {
       </nav>
       {!panel && <span className={`dot${focus?.kind === 'product' ? ' is-on' : ''}`} />}
       <div className="bottom">
+        <NearCard />
         <FocusCard />
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>

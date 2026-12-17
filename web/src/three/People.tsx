@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { join, shirtOf, useCrowd, walk, walkers } from '../presence';
 import { player, useStore } from '../store';
+import { startTalk, useTalk } from '../talk';
 import { ARM, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
 
@@ -56,7 +57,11 @@ export function Person({ shirt, badge = false, castShadow, ref }: { shirt: strin
   );
 }
 
+/** Метка над тем, с кем сейчас можно заговорить. */
+const Mark = () => <mesh position-y={2.02} rotation-x={Math.PI}><coneGeometry args={[0.07, 0.13, 4]} /><meshBasicMaterial color="#ffdf3a" /></mesh>;
+
 function Visitor({ id }: { id: string }) {
+  const chosen = useTalk((s) => s.ready && (s.call ? s.call.id === id : s.near === id));
   const place = useRef<THREE.Group>(null);
   const man = useRef<THREE.Group>(null);
   const cart = useRef<THREE.Group>(null);
@@ -93,6 +98,7 @@ function Visitor({ id }: { id: string }) {
     <>
       <group ref={place}>
         <Person ref={man} shirt={shirtOf(id)} />
+        {chosen && <Mark />}
         {/* Тени в зале посчитаны заранее, поэтому под идущим человеком просто тёмный круг */}
         <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
       </group>
@@ -105,6 +111,11 @@ function Visitor({ id }: { id: string }) {
 export function Visitors() {
   const entered = useStore((s) => s.entered);
   const ids = useCrowd();
-  useEffect(() => (entered ? join() : undefined), [entered]);
+  useEffect(() => {
+    if (!entered) return;
+    const silence = startTalk(); // раньше join: ключ разговора закрепляем до того, как наш id увидят другие
+    const leave = join();
+    return () => { silence(); leave(); };
+  }, [entered]);
   return ids.map((id) => <Visitor key={id} id={id} />);
 }
