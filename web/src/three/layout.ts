@@ -229,7 +229,8 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   const till = c0 ? { x: c0.x - 1.15, z: c0.z + 0.75, yaw: -1.12, pitch: -0.2 } : null;
   const entrance = sections.find((s) => s.type === 'entrance') ?? null;
   const middle = { x: width / 2, z: height / 2 };
-  const sp = entrance ? { x: entrance.x + entrance.width * 0.7, z: entrance.y + 0.2 } : { x: middle.x, z: height - 1 };
+  // Место у входа у каждого своё, чтобы двое вошедших не оказались друг в друге.
+  const sp = entrance ? { x: entrance.x + entrance.width * (0.35 + Math.random() * 0.5), z: entrance.y + 0.2 + Math.random() } : { x: middle.x, z: height - 1 };
 
   return {
     width, height, racks, counters, scale, entrance, solids, till, access, path, blocked,

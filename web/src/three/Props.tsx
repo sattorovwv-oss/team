@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { player, useStore } from '../store';
 import { Basket } from './Basket';
 import { type Counter, type Layout, rayBox, type Vec2 } from './layout';
+import { Person } from './People';
 import { canvasTexture } from './textures';
 import { rand, visualOf } from './visuals';
 
@@ -41,30 +42,15 @@ function Till({ c, active }: { c: Counter; active: boolean }) {
 
 function Cashier({ x, z }: { x: number; z: number }) {
   const ref = useRef<THREE.Group>(null);
-  const arm = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    ref.current!.position.y = Math.sin(t * 1.6) * 0.006;
+    const man = ref.current!;
+    const arm = man.children[2];
+    man.position.y = Math.sin(t * 1.6) * 0.006;
     const scanning = useStore.getState().panel?.kind === 'checkout';
-    arm.current!.rotation.x = THREE.MathUtils.lerp(arm.current!.rotation.x, scanning ? -1.05 + Math.sin(t * 5) * 0.18 : -0.12, 0.1);
+    arm.rotation.x = THREE.MathUtils.lerp(arm.rotation.x, scanning ? -1.05 + Math.sin(t * 5) * 0.18 : -0.12, 0.1);
   });
-  const skin = '#d9a98a';
-  return (
-    <group position={[x, 0, z]} rotation-y={-1.07}>
-      <group ref={ref}>
-        {[-0.1, 0.1].map((q) => <mesh key={q} position={[q, 0.42, 0]}><capsuleGeometry args={[0.085, 0.66, 4, 12]} />{std('#25272b')}</mesh>)}
-        <mesh position-y={1.12} scale={[1, 1, 0.62]} castShadow><capsuleGeometry args={[0.22, 0.36, 6, 18]} />{std('#d8232a')}</mesh>
-        <mesh position={[0.1, 1.24, 0.135]}><boxGeometry args={[0.09, 0.035, 0.01]} />{std('#fff')}</mesh>
-        <mesh position-y={1.47}><cylinderGeometry args={[0.055, 0.065, 0.12]} />{std(skin)}</mesh>
-        <mesh position-y={1.62} scale={[0.86, 1.1, 0.95]}><sphereGeometry args={[0.12, 20, 16]} />{std(skin)}</mesh>
-        <mesh position={[0, 1.67, -0.022]} scale={[0.95, 1, 1]}><sphereGeometry args={[0.122, 20, 12, 0, 6.3, 0, 1.75]} />{std('#2c1d16')}</mesh>
-        {[-0.04, 0.04].map((q) => <mesh key={q} position={[q, 1.625, 0.107]}><sphereGeometry args={[0.013, 8, 8]} />{std('#1b1512')}</mesh>)}
-        <mesh position={[0, 1.57, 0.112]} scale={[1, 0.3, 0.4]}><sphereGeometry args={[0.028, 10, 8]} />{std('#a5524a')}</mesh>
-        <group position={[-0.25, 1.32, 0]} rotation-z={-0.08}><mesh position-y={-0.26}><capsuleGeometry args={[0.058, 0.44, 4, 10]} />{std('#d8232a')}</mesh><mesh position-y={-0.55}><sphereGeometry args={[0.055, 10, 10]} />{std(skin)}</mesh></group>
-        <group ref={arm} position={[0.25, 1.32, 0]} rotation-z={0.08}><mesh position-y={-0.26}><capsuleGeometry args={[0.058, 0.44, 4, 10]} />{std('#d8232a')}</mesh><mesh position-y={-0.55}><sphereGeometry args={[0.055, 10, 10]} />{std(skin)}</mesh></group>
-      </group>
-    </group>
-  );
+  return <group position={[x, 0, z]} rotation-y={-1.07}><Person ref={ref} shirt="#d8232a" badge castShadow /></group>;
 }
 
 /** Покупки на ленте: после скана уезжают за сканер. */

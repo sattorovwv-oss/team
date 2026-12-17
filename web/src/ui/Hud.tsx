@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
+import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, stick, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
@@ -101,6 +102,10 @@ function MiniMap() {
           g.stroke();
         }
         g.fillStyle = '#d8232a'; g.beginPath(); g.arc(route.goal.x, route.goal.z, 0.5, 0, 7); g.fill();
+      }
+      for (const [id, w] of walkers) {
+        g.fillStyle = shirtOf(id); g.strokeStyle = '#17151a'; g.lineWidth = 0.3;
+        g.beginPath(); g.arc(w.x, w.z, 0.85, 0, 7); g.fill(); g.stroke();
       }
       g.setTransform(1, 0, 0, 1, S / 2, S * 0.6);
       g.fillStyle = '#17151a'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineJoin = 'round';
