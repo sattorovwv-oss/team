@@ -256,6 +256,7 @@ async function main() {
         slug, name, price, oldPrice, unit, size, stock, isNew,
         promoType: PROMOS[slug] ?? (oldPrice ? PromoType.BETTER_PRICE : PromoType.NONE),
         weightStep: unit === ProductUnit.KG ? 0.5 : 1,
+        minStock: unit === ProductUnit.KG ? 10 : 20,
         sectionId: section.id,
         shelf: `${String.fromCharCode(64 + Math.ceil(n / 4))}-${((n - 1) % 4) + 1}`,
         categoryId: catBySlug.get(cat)!.id,
