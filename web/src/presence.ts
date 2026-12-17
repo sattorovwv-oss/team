@@ -48,7 +48,7 @@ export function walk(w: Walker, dt: number) {
   return Math.hypot(dx, dz);
 }
 
-const ID = crypto.getRandomValues(new Uint32Array(2)).join('-');
+export const ID = crypto.getRandomValues(new Uint32Array(2)).join('-');
 const round = (n: number) => Math.round(n * 100) / 100;
 const here = (): Spot => ({ id: ID, x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
 
