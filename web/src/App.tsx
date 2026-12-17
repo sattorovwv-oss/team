@@ -120,7 +120,7 @@ export default function App() {
   if (status !== 'ready') {
     return (
       <div className="boot">
-        <LangSwitch /><h1>Korzinka <em>3D</em></h1>
+        <LangSwitch /><p className="sign-top">Супермаркети</p><h1>Тоҷикистон <em>3D</em></h1>
         {status === 'error' ? <ErrorBox error={loadError} retry={() => void load()} /> : <><div className="spin" /><p>{t('loading')}</p></>}
       </div>
     );

@@ -142,7 +142,7 @@ export function ReceiptPanel({ receipt: r }: { receipt: Receipt }) {
     <div className="veil receipt-veil" role="dialog" aria-modal aria-label={t('receipt')}>
       <div className="receipt-wrap">
         <div className="receipt">
-          <h2>Korzinka</h2><p>3D</p><span className="stamp">DEMO</span>
+          <h2>Тоҷикистон</h2><p>Супермаркет 3D</p><span className="stamp">DEMO</span>
           <hr /><div><span>{t('receipt')} {r.number}</span></div><div><span>{t('date')}</span><span>{dateTime(r.paidAt)}</span></div>
           <hr />{r.items.map((l, i) => <div className="r-item" key={i}><b>{pick(lang, l.name)}</b><div><span>{qty(lang, l.quantity, l.unit)} × {num(l.price)}</span><span>{num(l.total)}</span></div></div>)}
           <hr />

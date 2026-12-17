@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
+import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
@@ -226,28 +227,29 @@ export default memo(function Store3D() {
     <Canvas
       key={q}
       id="view"
-      shadows={q === 'high'}
+      shadows={q !== 'low'}
       dpr={q === 'low' ? 1 : q === 'medium' ? [1, 1.5] : [1, 2]}
       gl={{ antialias: q !== 'low', powerPreference: 'high-performance' }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.92; }}
     >
       <color attach="background" args={['#171413']} />
-      <hemisphereLight args={['#fff8ee', '#8d7462', 1.75]} />
+      <hemisphereLight args={['#fff8ee', '#8a6f5a', 1.45]} />
       <directionalLight
-        position={[layout.width * 0.35, 18, layout.height * 0.8]} intensity={1.5} color="#fff3e2" castShadow={q === 'high'}
-        shadow-mapSize={[4096, 4096]} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-far={60} shadow-bias={-0.0006} shadow-normalBias={0.03}
+        position={[layout.width * 0.35, 18, layout.height * 0.8]} intensity={1.9} color="#fff3e2" castShadow={q !== 'low'}
+        shadow-mapSize={q === 'high' ? [4096, 4096] : [2048, 2048]} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-far={60} shadow-bias={-0.0006} shadow-normalBias={0.03}
       />
       <directionalLight position={[layout.width * 0.8, 8, -10]} intensity={0.55} color="#e6f0ff" />
       {/* Player первым: тележка берёт уже обновлённую позицию */}
       <Player layout={layout} />
       <Reflections />
       <AdaptiveResolution />
-      {q === 'high' && <StaticShadows />}
+      {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
       <Signs layout={layout} sections={map.sections} lang={lang} />
+      <Decor layout={layout} />
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
       <Trolley layout={layout} />

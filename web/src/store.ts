@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { api, ApiError, hasToken, setToken, setUnauthorizedHandler } from './api/client';
 import type { Banner, Cart, Category, Checkout, Lang, Product, Receipt, Settings, StoreMap, User } from './api/types';
+import { savedHero } from './heroes';
 import { guest } from './guest';
 import { type Key, LANGS, pick, qty, translate } from './i18n';
 import { beep } from './sound';
@@ -34,7 +35,7 @@ interface State {
   map: StoreMap | null; layout: Layout | null; products: Map<number, Product>; categories: Category[]; banners: Banner[];
   /** Уже взято с полки, но сервер ещё не ответил: товар → количество. */
   pending: Map<number, number>;
-  cart: Cart | null; busy: Set<number>; entered: boolean; panel: Panel | null; focus: Focus; route: Route | null;
+  cart: Cart | null; busy: Set<number>; entered: boolean; hero: number; panel: Panel | null; focus: Focus; route: Route | null;
   toasts: Toast[]; zone: number | null; trolley: boolean; locked: boolean;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
   session: Checkout | null;
@@ -120,7 +121,7 @@ export const useStore = create<State>((set, get) => {
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
     map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
-    entered: false, panel: null, focus: null, route: null, toasts: [], zone: null, trolley: true, locked: false, session: null,
+    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: true, locked: false, session: null,
 
     async load() {
       set({ status: 'loading', loadError: null });

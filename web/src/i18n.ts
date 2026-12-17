@@ -3,8 +3,9 @@ import type { L10n, Lang, Unit } from './api/types';
 // Тексты образца сняты со страницы (research/NOTES.md), остальные написаны в том же тоне.
 const T = {
   tagline: ['Doʻkonni aylanib chiqing', 'Пройдитесь по магазину', 'Take a walk around the store'],
-  intro: ['Korzinka supermarketining norasmiy 3D nusxasi. Oʻquv loyihasi, demo.', 'Неофициальная 3D-копия супермаркета Korzinka. Учебный проект, демо.', 'An unofficial 3D copy of a Korzinka supermarket. Student project, demo.'],
+  intro: ['“Tojikiston” 3D supermarketi. Oʻquv loyihasi, demo.', '3D-супермаркет «Тоҷикистон». Учебный проект, демо.', 'A 3D “Tojikiston” supermarket. Student project, demo.'],
   enter: ['Doʻkonga kirish', 'Войти в магазин', 'Enter the store'],
+  pickHero: ['Qahramoningizni tanlang', 'Выберите персонажа', 'Choose your character'],
   loading: ['Doʻkon ochilmoqda…', 'Магазин открывается…', 'Opening the store…'],
   walk: ['Yurish', 'Идти', 'Walk'], look: ['Qarash', 'Смотреть', 'Look around'], take: ['Olish', 'Взять товар', 'Take'],
   faster: ['Tezroq yurish', 'Идти быстрее', 'Walk faster'],

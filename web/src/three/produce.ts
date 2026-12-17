@@ -5,6 +5,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 type Size = [number, number, number];
 export const PRODUCE: [RegExp, string, string][] = [
   // слово в slug, основной цвет, форма
+  [/tarvuz/, '#1f5a24', 'watermelon'], [/qovun/, '#e9b52c', 'melon'], [/^anor/, '#b3212c', 'pomegranate'], [/kashnich/, '#3f8f2c', 'herb'], [/shivit/, '#4f9a3a', 'herb'], [/rayhon/, '#5a2a63', 'herb'], [/sarimsoq/, '#efe8dc', 'garlic'],
+  [/zardolu/, '#f5820a', 'dried'], [/mayiz/, '#4a1f33', 'dried'], [/qora-olu/, '#231722', 'dried'], [/bodom/, '#a9662f', 'nut'], [/pista/, '#d8c08f', 'nut'], [/findiq/, '#b06c36', 'hazel'], [/yongoq/, '#c39a62', 'walnut'], [/kulcha|obi-non/, '#cf8c3e', 'kulcha'],
   [/banan/, '#f2cb2c', 'banana'], [/olma/, '#86bd38', 'apple'], [/nok/, '#c6cc4a', 'pear'], [/kivi/, '#7d5a34', 'kiwi'], [/uzum/, '#3b1f47', 'grape'],
   [/pomidor/, '#d93a45', 'tomato'], [/kartoshka/, '#c8a165', 'potato'], [/piyoz/, '#cf8427', 'onion'], [/karam/, '#a9cf78', 'cabbage'],
   [/bodring/, '#2f6b28', 'cucumber'], [/apelsin|mandarin/, '#ee7a0c', 'citrus'], [/limon/, '#f3d22f', 'citrus'], [/qalampir/, '#d01f17', 'pepper'], [/baqlajon/, '#33123f', 'eggplant'],
@@ -12,9 +14,10 @@ export const PRODUCE: [RegExp, string, string][] = [
 export const PRODUCE_SIZE: Record<string, Size> = {
   ball: [0.12, 0.11, 0.12], apple: [0.12, 0.11, 0.12], tomato: [0.12, 0.11, 0.12], kiwi: [0.11, 0.09, 0.09], citrus: [0.12, 0.115, 0.12], pepper: [0.12, 0.14, 0.12],
   cucumber: [0.24, 0.07, 0.07], eggplant: [0.24, 0.1, 0.1], pear: [0.11, 0.15, 0.11], banana: [0.24, 0.1, 0.16], grape: [0.17, 0.12, 0.14], potato: [0.14, 0.1, 0.11],
+  watermelon: [0.27, 0.24, 0.27], melon: [0.28, 0.17, 0.18], pomegranate: [0.11, 0.115, 0.11], herb: [0.17, 0.16, 0.17], garlic: [0.075, 0.075, 0.075], dried: [0.13, 0.05, 0.13], nut: [0.13, 0.045, 0.13], hazel: [0.125, 0.045, 0.125], walnut: [0.13, 0.055, 0.13], kulcha: [0.27, 0.055, 0.27],
   onion: [0.13, 0.13, 0.13], cabbage: [0.24, 0.22, 0.24],
 };
-export const PRODUCE_ROUGH: Record<string, number> = { tomato: 0.28, pepper: 0.28, eggplant: 0.24, apple: 0.36, citrus: 0.5, grape: 0.42, pear: 0.5, onion: 0.45, cucumber: 0.48, banana: 0.55, kiwi: 0.95, potato: 0.9, cabbage: 0.6 };
+export const PRODUCE_ROUGH: Record<string, number> = { tomato: 0.28, pepper: 0.28, eggplant: 0.24, apple: 0.36, citrus: 0.5, grape: 0.42, pear: 0.5, onion: 0.45, cucumber: 0.48, banana: 0.55, kiwi: 0.95, potato: 0.9, cabbage: 0.6, watermelon: 0.26, melon: 0.5, pomegranate: 0.35, herb: 0.75, garlic: 0.55, dried: 0.42, nut: 0.6, hazel: 0.4, walnut: 0.8, kulcha: 0.62 };
 
 const { sin, cos, PI, abs, exp, max, min, sqrt } = Math;
 const hash = (a: number, b: number) => { const s = sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -96,7 +99,31 @@ const round = (R: number, H: number, dimple: number, lobes = 0, amp = 0) => (a: 
 };
 const lying = (gs: THREE.BufferGeometry[], lift: number) => gs.map((g) => g.rotateZ(PI / 2).translate(0, lift, 0));
 
+/** Горсть сухофруктов или орехов: штучки разного размера, каждая повёрнута по-своему. */
+const heap = (n: number, r: number, sx: number, sy: number, rough: number): Shape => (c, [w, h], _nu, _nv, fine) => Array.from({ length: fine ? n : Math.round(n * 0.72) }, (_, i) => {
+  const a = i * 2.39996; const q = sqrt((i + 0.4) / n); const R = r * (0.85 + hash(i, 4) * 0.35) * (fine ? 1.04 : 1.25);
+  const g = new THREE.IcosahedronGeometry(R, fine ? 1 : 0); const p = g.attributes.position; const K: number[] = []; const dark = c.clone().multiplyScalar(0.5); const light = c.clone().lerp(C('#fff0cf'), 0.28); const own = mix(dark, light, 0.5 + hash(i, 9) * 0.45);
+  for (let k = 0; k < p.count; k++) { const x = p.getX(k) / R; const y = p.getY(k) / R; const z = p.getZ(k) / R; const crease = abs(sin(z * 5 + x * 3 + i)) ** 0.6; const b = 1 - rough * (1 - crease) * 0.45; p.setXYZ(k, x * R * sx * b, y * R * sy * b, z * R * b); const col = mix(mix(own, dark, rough * (1 - crease) * 1.3), light, max(0, y) * 0.25); K.push(col.r, col.g, col.b); }
+  const n2 = g.attributes.normal; for (let k = 0; k < p.count; k++) { const v = new THREE.Vector3(p.getX(k) / sx ** 2, p.getY(k) / sy ** 2, p.getZ(k)).normalize(); n2.setXYZ(k, v.x, v.y, v.z); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+  return g.rotateX((hash(i, 6) - 0.5) * 1.1).rotateZ((hash(i, 7) - 0.5) * 1.1).rotateY(hash(i, 8) * 6.3).translate(cos(a) * q * w * 0.6, h * (0.3 + 0.5 * (1 - q * q)) , sin(a) * q * w * 0.6);
+});
+
 const SHAPES: Record<string, Shape> = {
+  dried: heap(22, 0.0185, 1.15, 0.62, 1), nut: heap(30, 0.0115, 1.7, 0.68, 0.45), hazel: heap(32, 0.0125, 1, 1, 0.12), walnut: heap(16, 0.0205, 1.1, 0.96, 0.95),
+  watermelon: (c, [w, h], nu, nv) => { const pale = C('#8fbf5a'); const f = round(w / 2, h, 0.03); return [body((a, v) => { const z = abs(sin(a * 5.5 + (noise(a * 3, v * 12) - 0.5) * 1.5)); return { ...f(a, v), c: mix(mix(pale, C('#b9d77f'), noise(a * 9, v * 30) * 0.5), c, z > 0.5 ? 1 : z * 1.1) }; }, max(nu, 40) + 16, nv + 4), stem(0.025, 0.004, 0.003, h * 0.95, 0.6, '#8a8a4a', '#5d6b2c')]; },
+  melon: (c, [w, h], nu, nv) => { const deep = C('#b9791a'); return [body((a, v) => { const t = v * PI; const groove = (0.5 + 0.5 * cos(a * 10)) ** 6; return { r: (h / 2) * sin(t) ** 0.85 * (1 - 0.035 * groove), y: (w / 2) * cos(t), c: mix(mix(c, deep, groove * 0.45 + (noise(a * 14, v * 46) > 0.66 ? 0.35 : 0)), C('#f3d678'), noise(a * 3, v * 6) * 0.4) }; }, nu + 14, nv + 8), stem(0.03, 0.006, 0.004, w * 0.49, 0.2, '#a58a4c', '#7c6a34')].map((g) => g.rotateZ(PI / 2).translate(0, h / 2, 0)); },
+  pomegranate: (c, [w, h], nu, nv) => { const f = round(w / 2, h * 0.86, 0.02, 6, 0.018); const gold = C('#e0a04a'); return [body((a, v) => ({ ...f(a, v), c: mix(mix(c, c.clone().multiplyScalar(0.65), noise(a * 3, v * 6)), gold, bell(v, 0.2) * 0.5 + noise(a * 2, v * 4 + 8) * 0.3) }), nu, nv), sepals(6, 0.02, 0.014, h * 0.85, (t) => t * 0.02, '#d98a3a', '#a33024')]; },
+  garlic: (c, [w, h], nu, nv) => [body((a, v) => { const t = v * PI; const r = (w / 2) * sin(t) ** 0.9 * (1 + 0.08 * cos(a * 8)); return { r: r + 0.004 * bell(v, 0.1) * min(1, v * 12), y: h * 0.36 + h * 0.36 * cos(t) + h * 0.34 * exp(-r / (w * 0.09)) * (v < 0.5 ? 1 : 0), c: mix(c, C('#b890a8'), (0.5 + 0.5 * cos(a * 16)) ** 3 * 0.45) }; }, max(nu, 24), nv + 2)],
+  kulcha: (c, [w], nu, nv) => { const R = w / 2; const dark = C('#8f4d18'); const light = C('#ecc07a'); return [body((a, v) => {
+    const top = v < 0.72; const q = top ? v / 0.72 : 1 - (v - 0.72) / 0.28; const r = R * q; const rim = bell(q - 0.76, 0.17);
+    const stamp = top && q < 0.5 ? max(0, cos(q * 62)) * max(0, cos(a * 16)) : 0; const twist = top && q > 0.52 ? 0.5 + 0.5 * cos(a * 22 + q * 14) : 0;
+    return { r, y: top ? 0.018 + 0.034 * rim - 0.003 * stamp : 0, c: mix(mix(mix(c, light, bell(q - 0.5, 0.1) * 0.6 + noise(a * 5, q * 9) * 0.4), dark, stamp * 0.75 + rim * 0.38 * twist + bell(q - 0.86, 0.1) * 0.35), light, q > 0.96 ? 0.35 : 0) }; }, nu * 2, nv + 12)]; },
+  herb: (c, [w, h], _nu, _nv, fine) => { const P: number[] = []; const K: number[] = []; const I: number[] = []; const n = fine ? 150 : 64; const thin = c.g > c.r * 2.2 && c.b > 0.035 ? 0.55 : 1;
+    for (let i = 0; i < n; i++) { const a = hash(i, 1) * 2 * PI; const u = sqrt(hash(i, 2)); const r = u * w * 0.5; const y = h * (0.45 + 0.55 * (1 - u * u * 0.6)) * (0.75 + 0.25 * hash(i, 3)); const s = (fine ? 0.021 : 0.031) * (0.7 + hash(i, 4) * 0.6); const t = hash(i, 5) * 6.3; const tilt = hash(i, 6) - 0.5; const o = P.length / 3; const x0 = cos(a) * r; const z0 = sin(a) * r;
+      for (const [dx, dy] of [[0, 1], [-thin * 0.7, 0.1], [0, -0.7], [thin * 0.7, 0.1]]) { P.push(x0 + (cos(t) * dx + sin(t) * dy * tilt) * s, y + dy * s * 0.75 + abs(dx) * s * 0.3, z0 + (sin(t) * dx - cos(t) * dy * tilt) * s); const col = mix(c.clone().multiplyScalar(0.42), c.clone().lerp(C('#d8f090'), 0.25), (y / h - 0.35) * 1.4 + dy * 0.12); K.push(col.r, col.g, col.b); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+    const stems = Array.from({ length: fine ? 14 : 7 }, (_, i) => { const a = i * 2.4; return paint(new THREE.CylinderGeometry(0.0022, 0.0028, h * 0.7, 4).rotateZ(0.28).rotateY(a).translate(cos(a) * 0.022, h * 0.34, -sin(a) * 0.022), '#7fae4a', '#c9d9a0'); });
+    return [finish(P, K, I), ...stems, paint(new THREE.TorusGeometry(0.026, 0.005, 5, 12).rotateX(PI / 2).translate(0, h * 0.2, 0), '#d8232a')]; },
   ball: (c, [w, h], nu, nv) => { const f = round(w / 2, h, 0.06); return [body((a, v) => ({ ...f(a, v), c: mix(c, C('#ffffff'), 0.12 * noise(a * 2, v * 6)) }), nu, nv)]; },
   tomato: (c, [w, h], nu, nv) => {
     const f = round(w / 2, h, 0.13, 5, 0.025); const deep = c.clone().multiplyScalar(0.72); const pale = C('#e79a4e');

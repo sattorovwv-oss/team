@@ -5,7 +5,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Lang, Product, Section, Settings } from '../api/types';
 import { inCart, useStore } from '../store';
 import { DEPTH, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
-import { boardTexture, ceilingTexture, crateTexture, floorTexture, posterTexture, shadowTexture, signTexture, streetTexture, tagTexture, wallTexture } from './textures';
+import { girihTexture, signTexture, streetTexture, wallTexture, weaveTexture } from './tajik';
+import { boardTexture, ceilingTexture, floorTexture, shadowTexture, tagTexture } from './textures';
 import { isHidden, registerSide, type ShelfItem } from './stock';
 import { rand, type Visual, visualOf } from './visuals';
 
@@ -30,6 +31,24 @@ function slab(w: number, h: number, d: number, x: number, y: number, z: number, 
   const c = new THREE.Color(color);
   const rgb = new Float32Array(g.attributes.position.count * 3);
   for (let i = 0; i < rgb.length; i += 3) c.toArray(rgb, i);
+  return g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+}
+
+/** Коробка, на которой резьба одного размера со всех сторон: tile — сторона рисунка в метрах. */
+function carved(w: number, h: number, d: number, tile = 0.25) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, Math.round((i < 8 ? d : w) / tile)), uv.getY(i) * (h / tile));
+  return g;
+}
+
+/** Задник полки: сверху тень, снизу светлее. */
+function dusk(w: number, h: number, color: string) {
+  const g = new THREE.BoxGeometry(w, h, 0.004);
+  const c = new THREE.Color(color);
+  const p = g.attributes.position;
+  const rgb = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.clone().multiplyScalar(p.getY(i) > 0 ? 0.38 : 1.2).toArray(rgb, i * 3);
   return g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
 }
 
@@ -87,33 +106,20 @@ export function Room({ layout }: { layout: Layout }) {
         <planeGeometry args={[2.4, 1.2]} />
         <meshStandardMaterial color="#242424" roughness={1} />
       </mesh>
-      <Poster x={door + 4} z={h - 0.08} title={'Yangi\nuzilgan'} sub="Свежее каждый день" bg="#1f7a4c" fg="#fff" />
-      <Poster x={door + 8} z={h - 0.08} title={'Super\nnarxlar'} sub="Каждую неделю" bg="#ffdf3a" fg="#b5161d" />
-      <Poster x={door + 25} z={h - 0.08} title={'Har kuni\nochiqmiz'} sub="Мы открыты каждый день" bg="#d8232a" fg="#fff" />
-      <Poster x={door + 30} z={h - 0.08} title={'Yangi\nuzilgan'} sub="Свежее каждый день" bg="#1f7a4c" fg="#fff" />
     </group>
-  );
-}
-
-function Poster({ x, z, title, sub, bg, fg }: { x: number; z: number; title: string; sub: string; bg: string; fg: string }) {
-  const map = useOwned(() => posterTexture(title, sub, bg, fg), [title]);
-  return (
-    <mesh position={[x, 1.6, z]} rotation-y={Math.PI}>
-      <planeGeometry args={[1.05, 1.53]} />
-      <meshStandardMaterial map={map} roughness={0.8} />
-    </mesh>
   );
 }
 
 const STYLE = {
   gondola: { frame: '#2f3034', board: '#4a4b51', back: '#3b3c41' },
   fridge: { frame: '#e8ecee', board: '#f4f7f8', back: '#cfe0e8' },
-  produce: { frame: '#34302d', board: '#8a5a3f', back: '#c19a70' },
+  wood: { frame: '#7a4e2c', board: '#95653c', back: '#664229' },
+  produce: { frame: '#34302d', board: '#9a6238', back: '#b98450' },
 };
 
 /** Вся мебель зала в пяти геометриях, по одной на материал: вместо сотен вызовов отрисовки — пять. */
 function furniture(racks: Rack[]) {
-  const sets = { solid: [], back: [], crate: [], shade: [], lamp: [] } as Record<'solid' | 'back' | 'crate' | 'shade' | 'lamp', THREE.BufferGeometry[]>;
+  const sets = { solid: [], back: [], crate: [], weave: [], shade: [], lamp: [] } as Record<'solid' | 'back' | 'crate' | 'weave' | 'shade' | 'lamp', THREE.BufferGeometry[]>;
   for (const r of racks) {
     const { frame, board, back } = STYLE[r.style];
     const { len, depth: d } = r;
@@ -122,33 +128,45 @@ function furniture(racks: Rack[]) {
     put('shade', new THREE.PlaneGeometry(len * 1.42 + 0.3, d * 1.75).rotateX(-Math.PI / 2).translate(0, 0.006, 0));
     put('solid', slab(len, 0.12, d, 0, 0.06, 0, frame));
     if (r.style === 'produce') {
-      put('crate', new THREE.BoxGeometry(len, 0.5, d * 0.86).translate(0, 0.36, 0));
+      put('crate', carved(len, 0.5, d * 0.86, 0.5).translate(0, 0.36, 0));
       put('solid', slab(len, 0.42, 0.07, 0, 0.86, 0, back));
       for (const s of [1, -1]) {
-        put('solid', slab(len, 0.04, d * 0.56, 0, 0, 0, '#2a2c2b').rotateX(s * 0.5).translate(0, 0.8, s * d * 0.26));
+        put('solid', slab(len, 0.04, d * 0.56, 0, 0, 0, '#4b2f1a').rotateX(s * 0.5).translate(0, 0.8, s * d * 0.26));
         put('solid', slab(len + 0.04, 0.17, 0.05, 0, 0.68, s * (d / 2), board));
       }
-      for (const s of r.slots.filter((q) => q.side === 1).slice(1)) put('solid', slab(0.03, 0.4, d * 0.94, s.from, 0.8, 0, back));
+      for (const s of r.slots.filter((q) => q.side === 1).slice(1)) put('solid', slab(0.03, 0.3, d * 0.2, s.from, 0.83, 0, back));
+      // Плетёный лоток под каждый товар
+      for (const s of r.slots) {
+        const w = s.to - s.from - 0.025; const mid = (s.from + s.to) / 2;
+        const lay = (g: THREE.BufferGeometry) => put('weave', g.rotateX(s.side * 0.5).translate(mid, 0.825, s.side * d * 0.26));
+        for (const q of [-1, 1]) { lay(carved(w, 0.12, 0.018, 0.34).translate(0, 0.04, q * d * 0.262)); lay(carved(0.018, 0.12, d * 0.53, 0.34).translate(q * (w / 2 - 0.009), 0.04, 0)); }
+      }
       continue;
     }
     const cold = r.style === 'fridge';
     put(cold ? 'back' : 'solid', slab(len, RACK_H, 0.05, 0, RACK_H / 2, 0, back));
+    // Под каждой полкой темнее: свет сверху туда не достаёт
+    if (!cold) for (const s of [1, -1]) for (const y of TIER_Y) put('solid', dusk(len - 0.1, TIER_H - 0.03, back).rotateY(s === 1 ? 0 : Math.PI).translate(0, y + TIER_H / 2, s * 0.028));
+    if (r.style === 'wood') {
+      put('crate', carved(len, 0.22, d * 0.2).translate(0, RACK_H + 0.12, 0));
+    }
     put('solid', slab(len, 0.05, d * (cold ? 1 : 0.5), 0, RACK_H, 0, frame));
     for (const s of [1, -1]) {
       put('solid', slab(0.05, RACK_H, d, s * (len / 2 - 0.025), RACK_H / 2, 0, frame));
       // белая кромка под ценники
-      for (const y of TIER_Y) put('solid', slab(len, 0.07, 0.012, 0, y - 0.03, s * (d * 0.49 + 0.006), cold ? '#ffffff' : '#c9c6c1'));
+      for (const y of TIER_Y) put('solid', slab(len, 0.07, 0.012, 0, y - 0.03, s * (d * 0.49 + 0.006), cold ? '#ffffff' : r.style === 'wood' ? '#a77a4e' : '#a9a7a3'));
       if (cold) put('lamp', new THREE.BoxGeometry(len - 0.12, 0.03, 0.03).translate(0, RACK_H - 0.05, s * (d / 2 - 0.05)));
     }
     for (const y of TIER_Y) put('solid', slab(len, 0.025, d * 0.98, 0, y - 0.008, 0, board));
   }
   const merge = (list: THREE.BufferGeometry[]) => (list.length ? mergeGeometries(list) : undefined);
-  return { solid: merge(sets.solid), back: merge(sets.back), crate: merge(sets.crate), shade: merge(sets.shade), lamp: merge(sets.lamp) };
+  return { solid: merge(sets.solid), back: merge(sets.back), crate: merge(sets.crate), shade: merge(sets.shade), lamp: merge(sets.lamp), weave: merge(sets.weave) };
 }
 
 export const Racks = memo(function Racks({ racks }: { racks: Rack[] }) {
   const shade = useOwned(shadowTexture, []);
-  const crate = useOwned(crateTexture, []);
+  const crate = useOwned(girihTexture, []);
+  const weave = useOwned(weaveTexture, []);
   const g = useMemo(() => furniture(racks), [racks]);
   useEffect(() => () => Object.values(g).forEach((x) => x?.dispose()), [g]);
   return (
@@ -157,6 +175,7 @@ export const Racks = memo(function Racks({ racks }: { racks: Rack[] }) {
       {g.solid && <mesh geometry={g.solid} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.75} /></mesh>}
       {g.back && <mesh geometry={g.back} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.75} emissive="#bfe6ff" emissiveIntensity={0.22} /></mesh>}
       {g.crate && <mesh geometry={g.crate} castShadow receiveShadow><meshStandardMaterial map={crate} roughness={0.85} /></mesh>}
+      {g.weave && <mesh geometry={g.weave} castShadow receiveShadow><meshStandardMaterial map={weave} roughness={0.85} /></mesh>}
       {g.lamp && <mesh geometry={g.lamp}><meshBasicMaterial color="#f2fbff" toneMapped={false} /></mesh>}
     </>
   );
@@ -190,7 +209,7 @@ function Sign({ section, at, lang }: { section: Section; at: THREE.Matrix4; lang
 }
 
 const PRICE_TAG = new THREE.PlaneGeometry(0.24, 0.102);
-const CHALK_BOARD = new THREE.PlaneGeometry(0.36, 0.26);
+const CHALK_BOARD = new THREE.PlaneGeometry(0.28, 0.2);
 
 /** Товар на своём стеллаже. Ценник один на обе стороны. */
 const Shelved = memo(function Shelved({ product, rack, slots, lang, quality }: { product: Product; rack: Rack; slots: Slot[]; lang: Lang; quality: Quality }) {
@@ -235,23 +254,23 @@ function Side({ product, v, rack, slots, side, tag, quality }: { product: Produc
       const span = slot.to - slot.from;
       if (rack.style === 'produce') {
         const reach = DEPTH / 2 - 0.14;
-        const nx = Math.max(1, Math.floor((span - 0.1) / (w * 0.95)));
+        const nx = Math.max(1, Math.floor((span - 0.06) / (w * 0.95)));
         const nz = Math.max(1, Math.round(reach / (d * 0.8)));
         for (let layer = 0; layer < (rich ? 3 : 2); layer++) for (let a = 0; a < nx - (layer % 2); a++) for (let b = 0; b < nz; b++) {
           const k = pi * 977 + layer * 401 + a * 31 + b * 7;
           const t = (b + 0.5) / nz;
-          const lx = slot.from + 0.05 + ((a + 0.5 + (layer % 2) / 2) * (span - 0.1)) / nx + (rand(k) - 0.5) * w * 0.25;
+          const lx = slot.from + 0.03 + ((a + 0.5 + (layer % 2) / 2) * (span - 0.06)) / nx + (rand(k) - 0.5) * w * 0.25;
           const y = 0.96 - t * 0.2 + layer * h * 0.6 + (rand(k + 1) - 0.5) * 0.012;
           items.push({ m: place(lx, y, side * (0.08 + t * reach), new THREE.Euler((rand(k + 2) - 0.5) * 0.5, v.kind === 'produce' && w > 0.2 ? face + (rand(k + 3) - 0.5) * 0.8 : rand(k + 3) * 6.3, (rand(k + 4) - 0.5) * 0.5), 0.94 + rand(k + 5) * 0.14), col: '', order: 0, keep: layer * 0.45 + t * 0.2 + rand(k + 6) * 0.3 });
         }
         labels.push(place((slot.from + slot.to) / 2, 1.3, side * 0.045, new THREE.Euler(side * -0.08, face, 0)));
         return;
       }
-      const pitch = w * 1.07;
-      const nx = Math.max(1, Math.floor((span - 0.06) / pitch));
+      const pitch = w * 1.05;
+      const nx = Math.max(1, Math.floor((span - 0.02) / pitch));
       const nz = rich ? Math.max(1, Math.min(2, Math.floor((rack.depth / 2 - 0.06) / (d * 1.05)))) : 1;
       const flat = v.kind === 'tray' || v.kind === 'eggs';
-      const ny = flat ? 1 : Math.max(1, Math.min(3, Math.floor((TIER_H - 0.06) / h)));
+      const ny = v.stack || (flat ? 1 : Math.max(1, Math.min(3, Math.floor((TIER_H - 0.06) / h))));
       const left = slot.from + (span - nx * pitch) / 2;
       for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) for (let c = 0; c < ny; c++) {
         const k = pi * 977 + a * 31 + b * 7 + c * 3;
