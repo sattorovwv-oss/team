@@ -3,7 +3,8 @@ import { HEROES, saveHero } from '../heroes';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
-import { act, lockPointer, stick, undo } from '../three/Store3D';
+import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
+import logo from '../assets/ansor_ai.webp';
 import { toWorld } from '../three/layout';
 import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
@@ -220,8 +221,76 @@ function FocusCard() {
   );
 }
 
+/** Телефон: белый ценник товара под прицелом. Тап по нему — подробнее о товаре. */
+function PhoneFocus() {
+  const { focus, products, cart, pending, lang } = useStore();
+  const t = useT();
+  if (!focus) return null;
+  if (focus.kind !== 'product') {
+    const empty = focus.kind === 'till' && !cart?.items.length;
+    return (
+      <button className="prompt" onClick={act}>
+        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : 'scale'} /></span>
+        {focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')}
+      </button>
+    );
+  }
+  const p = products.get(focus.id);
+  if (!p) return null;
+  const mine = inCart({ cart, pending }, p.id);
+  const brand = brandOf(lang, p).trim();
+  return (
+    <div className="pfocus">
+      {p.promoLabel && <div className={`tab${p.promoType === 'super_narx' ? ' is-yellow' : ''}`}>{pick(lang, p.promoLabel)}{p.discountPercent > 0 && <span> −{p.discountPercent} %</span>}</div>}
+      <button className={`ticket pfocus-main${p.promoType === 'super_narx' ? ' is-yellow' : ''}`} onClick={() => useStore.getState().open({ kind: 'product', id: p.id })}>
+        <Thumb p={p} size={64} />
+        <span className="pfocus-name">
+          {brand && <small>{brand}</small>}
+          <b>{pick(lang, p.name)}</b>
+          <small>{p.size}{mine > 0 && <em> · {t('inCart', qty(lang, mine, p.unit))}</em>}</small>
+        </span>
+        <span className="pfocus-price">{p.oldPrice && <s>{num(p.oldPrice)}</s>}<Price value={p.price} unit={p.unit} size={36} /></span>
+      </button>
+    </div>
+  );
+}
+
+/** Телефон: круглые кнопки справа внизу — взять в корзину и развернуться / вернуть на полку. */
+function PhoneActions() {
+  const { focus, cart, pending, busy, products } = useStore();
+  const p = focus?.kind === 'product' ? products.get(focus.id) : undefined;
+  const mine = p ? inCart({ cart, pending }, p.id) : 0;
+  const out = p ? p.stock - mine <= 0 : false;
+  const t = useT();
+  const [tilted, setTilted] = useState(tilt.on);
+  useEffect(() => () => setTilt(false), []);
+  const flip = () => { setTilt(!tilt.on); setTilted(tilt.on); };
+  return (
+    <div className="pacts">
+      {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
+      <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
+      {p
+        ? <button className="pact is-take" onClick={act} disabled={out || busy.has(p.id)} aria-label={t('take')}><Icon name="basket" size={38} /><em><Icon name="plus" size={16} /></em></button>
+        : <button className="pact" onClick={act} aria-label={t('take')}><Icon name="hand" size={36} /></button>}
+    </div>
+  );
+}
+
+/** Телефон: бег — нажал раз, бежит; нажал ещё раз, снова шагом. */
+function RunButton() {
+  const [run, setRun] = useState(pace.run);
+  useEffect(() => () => { pace.run = false; }, []);
+  return (
+    <button className={`prun pact-sm${run ? ' is-on' : ''}`} onClick={() => { pace.run = !pace.run; setRun(pace.run); }} aria-pressed={run} aria-label="Run">
+      <Icon name="run" size={30} />
+    </button>
+  );
+}
+
 function Joystick() {
   const knob = useRef<HTMLSpanElement>(null);
+  // Джойстиком владеет один палец — тот, что его коснулся. Остальные пальцы его не трогают.
+  const owner = useRef<number | null>(null);
   const set = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     let x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
@@ -229,12 +298,27 @@ function Joystick() {
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
     Object.assign(stick, { x, y });
-    knob.current!.style.transform = `translate(${x * 38}px, ${y * 38}px)`;
+    const reach = r.width * 0.3;
+    knob.current!.style.transform = `translate(${x * reach}px, ${y * reach}px)`;
   };
-  const end = () => { Object.assign(stick, { x: 0, y: 0 }); if (knob.current) knob.current.style.transform = ''; };
-  useEffect(() => end, []);
+  const reset = () => { owner.current = null; Object.assign(stick, { x: 0, y: 0 }); if (knob.current) knob.current.style.transform = ''; };
+  const end = (e: React.PointerEvent<HTMLDivElement>) => { if (e.pointerId === owner.current) reset(); };
+  useEffect(() => reset, []);
   return (
-    <div className="stick" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={(e) => e.buttons > 0 && set(e)} onPointerUp={end} onPointerCancel={end}>
+    <div
+      className="stick"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        if (owner.current !== null) return;
+        owner.current = e.pointerId;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        set(e);
+      }}
+      onPointerMove={(e) => e.pointerId === owner.current && set(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+    >
       <span ref={knob} />
     </div>
   );
@@ -254,7 +338,8 @@ export function Hud() {
   const t = useT();
   const section = map?.sections.find((s) => s.id === zone);
   return (
-    <div className="hud" inert={!!panel}>
+    <div className={`hud${TOUCH ? ' is-touch' : ''}`} inert={!!panel}>
+      {TOUCH && <button className="brandlogo" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img src={logo} alt="Ansor AI" /></button>}
       <div className="mm">
         <button className="mm-round" onClick={() => open({ kind: 'map' })} aria-label={t('map')}><MiniMap /></button>
         <kbd>M</kbd>
@@ -263,7 +348,7 @@ export function Hud() {
       <RouteChip />
       <nav className="top">
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
-        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
+        {!TOUCH && <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>}
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
         <button className="cartbtn" onClick={() => open({ kind: 'cart' })}>
           <span className="cartico"><Icon name="basket" size={26} />{!!cart?.summary.units && <em>{cart.summary.units}</em>}</span>
@@ -273,10 +358,12 @@ export function Hud() {
       {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
-        <FocusCard />
+        {TOUCH ? <PhoneFocus /> : <FocusCard />}
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>
       {TOUCH && <Joystick />}
+      {TOUCH && <PhoneActions />}
+      {TOUCH && <RunButton />}
     </div>
   );
 }
