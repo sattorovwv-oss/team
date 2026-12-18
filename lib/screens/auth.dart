@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../i18n.dart';
-import '../main.dart' show Logo;
+import '../logo.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../i18n.dart';
-import '../main.dart' show Logo;
+import '../logo.dart';
 import '../models.dart';
 import '../state.dart';
 import '../theme.dart';
