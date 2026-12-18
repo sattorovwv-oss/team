@@ -40,26 +40,55 @@ export const tilt = { on: false, x: 0, y: 0 };
 /** Быстрый бег, включается кнопкой на телефоне. */
 export const pace = { run: false };
 
-let base: { b: number; g: number } | null = null;
-const onTilt = (e: DeviceOrientationEvent) => {
-  if (e.beta == null || e.gamma == null) return;
-  // Положение телефона в момент включения считаем «стоим на месте».
-  base ??= { b: e.beta, g: e.gamma };
-  const axis = (deg: number) => {
-    const dead = 5; // мелкая дрожь рук не двигает персонажа
-    const full = 22; // на столько градусов — полный ход
-    const a = Math.abs(deg);
-    return a < dead ? 0 : Math.sign(deg) * Math.min(1, (a - dead) / (full - dead));
-  };
-  // Наклон верхом от себя уменьшает beta — это «вперёд», то есть y < 0.
-  tilt.y = axis(e.beta - base.b);
-  tilt.x = axis(e.gamma - base.g);
+/*
+ * Наклон считаем по направлению «вверх» (сила тяжести из акселерометра), переведённому в оси ЭКРАНА.
+ * Так он одинаково работает и вертикально, и на боку (в обе стороны): вперёд — от себя, влево — левый край ниже.
+ * Углы deviceorientation для этого не годятся: на боку gamma упирается в ±90° и скачет.
+ */
+let base: { p: number; r: number } | null = null; // «стоим на месте»: положение в момент включения
+let up: { x: number; y: number; z: number } | null = null; // сглаженный вектор «вверх» в осях телефона
+const screenAngle = () => {
+  const a = screen.orientation?.angle ?? Number((window as { orientation?: number }).orientation ?? 0);
+  return (a * Math.PI) / 180;
 };
+const wrap = (deg: number) => ((deg + 540) % 360) - 180;
+const axis = (deg: number) => {
+  const dead = 5; // мелкая дрожь рук не двигает персонажа
+  const full = 22; // на столько градусов — полный ход
+  const a = Math.abs(deg);
+  return a < dead ? 0 : Math.sign(deg) * Math.min(1, (a - dead) / (full - dead));
+};
+const onMotion = (e: DeviceMotionEvent) => {
+  const g = e.accelerationIncludingGravity;
+  if (g?.x == null || g.y == null || g.z == null) return;
+  // Сглаживаем: шаги и толчки рук не должны дёргать персонажа.
+  up = up ? { x: up.x + (g.x - up.x) * 0.2, y: up.y + (g.y - up.y) * 0.2, z: up.z + (g.z - up.z) * 0.2 } : { x: g.x, y: g.y, z: g.z };
+  const n = Math.hypot(up.x, up.y, up.z) || 1;
+  const ux = up.x / n, uy = up.y / n, uz = up.z / n;
+  // Оси телефона → оси экрана с учётом поворота экрана (0°, 90°, 270°).
+  const a = screenAngle();
+  const sx = ux * Math.cos(a) - uy * Math.sin(a);
+  const sy = ux * Math.sin(a) + uy * Math.cos(a);
+  const pitch = THREE.MathUtils.radToDeg(Math.atan2(sy, uz)); // верх экрана от себя — меньше
+  const roll = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(-sx, -1, 1))); // правый край ниже — больше
+  base ??= { p: pitch, r: roll };
+  tilt.y = axis(wrap(pitch - base.p)); // от себя — y < 0, то есть вперёд
+  tilt.x = axis(roll - base.r);
+};
+// Повернули телефон — новое положение снова «стоим на месте».
+const onTurn = () => { base = null; up = null; tilt.x = 0; tilt.y = 0; };
 export function setTilt(on: boolean) {
   tilt.on = on;
-  tilt.x = 0; tilt.y = 0; base = null;
-  if (on) window.addEventListener('deviceorientation', onTilt);
-  else window.removeEventListener('deviceorientation', onTilt);
+  onTurn();
+  if (on) {
+    window.addEventListener('devicemotion', onMotion);
+    screen.orientation?.addEventListener('change', onTurn);
+    window.addEventListener('orientationchange', onTurn);
+  } else {
+    window.removeEventListener('devicemotion', onMotion);
+    screen.orientation?.removeEventListener('change', onTurn);
+    window.removeEventListener('orientationchange', onTurn);
+  }
 }
 export function undo() {
   const s = useStore.getState();

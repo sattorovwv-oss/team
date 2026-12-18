@@ -4,7 +4,6 @@ import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
-import logo from '../assets/ansor_ai.webp';
 import { toWorld } from '../three/layout';
 import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
@@ -347,7 +346,6 @@ export function Hud() {
   const section = map?.sections.find((s) => s.id === zone);
   return (
     <div className={`hud${TOUCH ? ' is-touch' : ''}`} inert={!!panel}>
-      {TOUCH && <button className="brandlogo" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img src={logo} alt="Ansor AI" /></button>}
       <div className="mm">
         <button className="mm-round" onClick={() => open({ kind: 'map' })} aria-label={t('map')}><MiniMap /></button>
         <kbd>M</kbd>
@@ -356,7 +354,7 @@ export function Hud() {
       <RouteChip />
       <nav className="top">
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
-        {!TOUCH && <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>}
+        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
         <button className="cartbtn" onClick={() => open({ kind: 'cart' })}>
           <span className="cartico"><Icon name="basket" size={26} />{!!cart?.summary.units && <em>{cart.summary.units}</em>}</span>
