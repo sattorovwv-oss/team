@@ -13,6 +13,7 @@ import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
 import { Counters, RouteArrows, Scale, Trolley } from './Props';
+import { overrun } from './trolley';
 
 const EYE = 1.62;
 const REACH = 2.7;
@@ -125,15 +126,24 @@ function Player({ layout }: { layout: Layout }) {
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const k = 1 - Math.exp(-dt * 10);
+    // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
+    const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.yaw + player.swing) : { x: 0, z: 0 });
+    const deeper = (now: number, next: number) => Math.abs(next) > Math.abs(now) + 1e-6;
     for (let i = 0; i < steps; i++) {
       speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
       speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
       const nx = player.x + speed.current.x * dt;
       const nz = player.z + speed.current.z * dt;
       const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
-      if (stuck || !layout.blocked(nx, player.z)) player.x = nx; else speed.current.x = 0;
-      if (stuck || !layout.blocked(player.x, nz)) player.z = nz; else speed.current.z = 0;
+      const now = wall(player.x, player.z);
+      if (stuck || (!layout.blocked(nx, player.z) && !deeper(now.x, wall(nx, player.z).x))) player.x = nx; else speed.current.x = 0;
+      if (stuck || (!layout.blocked(player.x, nz) && !deeper(now.z, wall(player.x, nz).z))) player.z = nz; else speed.current.z = 0;
     }
+    // Повернулись к стене вплотную — тележка мягко отодвигает покупателя назад.
+    const push = wall(player.x, player.z);
+    const soft = 1 - Math.exp(-time * 10);
+    if (!layout.blocked(player.x + push.x * soft, player.z)) player.x += push.x * soft;
+    if (!layout.blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
     walked.current += moving * time;

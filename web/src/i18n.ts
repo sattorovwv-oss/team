@@ -78,6 +78,20 @@ const T = {
   e_noCancel: ['Buyurtma yigʻila boshlagan, uni bekor qilib boʻlmaydi.', 'Заказ уже собирают, отменить его нельзя.', 'This order is already being prepared and cannot be cancelled.'], e_till: ['Bu kassa yopilgan. Yana urinib koʻring.', 'Эта касса уже закрыта. Попробуйте ещё раз.', 'This till is closed. Please try again.'],
   noWebgl: ['Brauzeringiz 3D ni koʻrsata olmadi. Qidiruv, savat va buyurtma ishlaydi.', 'Браузер не смог показать 3D. Поиск, корзина и заказ работают.', 'Your browser could not show 3D. Search, basket and orders still work.'],
   tillBusy: ['Kassa ochilmoqda…', 'Касса открывается…', 'Opening the till…'],
+  // Разговор с покупателем рядом
+  write: ['Yozish', 'Написать', 'Write'], callUp: ['Gaplashish', 'Поговорить', 'Talk'], chat: ['Suhbat', 'Чат', 'Chat'],
+  writeNear: ['Yoningizdagi odamga yozish', 'Написать тому, кто рядом', 'Write to the person nearby'], callNear: ['Yoningizdagi odam bilan gaplashish', 'Поговорить с тем, кто рядом', 'Talk to the person nearby'],
+  chatHint: ['Xabar yozing', 'Напишите сообщение', 'Type a message'], chatEmpty: ['Sahifani yopsangiz, xabarlar oʻchadi.', 'Закроете страницу, и сообщения исчезнут.', 'Messages disappear when you close the page.'],
+  talkLeft: ['Bu odam ketib qoldi', 'Этот человек уже ушёл', 'This person has left'], notSent: ['yuborilmadi', 'не отправлено', 'not sent'],
+  block: ['Bu odamni bloklash', 'Заблокировать', 'Block this person'], unblock: ['Blokdan chiqarish', 'Разблокировать', 'Unblock'],
+  callIn: ['Siz bilan gaplashmoqchi', 'С вами хотят поговорить', 'Someone wants to talk'], callOut: ['Javob kutilmoqda…', 'Ждём ответа…', 'Waiting for an answer…'], callLink: ['Ulanmoqda…', 'Соединяем…', 'Connecting…'],
+  callTake: ['Javob berish', 'Ответить', 'Answer'], callRefuse: ['Rad etish', 'Отклонить', 'Decline'], callStop: ['Tugatish', 'Завершить', 'End'],
+  callNo: ['Gaplashishni xohlamadi', 'Человек отклонил разговор', 'The person declined'], callBusy: ['U boshqa odam bilan gaplashyapti', 'Он уже говорит с другим', 'They are talking to someone else'],
+  callEnd: ['Suhbat tugadi', 'Разговор закончен', 'The talk has ended'], callSilent: ['Javob bermadi', 'Человек не ответил', 'No answer'], callFar: ['Siz uzoqlashib ketdingiz, suhbat tugadi', 'Вы разошлись, разговор закончен', 'You walked apart, the talk has ended'],
+  callFail: ['Ovozli aloqa oʻrnatilmadi. Xabar yozib koʻring.', 'Голосом соединиться не вышло. Попробуйте написать.', 'Could not connect by voice. Try writing instead.'],
+  micNo: ['Mikrofonga ruxsat berilmagan. Brauzer sozlamalarida yoqing.', 'Нет доступа к микрофону. Разрешите его в настройках браузера.', 'No access to the microphone. Allow it in the browser settings.'],
+  micNone: ['Ovozli suhbat faqat https manzilda ishlaydi.', 'Голос работает, только если адрес сайта начинается с https.', 'Voice works only when the site address starts with https.'],
+  micOn: ['Mikrofonni yoqish', 'Включить микрофон', 'Unmute the microphone'], micOff: ['Mikrofonni oʻchirish', 'Выключить микрофон', 'Mute the microphone'],
 } satisfies Record<string, [string, string, string]>;
 
 export type Key = keyof typeof T;

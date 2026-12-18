@@ -111,4 +111,6 @@ export const api = {
   bonus: () => get<T.Bonus>('/bonus/me?limit=50'),
   /** Сообщает, где стоит покупатель, и возвращает остальных, кто сейчас в зале. */
   presence: (me: T.Spot) => post<T.Spot[]>('/presence', me),
+  /** Передаёт сообщения людям в зале и забирает свои. missed — до кого не дошло. */
+  talk: (b: { id: string; key: string; messages: T.TalkOut[] }) => post<{ messages: T.TalkIn[]; missed: string[] }>('/talk', b),
 };

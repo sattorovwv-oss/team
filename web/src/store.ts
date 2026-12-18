@@ -12,14 +12,16 @@ export type Filter = 'deals' | 'new' | 'all' | number;
 export type Panel =
   | { kind: 'search'; filter?: Filter } | { kind: 'cart' } | { kind: 'map' } | { kind: 'settings' } | { kind: 'scale'; productId?: number }
   | { kind: 'checkout' } | { kind: 'receipt'; receipt: Receipt } | { kind: 'product'; id: number } | { kind: 'order' }
-  | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
+  | { kind: 'chat'; id: string } | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
 export interface Route { name: string; points: Vec2[]; goal: Vec2 }
 export type Focus = { kind: 'product'; id: number } | { kind: 'till' } | { kind: 'scale' } | null;
-export interface Toast { id: number; text: string; bad?: boolean; delta?: string }
+export interface Toast { id: number; text: string; bad?: boolean; delta?: string; from?: string }
 
 /** Позиция игрока меняется каждый кадр, поэтому живёт вне React. */
 export const player = {
   x: 0, z: 0, yaw: 0, pitch: 0,
+  /** Насколько тележка отъехала вбок от взгляда, рад: + влево, − вправо. */
+  swing: 0,
   teleport: null as null | { x: number; z: number; yaw: number; pitch?: number },
 };
 
@@ -44,7 +46,7 @@ interface State {
   auth(token: string): Promise<void>; logout(): void;
   add(id: number, quantity?: number): Promise<void>; putBack(id: number): Promise<void>;
   setQty(id: number, q: number): Promise<void>; clearCart(): Promise<void>; favorite(id: number): Promise<void>;
-  toast(text: string, opt?: { bad?: boolean; delta?: string }): void; fail(e: unknown): void;
+  toast(text: string, opt?: { bad?: boolean; delta?: string; from?: string }): void; fail(e: unknown): void;
   routeTo(goal: Vec2, name: string): void; routeToProduct(id: number): Promise<void>; routeToTill(): void; goToTill(): void;
 }
 
@@ -243,7 +245,7 @@ export const useStore = create<State>((set, get) => {
     toast(text, opt = {}) {
       const id = ++toastId;
       set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, ...opt }] }));
-      setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), opt.bad ? 5000 : 2400);
+      setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), opt.from ? 7000 : opt.bad ? 5000 : 2400);
     },
     fail(e) { get().toast(errorText(get().lang, e), { bad: true }); },
 

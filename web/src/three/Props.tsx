@@ -1,12 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { player, useStore } from '../store';
 import { Basket } from './Basket';
-import { type Counter, type Layout, rayBox, type Vec2 } from './layout';
+import type { Counter, Layout, Vec2 } from './layout';
 import { heroHands, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
+import { hits, HOLD, overrun, steer } from './trolley';
+import { TrolleyModel } from './TrolleyModel';
 import { rand, visualOf } from './visuals';
 
 const std = (color: string, p: object = {}) => <meshStandardMaterial color={color} roughness={0.6} {...p} />;
@@ -94,49 +95,8 @@ export function Scale({ at }: { at: Vec2 }) {
   );
 }
 
-const bar = (a: [number, number, number], b: [number, number, number], r: number) => {
-  const va = new THREE.Vector3(...a);
-  const vb = new THREE.Vector3(...b);
-  const dir = vb.clone().sub(va);
-  return new THREE.CylinderGeometry(r, r, dir.length(), 6).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
-};
-
-/** Тележка: корзина смотрит в −z, ручка у покупателя. */
-function useTrolley() {
-  return useMemo(() => {
-    const wires: THREE.BufferGeometry[] = [];
-    const near = { w: 0.27, z: 0, y0: 0.5, y1: 0.93 };
-    const far = { w: 0.2, z: -0.78, y0: 0.6, y1: 0.86 };
-    const at = (t: number, v: number, s: number): [number, number, number] => {
-      const w = near.w + (far.w - near.w) * t;
-      const y0 = near.y0 + (far.y0 - near.y0) * t;
-      const y1 = near.y1 + (far.y1 - near.y1) * t;
-      return [s * w * (0.82 + 0.18 * v), y0 + (y1 - y0) * v, far.z * t];
-    };
-    for (const s of [-1, 1]) {
-      for (let i = 0; i <= 12; i++) wires.push(bar(at(i / 12, 0, s), at(i / 12, 1, s), 0.0035));
-      for (let i = 0; i <= 4; i++) wires.push(bar(at(0, i / 4, s), at(1, i / 4, s), i % 4 ? 0.0035 : 0.008));
-    }
-    for (let i = 0; i <= 8; i++) {
-      const s = -1 + i / 4;
-      wires.push(bar(at(0, 0, s), at(1, 0, s), 0.0035), bar(at(1, 0, s), at(1, 1, s), 0.0035));
-      if (i % 2 === 0) wires.push(bar(at(0, 0, s), at(0, 0.8, s), 0.0035));
-    }
-    for (let i = 0; i <= 4; i++) wires.push(bar(at(1, i / 4, -1), at(1, i / 4, 1), i % 4 ? 0.0035 : 0.008));
-    for (let i = 0; i <= 8; i++) wires.push(bar(at(i / 8, 0, -1), at(i / 8, 0, 1), 0.0035));
-    for (const s of [-1, 1]) {
-      wires.push(bar([s * 0.25, 0.14, 0.02], [s * 0.27, 1, 0.1], 0.012), bar([s * 0.25, 0.14, 0.02], [s * 0.2, 0.14, -0.72], 0.012));
-    }
-    const handle = [bar([-0.29, 1, 0.12], [0.29, 1, 0.12], 0.015)];
-    const wheels = [[-0.24, 0], [0.24, 0], [-0.19, -0.7], [0.19, -0.7]].map(([x, z]) => new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14).rotateZ(Math.PI / 2).translate(x, 0.055, z));
-    return { wires: mergeGeometries(wires)!, handle: mergeGeometries(handle)!, wheels: mergeGeometries(wheels)! };
-  }, []);
-}
-
 export function Trolley({ layout }: { layout: Layout }) {
-  const g = useTrolley();
   const ref = useRef<THREE.Group>(null);
-  const swing = useRef(0);
   const hands = useRef<THREE.Mesh>(null);
   const hero = useStore((s) => s.hero);
   const arms = useMemo(() => heroHands(hero), [hero]);
@@ -146,22 +106,22 @@ export function Trolley({ layout }: { layout: Layout }) {
     const node = ref.current!;
     const { trolley, panel } = useStore.getState();
     if (!trolley) return;
-    // Перед полкой тележка отъезжает вбок, чтобы не закрывать товар.
-    const d = { x: -Math.sin(player.yaw), y: 0, z: -Math.cos(player.yaw) };
-    const free = Math.min(...layout.solids.map((b) => rayBox({ x: player.x, y: 0.7, z: player.z }, d, b)));
-    const want = panel?.kind === 'checkout' ? 1.5 : THREE.MathUtils.clamp((2.5 - free) / 0.8, 0, 1) * 1.3;
-    swing.current += (want - swing.current) * (1 - Math.exp(-dt * 8));
-    hands.current!.visible = swing.current < 0.12; // тележка отъехала — руки свободны
-    const a = player.yaw + swing.current;
-    node.position.set(player.x - Math.sin(a) * 1.16, 0, player.z - Math.cos(a) * 1.16);
+    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.yaw, player.swing);
+    // Меняем сторону, когда тележка уже за краем экрана: иначе она проехала бы сквозь полку на глазах.
+    if (want * player.swing < 0 && Math.abs(player.swing) > 1) player.swing *= -1;
+    // На быстром повороте тележка может задеть угол полки — тогда отводим её резче.
+    const bump = hits(layout.solids, player.x, player.z, player.yaw + player.swing);
+    player.swing += (want - player.swing) * (1 - Math.exp(-dt * (bump ? 22 : 8)));
+    const a = player.yaw + player.swing;
+    const wall = overrun(layout, player.x, player.z, a);
+    node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+    hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
   });
 
   return (
     <group ref={ref}>
-      <mesh geometry={g.wires}><meshStandardMaterial color="#b9bdc2" metalness={0.75} roughness={0.3} /></mesh>
-      <mesh geometry={g.handle}>{std('#d8232a')}</mesh>
-      <mesh geometry={g.wheels}>{std('#222')}</mesh>
+      <TrolleyModel />
       <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} />
     </group>

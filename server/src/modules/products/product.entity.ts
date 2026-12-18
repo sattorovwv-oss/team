@@ -80,6 +80,10 @@ export class Product extends BaseEntity {
   @Column({ type: 'numeric', precision: 12, scale: 3, default: 0, transformer: int })
   stock: number;
 
+  @ApiProperty({ example: 20, description: 'Shelf alert level: at or below this the shelf shows as low on the admin map' })
+  @Column({ type: 'numeric', precision: 12, scale: 3, default: 20, transformer: int })
+  minStock: number;
+
   @ApiPropertyOptional({ example: 1 }) @Column({ type: 'int', nullable: true }) categoryId: number | null;
   @ApiPropertyOptional({ type: () => Category })
   @ManyToOne(() => Category, (c) => c.products, { onDelete: 'SET NULL', nullable: true })

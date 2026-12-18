@@ -36,6 +36,7 @@ export class CreateProductDto {
   images?: string[];
 
   @ApiPropertyOptional({ example: 120 }) @IsOptional() @IsNumber() @Min(0) stock?: number;
+  @ApiPropertyOptional({ example: 20, description: "Alert level for the admin map" }) @IsOptional() @IsNumber() @Min(0) minStock?: number;
   @ApiPropertyOptional({ enum: PromoType, default: PromoType.NONE }) @IsOptional() @IsEnum(PromoType) promoType?: PromoType;
   @ApiPropertyOptional({ example: 0.5, description: 'Quantity step; 0.5 for weighed goods' }) @IsOptional() @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) weightStep?: number;
   @ApiPropertyOptional({ example: 3, description: 'Store zone id (/sections)' }) @IsOptional() @IsInt() sectionId?: number;

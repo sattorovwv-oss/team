@@ -249,4 +249,19 @@ export class OrdersService {
       topProducts: top.map((t) => ({ productId: t.productId, name: t.name, quantity: Number(t.quantity), revenue: Number(t.revenue) })),
     };
   }
+
+  /** Orders and revenue per day (Tashkent time), every day present even with no sales. */
+  async daily(days: number) {
+    const rows: { day: string; orders: string; inStore: string; revenue: string }[] = await this.dataSource.query(
+      `SELECT to_char(d.day, 'YYYY-MM-DD') AS day,
+              COUNT(o.id) FILTER (WHERE o.status <> 'cancelled') AS orders,
+              COUNT(o.id) FILTER (WHERE o.status <> 'cancelled' AND o."deliveryType" = 'in_store') AS "inStore",
+              COALESCE(SUM(o.total) FILTER (WHERE o.status = 'completed'), 0) AS revenue
+         FROM generate_series((now() AT TIME ZONE 'Asia/Tashkent')::date - ($1::int - 1), (now() AT TIME ZONE 'Asia/Tashkent')::date, '1 day') AS d(day)
+         LEFT JOIN orders o ON (o."createdAt" AT TIME ZONE 'Asia/Tashkent')::date = d.day
+        GROUP BY d.day ORDER BY d.day`,
+      [days],
+    );
+    return rows.map((r) => ({ date: r.day, orders: Number(r.orders), inStore: Number(r.inStore), revenue: Number(r.revenue) }));
+  }
 }

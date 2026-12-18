@@ -3,11 +3,13 @@ import type { Settings } from './api/types';
 import { LANG_NAMES, LANGS } from './i18n';
 import { updateMusic } from './sound';
 import { nextLang, useStore, useT } from './store';
+import { accept, call, hangUp, useTalk } from './talk';
 import Store3D, { act, undo } from './three/Store3D';
 import { AccountPanel, AuthPanel } from './ui/Account';
 import { Hud, LangSwitch, Start, Toasts } from './ui/Hud';
 import { ErrorBox, Icon, Panel } from './ui/kit';
 import { CartPanel, MapPanel, ProductPanel, SearchPanel } from './ui/Shop';
+import { CallBar, ChatPanel } from './ui/Talk';
 import { CheckoutPanel, OrderPanel, ReceiptPanel, ScalePanel } from './ui/Till';
 
 /** Нет WebGL — магазин остаётся рабочим через поиск и корзину. */
@@ -32,7 +34,7 @@ function SettingsPanel() {
     [<><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></>, t('walk')], [<kbd>Shift</kbd>, t('faster')], [<span className="mouse" />, t('look')],
     [<><kbd>E</kbd> {t('or')} {t('leftClick')}</>, t('take')], [<><kbd>R</kbd> {t('or')} {t('rightClick')}</>, t('putBackLong')], [<kbd>E</kbd>, t('tillScale')], [<kbd>Q</kbd>, t('aboutItem')],
     [<kbd>T</kbd>, t('trolley')], [<><kbd>B</kbd> {t('or')} <kbd>Tab</kbd></>, t('cart')], [<><kbd>F</kbd> {t('or')} <kbd>/</kbd></>, t('search')], [<kbd>M</kbd>, t('map')],
-    [<kbd>X</kbd>, t('stopRoute')], [<kbd>P</kbd>, t('account')], [<kbd>H</kbd>, t('helpSettings')], [<kbd>L</kbd>, t('changeLang')], [<kbd>Esc</kbd>, t('freeCursor')],
+    [<kbd>X</kbd>, t('stopRoute')], [<kbd>C</kbd>, t('writeNear')], [<kbd>V</kbd>, t('callNear')], [<kbd>P</kbd>, t('account')], [<kbd>H</kbd>, t('helpSettings')], [<kbd>L</kbd>, t('changeLang')], [<kbd>Esc</kbd>, t('freeCursor')],
   ];
   return (
     <Panel title={t('settings')} wide={980} foot={<div className="set-foot"><small>{t('intro')}</small><button className="btn" onClick={() => open(null)}>{t('keepShopping')} <Icon name="arrow" /></button></div>}>
@@ -57,6 +59,7 @@ function CurrentPanel() {
     case 'cart': return <CartPanel />;
     case 'map': return <MapPanel />;
     case 'settings': return <SettingsPanel />;
+    case 'chat': return <ChatPanel key={p.id} id={p.id} />;
     case 'scale': return <ScalePanel productId={p.productId} />;
     case 'checkout': return <CheckoutPanel />;
     case 'receipt': return <ReceiptPanel receipt={p.receipt} />;
@@ -89,7 +92,14 @@ function useHotkeys() {
         case 'KeyP': return s.open(s.panel ? null : s.user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' });
       }
       if (s.panel) return;
+      const talk = useTalk.getState();
       switch (e.code) {
+        case 'KeyC': if (talk.ready && talk.near) { e.preventDefault(); s.open({ kind: 'chat', id: talk.near }); } return;
+        case 'KeyV':
+          if (talk.call) return talk.call.state === 'in' ? void accept() : hangUp();
+          if (talk.ready && talk.near && !talk.muted.includes(talk.near)) void call(talk.near);
+          return;
+        case 'KeyN': if (talk.call?.state === 'in') hangUp(); return;
         case 'KeyE': return act();
         case 'KeyR': return undo();
         case 'KeyQ': if (s.focus?.kind === 'product') s.open({ kind: 'product', id: s.focus.id }); return;
@@ -108,7 +118,9 @@ export default function App() {
   useHotkeys();
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => updateMusic(settings, entered), [settings, entered]);
+  // Во время разговора музыка молчит.
+  const talking = useTalk((s) => !!s.call && s.call.state !== 'in');
+  useEffect(() => updateMusic(settings, entered && !talking), [settings, entered, talking]);
   // Остатки общие с админкой: подтягиваем свежие раз в минуту и при возврате на вкладку.
   useEffect(() => {
     const sync = () => { const s = useStore.getState(); if (!document.hidden && s.status === 'ready') void s.refreshProducts(); };
@@ -130,6 +142,7 @@ export default function App() {
       <NoWebgl text={t('noWebgl')}><div className={`world${entered ? '' : ' is-dim'}`}><Store3D /></div></NoWebgl>
       {entered ? <Hud /> : !panel && <Start />}
       <CurrentPanel />
+      <CallBar />
       <Toasts />
     </>
   );

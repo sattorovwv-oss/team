@@ -41,6 +41,7 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Orders', 'Delivery / pickup orders, history, admin order processing')
     .addTag('Checkout (kassa)', 'Paying at the counter in the 3D store: start, scan, pay, receipt')
     .addTag('Bonus', 'Korzinka plus bonus card')
+    .addTag('Inventory', 'Shelf stock: restock queue, restocking, write-offs, history')
     .addTag('Store map', 'Store floor zones, mini-map, where a product is')
     .addTag('Stores', 'Branches: map, nearest, pickup points')
     .addTag('Banners', 'Home-page sliders and promotions')

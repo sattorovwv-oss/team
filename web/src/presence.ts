@@ -50,8 +50,10 @@ export function walk(w: Walker, dt: number) {
 }
 
 const [A, B] = crypto.getRandomValues(new Uint32Array(2));
+/** Свой id; в нём закодирован выбранный персонаж, поэтому обновляется при отправке места. */
+export let ID = `${A}-${B}`;
 const round = (n: number) => Math.round(n * 100) / 100;
-const here = (): Spot => ({ id: `${withHero(A, useStore.getState().hero)}-${B}`, x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
+const here = (): Spot => ({ id: (ID = `${withHero(A, useStore.getState().hero)}-${B}`), x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
 
 /** Покупатель вошёл в зал: сообщаем серверу, где он, и получаем остальных. Возвращает функцию выхода. */
 export function join() {
