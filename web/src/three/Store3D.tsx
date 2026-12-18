@@ -29,6 +29,10 @@ export function act() {
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
 }
+/** Кнопка разворота на телефоне: повернуться кругом. */
+export function turnAround() {
+  player.yaw += Math.PI;
+}
 export function undo() {
   const s = useStore.getState();
   if (!s.panel && s.focus?.kind === 'product') void s.putBack(s.focus.id);
@@ -71,8 +75,9 @@ function Player({ layout }: { layout: Layout }) {
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX;
       drag.y = e.clientY;
-      const k = e.pointerType === 'touch' ? 2.2 : 1.6;
-      turn(-dx * k, -dy * k);
+      // Палец ведёт взгляд: влево — смотрим влево, вверх — смотрим вверх (как в мобильных играх).
+      if (e.pointerType === 'touch') turn(dx * 2.2, dy * 2.2);
+      else turn(-dx * 1.6, -dy * 1.6);
     };
     const up = (e: PointerEvent) => {
       // Короткий клик мышью захватывает курсор; перетаскивание только поворачивает.
