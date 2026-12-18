@@ -5,6 +5,7 @@ import { errorText, useStore, useT } from '../store';
 import { thumbOf } from '../three/visuals';
 
 const ICONS = {
+  fridge: 'M6 3h12v18H6zM6 10h12M9 5.500V8M9 12.500v4',
   chat: 'M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5', mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21',
   micOff: 'M9 9v2a3 3 0 0 0 5 2.200M15 10V6a3 3 0 0 0-5.800-1M5.500 11a6.500 6.500 0 0 0 10.500 5M18.500 11a6.500 6.500 0 0 1-.500 2.500M12 17.500V21M4 3l16 18',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
