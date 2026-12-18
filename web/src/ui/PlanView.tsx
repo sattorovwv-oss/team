@@ -93,8 +93,6 @@ export function PlanView({ W, H, sections, lang, go, children }: {
     return () => el.removeEventListener('wheel', stop);
   }, []);
 
-  const zoom = (s: number) => setView((v) => apply(v, s, 0, { x: 0, y: 0 }));
-  const turn = (da: number) => setView((v) => apply(v, 1, da, { x: 0, y: 0 }));
   /** Поставить себя в центр, не меняя масштаб и поворот. */
   const me = () => setView((v) => {
     const p = rot((player.x - W / 2) * base * v.k, (player.z - H / 2) * base * v.k, v.a);
@@ -125,12 +123,7 @@ export function PlanView({ W, H, sections, lang, go, children }: {
         )}
       </div>
       <div className="plan-tools">
-        <button onClick={() => zoom(1.4)} aria-label="+"><Icon name="plus" /></button>
-        <button onClick={() => zoom(1 / 1.4)} aria-label="−"><Icon name="minus" /></button>
-        <button onClick={() => turn(-Math.PI / 8)} aria-label="⟲"><Icon name="undo" /></button>
-        <button onClick={() => turn(Math.PI / 8)} aria-label="⟳" className="is-mirror"><Icon name="undo" /></button>
         <button onClick={me} aria-label="me"><Icon name="pin" /></button>
-        <button onClick={() => setView(FIT)} aria-label="reset" className="plan-north"><span style={{ transform: `rotate(${view.a}rad)` }}>N</span></button>
       </div>
     </div>
   );
