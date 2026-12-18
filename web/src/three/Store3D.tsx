@@ -16,6 +16,9 @@ import { Counters, RouteArrows, Scale, Trolley } from './Props';
 import { overrun } from './trolley';
 
 const EYE = 1.62;
+/** Поворот пальцем копится здесь и доходит до камеры плавно, за несколько кадров. */
+const swipe = { yaw: 0, pitch: 0 };
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const REACH = 2.7;
 /** Отклонение экранного джойстика, −1…1. */
 export const stick = { x: 0, y: 0 };
@@ -62,6 +65,32 @@ export function undo() {
 
 const sameFocus = (a: Focus, b: Focus) => a?.kind === b?.kind && (a?.kind !== 'product' || a.id === (b as { id: number }).id);
 
+/**
+ * Телефон на боку: кадр низкий, и тележка с руками выглядят далёкими и мелкими.
+ * Тогда показываем нижнюю часть более высокого кадра (сдвиг объектива вниз): картинка крупнее,
+ * а ручка тележки и руки остаются в кадре. Вертикально — обычный кадр.
+ */
+const TOP = 0.29; // tg угла от взгляда до верхнего края кадра (≈16°)
+const BOTTOM = 0.62; // tg угла до нижнего края (≈32°): ручка тележки видна
+let framed = '';
+function frame(cam: THREE.PerspectiveCamera, w: number, h: number) {
+  const wide = w / h > 1.2;
+  const key = `${wide}:${w}:${h}:${cam.aspect.toFixed(4)}`;
+  if (key === framed) return;
+  if (wide) {
+    const r = (2 * BOTTOM) / (TOP + BOTTOM); // высота полного кадра в высотах экрана
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(BOTTOM));
+    cam.aspect = w / (h * r);
+    cam.setViewOffset(w, h * r, 0, h * (r - 1), w, h);
+  } else {
+    cam.fov = 62;
+    cam.aspect = w / h;
+    cam.clearViewOffset();
+  }
+  cam.updateProjectionMatrix();
+  framed = `${wide}:${w}:${h}:${cam.aspect.toFixed(4)}`;
+}
+
 function Player({ layout }: { layout: Layout }) {
   const { camera, gl } = useThree();
   const speed = useRef({ x: 0, z: 0 });
@@ -98,7 +127,15 @@ function Player({ layout }: { layout: Layout }) {
       drag.x = e.clientX;
       drag.y = e.clientY;
       // Палец ведёт взгляд: влево — смотрим влево, вверх — смотрим вверх (как в мобильных играх).
-      if (e.pointerType === 'touch') turn(dx * 2.2, dy * 2.2);
+      if (e.pointerType === 'touch') {
+        // Скачок пальца (второй палец, перехват) не должен рывком крутить камеру.
+        const cx = THREE.MathUtils.clamp(dx, -60, 60);
+        const cy = THREE.MathUtils.clamp(dy, -60, 60);
+        const { mouseSensitivity, invertY } = useStore.getState().settings;
+        const k = 0.0022 * 1.4 * (mouseSensitivity / 100);
+        swipe.yaw -= cx * k;
+        swipe.pitch -= cy * k * (invertY ? -1 : 1);
+      }
       else turn(-dx * 1.6, -dy * 1.6);
     };
     const up = (e: PointerEvent) => {
@@ -131,7 +168,7 @@ function Player({ layout }: { layout: Layout }) {
     };
   }, [gl]);
 
-  useFrame(({ clock }, raw) => {
+  useFrame(({ clock, size }, raw) => {
     // Редкие кадры делим на короткие шаги: скорость ходьбы не должна зависеть от видеокарты.
     const time = Math.min(raw, 0.5);
     const steps = Math.ceil(time / 0.05) || 1;
@@ -178,11 +215,19 @@ function Player({ layout }: { layout: Layout }) {
     walked.current += moving * time;
     const bob = s.settings.cameraShake && moving > 0.3 ? Math.sin(walked.current * 4.6) * 0.022 : 0;
     camera.position.set(player.x, EYE + bob, player.z);
+    // Плавно догоняем поворот пальцем.
+    const ease = 1 - Math.exp(-time * 12);
+    player.yaw += swipe.yaw * ease; swipe.yaw -= swipe.yaw * ease;
+    player.pitch = THREE.MathUtils.clamp(player.pitch + swipe.pitch * ease, -1.35, 1.35); swipe.pitch -= swipe.pitch * ease;
+    if (!active) swipe.yaw = swipe.pitch = 0;
+    frame(camera as THREE.PerspectiveCamera, size.width, size.height);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;
-    const dir = camera.getWorldDirection(new THREE.Vector3());
+    // Луч через центр экрана (точку-прицел): при сдвинутом кадре он смотрит чуть ниже взгляда.
+    camera.updateMatrixWorld();
+    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(camera.position).normalize();
     let focus: Focus = null;
     if (active) {
       let best = REACH;
@@ -329,8 +374,8 @@ export default memo(function Store3D() {
       key={q}
       id="view"
       shadows={q === 'low' ? false : 'percentage'}
-      dpr={q === 'low' ? 1 : q === 'medium' ? [1, 1.5] : [1, 2]}
-      gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' ? THREE.UnsignedByteType : THREE.HalfFloatType }}
+      dpr={q === 'low' ? 1 : q === 'medium' ? [1, TOUCH ? 1.25 : 1.5] : [1, 2]}
+      gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' || (TOUCH && q !== 'high') ? THREE.UnsignedByteType : THREE.HalfFloatType }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}
     >
@@ -340,7 +385,7 @@ export default memo(function Store3D() {
       {/* Player первым: тележка берёт уже обновлённую позицию */}
       <Player layout={layout} />
       <Reflections />
-      {q !== 'low' && <Effects />}
+      {(TOUCH ? q === 'high' : q !== 'low') && <Effects />}
       <AdaptiveResolution />
       {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
