@@ -1,111 +1,111 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:mime/mime.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-import 'i18n.dart';
-import 'screens/cart.dart';
-import 'screens/catalog.dart';
-import 'screens/home.dart';
-import 'screens/profile.dart';
-import 'screens/store_map.dart';
-import 'screens/welcome.dart';
-import 'state.dart';
-import 'theme.dart';
+/// Игра команды (папка web/ репозитория team), собранная в assets/game.
+/// Её раздаёт маленький сервер внутри приложения на localhost: так модули,
+/// localStorage, звук и микрофон работают ровно как в браузере.
+const _root = 'assets/game';
+const _port = 8080;
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
-  final st = AppState()..init();
-  runApp(ChangeNotifierProvider.value(value: st, child: const KorzinkaApp()));
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  await _serve();
+  runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: GameScreen()));
 }
 
-class KorzinkaApp extends StatelessWidget {
-  const KorzinkaApp({super.key});
+Future<void> _serve() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, _port, shared: true);
+  server.listen((req) async {
+    var path = Uri.decodeComponent(req.uri.path);
+    if (path == '/' || path.isEmpty) path = '/index.html';
+    final res = req.response;
+    try {
+      final data = await rootBundle.load('$_root$path');
+      res.headers.contentType = ContentType.parse(_type(path));
+      res.headers.set('Cache-Control', 'no-cache');
+      res.add(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    } catch (_) {
+      res.statusCode = HttpStatus.notFound;
+    }
+    await res.close();
+  });
+}
+
+String _type(String path) {
+  if (path.endsWith('.js')) return 'text/javascript; charset=utf-8';
+  if (path.endsWith('.css')) return 'text/css; charset=utf-8';
+  if (path.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (path.endsWith('.svg')) return 'image/svg+xml';
+  if (path.endsWith('.woff2')) return 'font/woff2';
+  return lookupMimeType(path) ?? 'application/octet-stream';
+}
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key});
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late final WebViewController _web;
+  bool _loading = true;
+  DateTime _lastBack = DateTime(0);
 
   @override
-  Widget build(BuildContext context) {
-    final lang = context.select<AppState, String>((s) => s.lang);
-    final ready = context.select<AppState, bool>((s) => s.ready);
-    final inShell = context.select<AppState, bool>((s) => s.inShell);
-    return MaterialApp(
-      // смена языка пересобирает всё дерево
-      key: ValueKey(lang),
-      title: T.of('app'),
-      debugShowCheckedModeBanner: false,
-      theme: K.theme(),
-      home: !ready ? const Splash() : (inShell ? const Shell() : const WelcomeScreen()),
-    );
+  void initState() {
+    super.initState();
+    _web = WebViewController(
+      onPermissionRequest: (req) async {
+        final mic = req.types.contains(WebViewPermissionResourceType.microphone);
+        if (!mic || await Permission.microphone.request().isGranted) {
+          await req.grant();
+        } else {
+          await req.deny();
+        }
+      },
+    )
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFFD8232A))
+      ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) => setState(() => _loading = false)))
+      ..setOnConsoleMessage((m) => debugPrint('[game] ${m.message}'));
+    final android = _web.platform;
+    if (android is AndroidWebViewController) {
+      android.setMediaPlaybackRequiresUserGesture(false);
+      if (kDebugMode) AndroidWebViewController.enableDebugging(true);
+    }
+    _web.loadRequest(Uri.parse('http://localhost:$_port/index.html'));
   }
-}
 
-class Splash extends StatelessWidget {
-  const Splash({super.key});
+  /// «Назад» закрывает открытое окно игры (как Esc), второе нажатие подряд выходит.
+  Future<void> _back() async {
+    final now = DateTime.now();
+    if (now.difference(_lastBack) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBack = now;
+    await _web.runJavaScript(
+        "window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}))");
+  }
+
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        backgroundColor: K.red,
-        body: Center(child: Logo(size: 84, light: true)),
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) => didPop ? null : _back(),
+        child: Scaffold(
+          backgroundColor: const Color(0xFFD8232A),
+          body: Stack(children: [
+            WebViewWidget(controller: _web),
+            if (_loading) const Center(child: CircularProgressIndicator(color: Colors.white)),
+          ]),
+        ),
       );
-}
-
-class Logo extends StatelessWidget {
-  final double size;
-  final bool light;
-  const Logo({super.key, this.size = 40, this.light = false});
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(color: light ? Colors.white : K.red, borderRadius: BorderRadius.circular(size * .22)),
-          child: Icon(Icons.shopping_basket_outlined, color: light ? K.red : Colors.white, size: size * .62),
-        ),
-        SizedBox(width: size * .25),
-        Text('korzinka', style: TextStyle(fontSize: size * .5, fontWeight: FontWeight.w800, color: light ? Colors.white : K.red, letterSpacing: -.5)),
-        Text(' 3D', style: TextStyle(fontSize: size * .5, fontWeight: FontWeight.w800, color: K.yellow)),
-      ]);
-}
-
-class Shell extends StatelessWidget {
-  const Shell({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final st = context.read<AppState>();
-    return ValueListenableBuilder<int>(
-      valueListenable: st.tab,
-      builder: (context, tab, _) => Scaffold(
-        body: IndexedStack(index: tab, children: [
-          for (final (i, w) in const <Widget>[HomeScreen(), CatalogScreen(), StoreMapScreen(), CartScreen(), ProfileScreen()].indexed)
-            // анимации (3D-сцена) работают только на видимой вкладке
-            TickerMode(enabled: i == tab, child: w),
-        ]),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: (i) => st.tab.value = i,
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: T.of('nav_home')),
-            NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view_rounded), label: T.of('nav_catalog')),
-            NavigationDestination(icon: const Icon(Icons.view_in_ar_outlined), selectedIcon: const Icon(Icons.view_in_ar), label: T.of('nav_store')),
-            NavigationDestination(icon: const _CartIcon(false), selectedIcon: const _CartIcon(true), label: T.of('nav_cart')),
-            NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: T.of('nav_profile')),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CartIcon extends StatelessWidget {
-  final bool selected;
-  const _CartIcon(this.selected);
-  @override
-  Widget build(BuildContext context) {
-    final n = context.select<AppState, int>((s) => s.cart.items.length);
-    return Badge(
-      isLabelVisible: n > 0,
-      label: Text('$n'),
-      backgroundColor: K.red,
-      child: Icon(selected ? Icons.shopping_cart : Icons.shopping_cart_outlined),
-    );
-  }
 }
