@@ -11,7 +11,7 @@ export interface Rack {
 }
 export interface Counter { x: number; z: number; len: number; width: number }
 /** Украшение зала. Об него нельзя пройти насквозь, поэтому место считается вместе с планом. */
-export interface DecorSpot extends Vec2 { kind: 'column' | 'pilaster' | 'jug' | 'basket' | 'bread' | 'gate' | 'treats'; yaw: number; i: number; fill?: number }
+export interface DecorSpot extends Vec2 { kind: 'column' | 'pilaster' | 'jug' | 'basket' | 'bread' | 'gate' | 'treats' | 'tree' | 'snowman' | 'gifts'; yaw: number; i: number; fill?: number }
 export interface Stand extends Vec2 { yaw: number; pitch?: number }
 export interface Layout {
   width: number; height: number; racks: Rack[]; counters: Counter[]; scale: Vec2 | null; scaleStand: Vec2 | null;
@@ -26,6 +26,10 @@ export const TIERS = 4;
 export const TIER_Y = [0.16, 0.62, 1.08, 1.54];
 export const TIER_H = 0.46;
 export const RACK_H = 2.05;
+/** Глубина улицы перед магазином, метры. Покупатель появляется на тротуаре и заходит в двери. */
+export const OUTSIDE = 9;
+/** Ширина проёма раздвижных дверей. */
+export const DOOR_W = 2.4;
 export const DEPTH = 1;
 export const PLAYER_R = 0.3;
 const CELL = 0.25;
@@ -118,6 +122,23 @@ function placeDecor(w: number, h: number, racks: Rack[], solids: Box[], door: Se
   spots.sort((a, b) => b.g - a.g);
   const cols: Vec2[] = [];
   for (const s of spots) if (cols.length < 4 && cols.every((c) => Math.hypot(c.x - s.x, c.z - s.z) > 8)) { cols.push(s); add('column', s.x, s.z); }
+  // Новый год: ёлки, снеговик и подарки там, где после них остаётся проход не уже метра
+  const near = (x: number, z: number, r: number) => out.some((d) => d.kind !== 'pilaster' && Math.hypot(d.x - x, d.z - z) < r);
+  const put = (kind: DecorSpot['kind'], r: number, tx: number, tz: number, keep = 1) => {
+    let best: Vec2 | null = null; let bd = 4;
+    for (let x = r + 0.3; x < w - r - 0.3; x += 0.25) for (let z = r + 0.3; z < h - r - 0.3; z += 0.25) {
+      const d = Math.hypot(x - tx, z - tz);
+      if (d < bd && gap(x, z) > r + keep && !near(x, z, r + 0.9) && Math.hypot(x - dx, z - h) > 3.4) { bd = d; best = { x, z }; }
+    }
+    if (best) add(kind, best.x, best.z);
+    return best;
+  };
+  for (const [tx, tz] of [[dx - 5.5, h - 2], [dx + 7, h - 2.2], [w - 2, h - 3], [2.2, 3], [w / 2, h / 2]]) {
+    const t = put('tree', 0.72, tx, tz);
+    if (t) for (const [ox, oz] of [[0.95, 0.4], [-0.9, 0.5]]) put('gifts', 0.38, t.x + ox, t.z + oz, 0.95);
+  }
+  const sm = put('snowman', 0.42, dx + 3.4, h - 1.7);
+  if (sm) put('gifts', 0.38, sm.x - 0.9, sm.z + 0.1, 0.95);
   // Перед главным прилавком — ряд корзин: сухофрукты слева, хлеб справа, по краям кувшины
   const main = racks.filter((q) => q.style === 'produce' && !q.turned).sort((a, b) => b.z - a.z)[0];
   if (main) {
@@ -156,16 +177,22 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   if (sweets) decor.push({ kind: 'treats', ...sweets, yaw: 0, i: decor.length });
   for (const d of decor) {
     const side = d.kind === 'pilaster' && Math.abs(Math.sin(d.yaw)) > 0.5;
-    const [a, b] = d.kind === 'pilaster' ? (side ? [0.12, 0.3] : [0.3, 0.12]) : d.kind === 'column' ? [0.23, 0.23] : d.kind === 'gate' ? [0.06, 0.3] : d.kind === 'treats' ? [0.42, 0.22] : [0.2, 0.2];
-    solids.push({ x0: d.x - a, x1: d.x + a, y0: 0, y1: d.kind === 'pilaster' || d.kind === 'column' ? 3.5 : d.kind === 'gate' || d.kind === 'treats' ? 1.5 : 0.5, z0: d.z - b, z1: d.z + b });
+    const [a, b] = d.kind === 'pilaster' ? (side ? [0.12, 0.3] : [0.3, 0.12]) : d.kind === 'tree' ? [0.72, 0.72] : d.kind === 'snowman' ? [0.42, 0.42] : d.kind === 'gifts' ? [0.38, 0.38] : d.kind === 'column' ? [0.23, 0.23] : d.kind === 'gate' ? [0.06, 0.3] : d.kind === 'treats' ? [0.42, 0.22] : [0.2, 0.2];
+    solids.push({ x0: d.x - a, x1: d.x + a, y0: 0, y1: d.kind === 'pilaster' || d.kind === 'column' || d.kind === 'tree' ? 3.5 : d.kind === 'gate' || d.kind === 'treats' ? 1.5 : 0.5, z0: d.z - b, z1: d.z + b });
   }
 
+  const doorX = entranceX(sections, width);
+  const street = outdoorSolids(doorX, height);
   const blocked = (x: number, z: number) =>
-    x < PLAYER_R || z < PLAYER_R || x > width - PLAYER_R || z > height - PLAYER_R ||
+    x < PLAYER_R || z < PLAYER_R || x > width - PLAYER_R || z > height + OUTSIDE - PLAYER_R ||
+    // фасад: пройти можно только в проём дверей, на улице — только перед магазином
+    (z > height - 0.2 - PLAYER_R && z < height + 0.25 + PLAYER_R && Math.abs(x - doorX) > DOOR_W / 2 - PLAYER_R) ||
+    (z > height && x > doorX + 7) ||
+    street.some((b) => x > b.x0 - PLAYER_R && x < b.x1 + PLAYER_R && z > b.z0 - PLAYER_R && z < b.z1 + PLAYER_R) ||
     solids.some((b) => x > b.x0 - PLAYER_R && x < b.x1 + PLAYER_R && z > b.z0 - PLAYER_R && z < b.z1 + PLAYER_R);
 
   const cols = Math.ceil(width / CELL);
-  const rowsN = Math.ceil(height / CELL);
+  const rowsN = Math.ceil((height + OUTSIDE) / CELL);
   const grid = new Uint8Array(cols * rowsN);
   for (let j = 0; j < rowsN; j++) for (let i = 0; i < cols; i++) grid[j * cols + i] = blocked((i + 0.5) * CELL, (j + 0.5) * CELL) ? 1 : 0;
 
@@ -275,14 +302,14 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   const middle = { x: width / 2, z: height / 2 };
   // Место у входа у каждого своё, чтобы двое вошедших не оказались друг в друге.
   const anywhere = () => (entrance ? { x: entrance.x + entrance.width * (0.35 + Math.random() * 0.5), z: entrance.y + 0.2 + Math.random() } : { x: middle.x, z: height - 1 });
-  let sp = anywhere();
-  // Не внутри ворот и корзин у двери
+  // Начинаем на улице, лицом к дверям; каждый чуть в стороне, чтобы двое не оказались друг в друге
+  let sp = { x: doorX - 1.4 + (Math.random() - 0.5) * 0.4, z: height + 7.6 + Math.random() * 0.3 };
   for (let i = 0; i < 40 && blocked(sp.x, sp.z); i++) sp = anywhere();
 
   return {
     width, height, racks, counters, scale, entrance, solids, decor, till, access, path, blocked,
     scaleStand: scale ? { x: scale.x, z: scale.z + 1 } : null,
-    spawn: { ...sp, yaw: Math.atan2(-(middle.x - 3 - sp.x), -(middle.z - sp.z)), pitch: 0 },
+    spawn: { ...sp, yaw: sp.z > height ? -0.1 : Math.atan2(-(middle.x - 3 - sp.x), -(middle.z - sp.z)), pitch: sp.z > height ? 0.14 : 0 },
     zoneAt(p) {
       let best: Section | null = null;
       let bd = 1.2;
@@ -293,6 +320,17 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
       return best;
     },
   };
+}
+
+/** Середина входа по оси x. */
+export function entranceX(sections: Section[], width: number) {
+  const e = sections.find((s) => s.type === 'entrance');
+  return e ? e.x + e.width / 2 : width / 2;
+}
+/** Препятствия на улице: кадки с ёлками и опоры арки из шаров. */
+export function outdoorSolids(doorX: number, height: number): Box[] {
+  const box = (x: number, z: number, a: number, b: number): Box => ({ x0: x - a, x1: x + a, y0: 0, y1: 2.5, z0: z - b, z1: z + b });
+  return [box(doorX - 2.95, height + 0.75, 0.42, 0.42), box(doorX + 3.15, height + 0.75, 0.42, 0.42), box(doorX - 2.05, height + 0.35, 0.3, 0.3), box(doorX + 2.25, height + 0.35, 0.3, 0.3)];
 }
 
 /** Расстояние по лучу до коробки или Infinity. */

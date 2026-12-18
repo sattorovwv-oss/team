@@ -29,29 +29,35 @@ const noise = (g: CanvasRenderingContext2D, w: number, h: number, n: number, col
   }
 };
 
+/** Полированный мрамор: тёплые бежевые плиты 60 см с тонкими прожилками и узким швом. */
 export const floorTexture = (w: number, h: number) =>
-  canvasTexture(512, 512, (g) => {
-    const tones = ['#bd9270', '#b38866', '#c29877', '#b88d6b'];
+  canvasTexture(1024, 1024, (g) => {
+    const tones = ['#d9a986', '#cf9d79', '#ddb08e', '#d4a37f'];
     for (let i = 0; i < 4; i++) {
-      const x = (i % 2) * 256;
-      const y = (i >> 1) * 256;
-      g.fillStyle = tones[i];
-      g.fillRect(x, y, 256, 256);
+      const x = (i % 2) * 512; const y = (i >> 1) * 512;
+      const q = g.createLinearGradient(x, y, x + 512, y + 512); q.addColorStop(0, tones[i]); q.addColorStop(1, tones[(i + 1) % 4]); g.fillStyle = q; g.fillRect(x, y, 512, 512);
+      g.save(); g.beginPath(); g.rect(x, y, 512, 512); g.clip();
+      for (let k = 0; k < 7; k++) {
+        g.strokeStyle = k % 3 ? 'rgba(150,105,72,.16)' : 'rgba(255,240,225,.35)'; g.lineWidth = 1 + (k % 3);
+        let px = x + Math.random() * 512; let py = y; g.beginPath(); g.moveTo(px, py);
+        while (py < y + 512) { px += (Math.random() - 0.5) * 60; py += 20 + Math.random() * 30; g.lineTo(px, py); }
+        g.stroke();
+      }
+      g.restore();
     }
-    noise(g, 512, 512, 260, ['rgba(255,225,200,.045)', 'rgba(60,30,15,.05)'], 26);
-    g.strokeStyle = 'rgba(96,66,44,.85)';
-    g.lineWidth = 4;
-    g.strokeRect(0, 0, 256, 256); g.strokeRect(256, 0, 256, 256); g.strokeRect(0, 256, 256, 256); g.strokeRect(256, 256, 256, 256);
+    noise(g, 1024, 1024, 900, ['rgba(255,236,220,.06)', 'rgba(110,70,40,.05)'], 18);
+    g.strokeStyle = 'rgba(140,98,68,.9)'; g.lineWidth = 3;
+    for (const v of [0, 512, 1024]) { g.beginPath(); g.moveTo(v, 0); g.lineTo(v, 1024); g.moveTo(0, v); g.lineTo(1024, v); g.stroke(); }
   }, [w / 1.2, h / 1.2]);
 
 export const ceilingTexture = (w: number, h: number) =>
   canvasTexture(256, 256, (g) => {
-    g.fillStyle = '#45413e';
+    g.fillStyle = '#2a2624';
     g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 4; i++) {
-      g.fillStyle = '#918b85';
+      g.fillStyle = '#6f6862';
       g.fillRect(i * 64, 0, 13, 256);
-      g.fillStyle = '#a39c95';
+      g.fillStyle = '#7d766f';
       g.fillRect(0, i * 64, 256, 13);
     }
   }, [w / 0.8, h / 0.8]);

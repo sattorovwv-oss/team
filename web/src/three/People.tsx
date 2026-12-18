@@ -102,6 +102,12 @@ function buildHero(n: number): ReturnType<typeof build> {
     );
   }
   body.push(ball(0.19, k.legs, [0, 0.84, 0], [1, 0.55, 0.66]));
+  // Новогодняя шапка: красный колпак с белой опушкой и помпоном
+  body.push(
+    part(new THREE.ConeGeometry(0.15, 0.3, 20, 4, true).translate(0, 0.15, 0).rotateZ(-0.45), '#c0131c', [0, 1.77, -0.025]),
+    part(new THREE.TorusGeometry(0.142, 0.035, 10, 26).rotateX(Math.PI / 2), '#f6f4ef', [0, 1.765, -0.02], [1, 1, 1.02]),
+    ball(0.04, '#f6f4ef', [0.13, 1.99, -0.025]),
+  );
   return {
     body: mergeGeometries(body)!,
     arm: mergeGeometries([

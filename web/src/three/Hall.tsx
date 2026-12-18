@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Lang, Product, Section, Settings } from '../api/types';
 import { inCart, useStore } from '../store';
-import { DEPTH, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
+import { DEPTH, DOOR_W, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
 import { girihTexture, signTexture, streetTexture, wallTexture, weaveTexture } from './tajik';
 import { boardTexture, ceilingTexture, floorTexture, shadowTexture, tagTexture } from './textures';
 import { isHidden, registerSide, type ShelfItem } from './stock';
@@ -71,16 +71,21 @@ export function Room({ layout }: { layout: Layout }) {
   }, [strips]);
   const door = layout.entrance ? layout.entrance.x + layout.entrance.width / 2 : w / 2;
   const frame = useOwned(() => mergeGeometries([
-    ...Array.from({ length: Math.round(w / 2) + 1 }, (_, i) => slab(0.09, CEILING, 0.09, i * 2, CEILING / 2, h, '#34373b')),
-    ...[0.06, 2.5, CEILING - 0.08].map((y) => slab(w, 0.12, 0.1, w / 2, y, h, '#34373b')),
-    slab(2.4, 0.34, 0.3, door, 2.7, h - 0.15, '#d9d7d2'),
+    // стойки витрины, кроме проёма дверей; нижняя перекладина тоже прерывается в проёме
+    ...Array.from({ length: Math.round(w / 2) + 1 }, (_, i) => i * 2).filter((x) => Math.abs(x - door) > DOOR_W / 2 + 0.15).map((x) => slab(0.09, CEILING, 0.09, x, CEILING / 2, h, '#2b2d31')),
+    ...[door - DOOR_W / 2 - 0.05, door + DOOR_W / 2 + 0.05].map((x) => slab(0.12, 3.1, 0.16, x, 1.55, h, '#1f2124')),
+    slab(DOOR_W + 0.2, 0.16, 0.16, door, 3.12, h, '#1f2124'),
+    ...[[(door - DOOR_W / 2 - 0.1) / 2, door - DOOR_W / 2 - 0.1], [(door + DOOR_W / 2 + 0.1 + w) / 2, w - door - DOOR_W / 2 - 0.1]].map(([x, len]) => slab(len, 0.12, 0.1, x, 0.06, h, '#2b2d31')),
+    ...[2.5, CEILING - 0.08].map((y) => slab(w, 0.12, 0.1, w / 2, y, h, '#2b2d31')),
+    // открытые створки: стекло в тёмной раме уехало в стороны
+    ...[-1, 1].flatMap((q) => [slab(0.05, 3.0, 0.05, door + q * (DOOR_W / 2 + 0.62), 1.5, h - 0.12, '#1f2124'), slab(1.2, 0.06, 0.05, door + q * (DOOR_W / 2 + 0.6), 0.03, h - 0.12, '#1f2124'), slab(1.2, 0.06, 0.05, door + q * (DOOR_W / 2 + 0.6), 3.0, h - 0.12, '#1f2124')]),
   ])!, [w, h, door]);
 
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} position={[w / 2, 0, h / 2]} receiveShadow>
+      <mesh name="floor" rotation-x={-Math.PI / 2} position={[w / 2, 0, h / 2]} receiveShadow>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={floor} roughness={0.55} metalness={0.04} />
+        <meshPhysicalMaterial map={floor} roughness={0.32} metalness={0} clearcoat={1} clearcoatRoughness={0.1} />
       </mesh>
       <mesh rotation-x={Math.PI / 2} position={[w / 2, CEILING, h / 2]}>
         <planeGeometry args={[w, h]} />
@@ -97,11 +102,16 @@ export function Room({ layout }: { layout: Layout }) {
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
       </instancedMesh>
       {/* Фасад: улица за стеклом, стойки, дверь */}
-      <mesh position={[w / 2, 1.9, h + 0.9]} rotation-y={Math.PI}>
-        <planeGeometry args={[w + 6, 4.2]} />
+      <mesh position={[w / 2 - 15, 5, h + 16]} rotation-y={Math.PI}>
+        <planeGeometry args={[w + 40, 14]} />
         <meshBasicMaterial map={street} />
       </mesh>
-      <mesh geometry={frame}><meshStandardMaterial vertexColors /></mesh>
+      <mesh geometry={frame}><meshStandardMaterial vertexColors metalness={1} roughness={0.35} /></mesh>
+      {/* Стекло витрины: тонкое, почти прозрачное, с отражением огней */}
+      {[[(door - DOOR_W / 2) / 2, door - DOOR_W / 2], [(door + DOOR_W / 2 + w) / 2, w - door - DOOR_W / 2]].map(([x, len], i) => (
+        <mesh key={i} position={[x, CEILING / 2, h - 0.01]}><planeGeometry args={[len, CEILING]} /><meshPhysicalMaterial color="#cfe3ea" roughness={0.04} metalness={0} transparent opacity={0.12} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+      ))}
+      {[-1, 1].map((q) => <mesh key={q} position={[door + q * (DOOR_W / 2 + 0.6), 1.52, h - 0.12]}><planeGeometry args={[1.18, 2.95]} /><meshPhysicalMaterial color="#cfe3ea" roughness={0.04} transparent opacity={0.16} depthWrite={false} side={THREE.DoubleSide} /></mesh>)}
       <mesh position={[door, 0.012, h - 0.75]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[2.4, 1.2]} />
         <meshStandardMaterial color="#242424" roughness={1} />

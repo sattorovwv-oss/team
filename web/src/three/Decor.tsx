@@ -116,7 +116,7 @@ function build(layout: Layout, racks: Rack[]) {
 type Panel = { at: [number, number, number]; yaw: number; size: [number, number]; key: string; tex: string; make: () => THREE.Texture; both?: boolean };
 const POSTERS: PosterText[] = [
   { title: 'НАРХҲОИ\nАРЗОН', sub: 'Низкие цены', kind: 'sale' }, { title: 'АРЗОНИИ\nБОМАЗЗА!', sub: 'Вкусно и недорого', kind: 'taste' },
-  { title: 'МАҲСУЛОТИ\nВАТАНӢ', sub: 'Сделано дома', kind: 'local' }, { title: 'ХУШ\nОМАДЕД!', sub: 'Добро пожаловать', kind: 'hills' },
+  { title: 'С НОВЫМ\nГОДОМ!', sub: 'Соли нав муборак!', kind: 'santa' }, { title: 'МАҲСУЛОТИ\nВАТАНӢ', sub: 'Сделано дома', kind: 'local' },
 ];
 function panels(layout: Layout): Panel[] {
   const { width: w, height: h } = layout;
