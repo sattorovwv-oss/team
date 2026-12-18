@@ -108,7 +108,7 @@ function Inst({ b, geo, children, shadow }: { b: Batch; geo: Geo; children: Reac
 }
 const up = new V(0, 1, 0);
 const at = (p: THREE.Vector3, s: number | THREE.Vector3 = 1, q = new THREE.Quaternion()) => new THREE.Matrix4().compose(p, q, typeof s === 'number' ? new V(s, s, s) : s);
-const WARM = [new THREE.Color(6, 4.2, 2), new THREE.Color(6.4, 5, 2.9), new THREE.Color(5.6, 3.5, 1.4)];
+const WARM = [new THREE.Color(2.2, 0.35, 0.3), new THREE.Color(0.35, 1.9, 0.45), new THREE.Color(0.45, 0.8, 2.4), new THREE.Color(2.3, 1.7, 0.35), new THREE.Color(2, 1.35, 0.75), new THREE.Color(1.9, 0.5, 1.6)];
 const NEEDLE = ['#1d4a24', '#24592b', '#2d6a32', '#18401f'];
 
 /** Ёлка в снегу: пучки хвои, часть сверху присыпана; огоньки и красные шары. */
@@ -120,7 +120,7 @@ function snowyTree(I: Record<string, Batch>, x: number, y0: number, z: number, H
     const snow = rand(salt + i + 9e3) < 0.32 + (1 - k) * 0.15;
     I.tuft.add(at(new V(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr), new V(2.3, 1.5 + k * 1.3, 2.3), q), snow ? '#eef2f7' : NEEDLE[i % 4]);
   }
-  for (let i = 0; i < 90; i++) { const t = i / 90; const a = t * Math.PI * 2 * 6; const rr = R * (1 - t) * 0.95 + 0.03; I.bulb.add(at(new V(x + Math.cos(a) * rr, y0 + 0.2 + t * (H - 0.3), z + Math.sin(a) * rr)), WARM[i % 3]); }
+  for (let i = 0; i < 90; i++) { const t = i / 90; const a = t * Math.PI * 2 * 6; const rr = R * (1 - t) * 0.95 + 0.03; I.bulb.add(at(new V(x + Math.cos(a) * rr, y0 + 0.2 + t * (H - 0.3), z + Math.sin(a) * rr)), WARM[i % WARM.length]); }
   for (let i = 0; i < 22; i++) { const t = 0.1 + rand(salt + i) * 0.8; const a = rand(salt + i + 50) * 6.28; const rr = R * (1 - t) * 0.92 + 0.04; I.ball.add(at(new V(x + Math.cos(a) * rr, y0 + 0.2 + t * (H - 0.3), z + Math.sin(a) * rr), 1.1), i % 3 ? '#b5121b' : '#d4a017'); }
 }
 function bowGeo() {
@@ -149,7 +149,7 @@ function build(D: number, H: number) {
     stone.push(tiledBox(0.42, 7.2, 0.45, 1.6).translate(x - 1.35, 3.6, H - 0.1));
     for (const y of [1.2, 2.45]) colored.push(paint(new THREE.BoxGeometry(2.3, 0.05, 0.06).translate(x, y, H - 0.37), '#16171a'));
     colored.push(paint(new THREE.BoxGeometry(0.05, 3.2, 0.06).translate(x, 1.65, H - 0.37), '#16171a'));
-    for (let k = 0; k < 4; k++) colored.push(paint(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14).translate(x - 0.8 + k * 0.55, 3.33, H + 0.4), new THREE.Color(5, 4.2, 3)));
+    for (let k = 0; k < 4; k++) colored.push(paint(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14).translate(x - 0.8 + k * 0.55, 3.33, H + 0.4), new THREE.Color(1.8, 1.6, 1.2)));
   }
   colored.push(paint(new THREE.BoxGeometry(18, 0.4, 1.5).translate(L0 - 9, 3.55, H + 0.45), '#3a3836'));
   colored.push(paint(new RoundedBoxGeometry(18, 0.16, 0.5, 2, 0.05).translate(L0 - 9, 6.72, H + 0.1), '#f3f6fa'), paint(new RoundedBoxGeometry(18, 0.12, 1.5, 2, 0.05).translate(L0 - 9, 3.8, H + 0.45), '#f3f6fa'));
@@ -160,7 +160,7 @@ function build(D: number, H: number) {
   colored.push(paint(new RoundedBoxGeometry(sw, 1.45, 0.42, 3, 0.04).translate(sc, 4.55, H + 0.28), '#f4f4f2'));
   colored.push(paint(new RoundedBoxGeometry(sw + 0.1, 0.2, 0.5, 3, 0.08).translate(sc, 5.3, H + 0.28), '#f7f9fc'));
   colored.push(paint(new THREE.BoxGeometry(sw, 0.12, 1.1).translate(sc, 3.78, H + 0.55), '#2a2a2c'));
-  for (let k = 0; k < 6; k++) colored.push(paint(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 14).translate(sx0 + 0.5 + k * (sw - 1) / 5, 3.71, H + 0.9), new THREE.Color(3.5, 3, 2.2)));
+  for (let k = 0; k < 6; k++) colored.push(paint(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 14).translate(sx0 + 0.5 + k * (sw - 1) / 5, 3.71, H + 0.9), new THREE.Color(1.8, 1.6, 1.2)));
   for (let k = 0; k < sw / 0.14; k++) I.icicle.add(at(new V(sx0 + 0.05 + k * 0.14, 3.72, H + 1.08), new V(1, 0.5 + rand(k + 200) * 2.2, 1)), '#e2edf7');
   for (let k = 0; k < sw / 0.16; k++) I.icicle.add(at(new V(sx0 + 0.05 + k * 0.16, 3.82, H + 0.5), new V(0.8, 0.5 + rand(k + 400) * 1.3, 0.8)), '#e2edf7');
   // Арка из шаров с хвойной гирляндой и бантами
@@ -181,8 +181,8 @@ function build(D: number, H: number) {
     }
     // хвоя и огоньки по внутреннему краю арки
     for (let k = 0; k < 6; k++) { const a = rand(i * 6 + k) * Math.PI * 2; const dir = nrm.clone().multiplyScalar(-1).addScaledVector(side, Math.cos(a)).add(new V(0, Math.sin(a) * 0.5, 0)).normalize(); I.tuft.add(at(p.clone().addScaledVector(nrm, -0.22), new V(1.4, 1.4, 1.4), new THREE.Quaternion().setFromUnitVectors(up, dir)), NEEDLE[k % 4]); }
-    I.bulb.add(at(p.clone().addScaledVector(nrm, -0.28).add(new V(0, 0, 0.08 * Math.sin(i)))), WARM[i % 3]);
-    I.bulb.add(at(p.clone().addScaledVector(nrm, -0.24).add(new V(0, 0, -0.08))), WARM[(i + 1) % 3]);
+    I.bulb.add(at(p.clone().addScaledVector(nrm, -0.28).add(new V(0, 0, 0.08 * Math.sin(i)))), WARM[i % WARM.length]);
+    I.bulb.add(at(p.clone().addScaledVector(nrm, -0.24).add(new V(0, 0, -0.08))), WARM[(i + 1) % WARM.length]);
   }
   for (const [x, y] of [[lx - 0.05, top - 0.75], [lx + 1.05, top + 0.12], [(lx + rx) / 2 + 0.6, top + 0.12], [rx - 0.9, top + 0.12], [rx + 0.05, top - 0.75]]) I.bow.add(at(new V(x, y, H + 0.6), 4.2), '#c8101c');
   // Кадки с ёлками
@@ -237,7 +237,7 @@ export const Exterior = memo(function Exterior({ layout }: { layout: Layout }) {
       {/* Тротуар: мокрая плитка блестит, где снег — матовая */}
       <mesh rotation-x={-Math.PI / 2} position={[D - 2, 0.002, H + 8]} receiveShadow>
         <planeGeometry args={[34, 16]} />
-        <meshPhysicalMaterial map={tex.pave} roughnessMap={tex.paveRough} roughness={1} clearcoat={0.6} clearcoatRoughness={0.16} clearcoatRoughnessMap={tex.paveRough} />
+        <meshPhysicalMaterial map={tex.pave} roughnessMap={tex.paveRough} roughness={1} clearcoat={0.35} clearcoatRoughness={0.25} clearcoatRoughnessMap={tex.paveRough} />
       </mesh>
       <mesh geometry={b.stone} castShadow receiveShadow><meshStandardMaterial map={tex.granite} roughness={0.55} /></mesh>
       <mesh geometry={b.colored} castShadow receiveShadow><meshPhysicalMaterial vertexColors roughness={0.45} clearcoat={0.4} /></mesh>
@@ -251,10 +251,10 @@ export const Exterior = memo(function Exterior({ layout }: { layout: Layout }) {
       {/* Рекламный щит слева, слегка наклонён, сверху снег, снизу подсветка */}
       <group position={[D - 6.1, 0, H + 1.9]} rotation-y={0.36} scale={0.9}>
         <mesh position={[0, 1.6, 0]} rotation-x={-0.08} castShadow><boxGeometry args={[4.6, 2.9, 0.12]} /><meshStandardMaterial color="#1f8f15" roughness={0.6} /></mesh>
-        <mesh position={[0, 1.6, 0.065]} rotation-x={-0.08}><planeGeometry args={[4.55, 2.85]} /><meshStandardMaterial map={tex.board} roughness={0.5} emissive="#ffffff" emissiveMap={tex.board} emissiveIntensity={0.35} /></mesh>
+        <mesh position={[0, 1.6, 0.065]} rotation-x={-0.08}><planeGeometry args={[4.55, 2.85]} /><meshStandardMaterial map={tex.board} roughness={0.5} emissive="#ffffff" emissiveMap={tex.board} emissiveIntensity={0.15} /></mesh>
         <mesh position={[0, 3.09, -0.12]} rotation-x={-0.08}><boxGeometry args={[4.75, 0.14, 0.3]} /><meshStandardMaterial color="#f3f6fa" roughness={0.9} /></mesh>
-        {[-1.9, 1.9].map((x) => <group key={x} position={[x, 0, 0.9]}><mesh position-y={0.08}><cylinderGeometry args={[0.07, 0.08, 0.16, 14]} /><meshStandardMaterial color="#222" metalness={1} roughness={0.4} /></mesh><mesh position-y={0.17}><circleGeometry args={[0.06, 14]} /><meshBasicMaterial color={new THREE.Color(6, 5.6, 4)} /></mesh></group>)}
-        <pointLight position={[0, 0.5, 1.1]} color="#fff2d6" intensity={4} distance={4} decay={2} />
+        {[-1.9, 1.9].map((x) => <group key={x} position={[x, 0, 0.9]}><mesh position-y={0.08}><cylinderGeometry args={[0.07, 0.08, 0.16, 14]} /><meshStandardMaterial color="#222" metalness={1} roughness={0.4} /></mesh><mesh position-y={0.17}><circleGeometry args={[0.06, 14]} /><meshBasicMaterial color={new THREE.Color(1.6, 1.5, 1.2)} /></mesh></group>)}
+        <pointLight position={[0, 0.9, 1.1]} color="#fff2d6" intensity={1.2} distance={4} decay={2} />
       </group>
       <Inst b={b.I.balloon} geo={geo.balloon} shadow><meshPhysicalMaterial roughness={0.28} clearcoat={1} clearcoatRoughness={0.06} /></Inst>
       <Inst b={b.I.tuft} geo={geo.tuft}><meshStandardMaterial roughness={0.6} /></Inst>
@@ -264,11 +264,11 @@ export const Exterior = memo(function Exterior({ layout }: { layout: Layout }) {
       <Inst b={b.I.icicle} geo={geo.icicle}><meshPhysicalMaterial roughness={0.08} transparent opacity={0.85} clearcoat={1} /></Inst>
       <Inst b={b.I.drift} geo={geo.drift} shadow><meshStandardMaterial roughness={0.95} /></Inst>
       {/* Тёплый свет под вывеской и навесом соседнего здания */}
-      <pointLight position={[D + 0.1, 3.0, H + 2.2]} color="#ffcf8a" intensity={5} distance={8} decay={2} />
+      <pointLight position={[D + 0.1, 3.0, H + 2.2]} color="#ffcf8a" intensity={3} distance={8} decay={2} />
       {/* Рассеянный холодный свет вечерней улицы на фасад */}
-      <spotLight position={[D - 1, 9, H + 15]} target={facadeTarget} angle={0.75} penumbra={1} color="#dfe8ff" intensity={220} distance={30} decay={2} />
+      <spotLight position={[D - 1, 9, H + 15]} target={facadeTarget} angle={0.75} penumbra={1} color="#dfe8ff" intensity={130} distance={30} decay={2} />
       <primitive object={facadeTarget} position={[D - 1, 3, H]} />
-      <pointLight position={[D - 8, 3.1, H + 0.9]} color="#ffcf8a" intensity={6} distance={7} decay={2} />
+      <pointLight position={[D - 8, 3.1, H + 0.9]} color="#ffcf8a" intensity={3} distance={7} decay={2} />
       <Snowfall D={D} H={H} />
     </group>
   );

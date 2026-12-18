@@ -206,7 +206,7 @@ function Reflections() {
     // Плитке — своё, более сильное отражение: она полированная
     const floor = scene.getObjectByName('floor') as THREE.Mesh | undefined;
     const fm = floor?.material as THREE.MeshPhysicalMaterial | undefined;
-    if (fm) { fm.envMap = env.texture; fm.envMapIntensity = 1.6; fm.needsUpdate = true; }
+    if (fm) { fm.envMap = env.texture; fm.envMapIntensity = 0.9; fm.needsUpdate = true; }
     return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
   return null;
@@ -233,7 +233,7 @@ function KeyLight({ layout, q }: { layout: Layout; q: string }) {
 function Effects() {
   const { gl, size } = useThree();
   useEffect(() => {
-    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.6, 0.35, 1.25);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.35, 0.25, 1.6);
     const vignette = new ShaderPass(VignetteShader);
     vignette.uniforms.offset.value = 0.9;
     vignette.uniforms.darkness.value = 1.05;
@@ -293,7 +293,7 @@ export default memo(function Store3D() {
       dpr={q === 'low' ? 1 : q === 'medium' ? [1, 1.5] : [1, 2]}
       gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' ? THREE.UnsignedByteType : THREE.HalfFloatType }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
-      onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1; }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}
     >
       <color attach="background" args={['#1c2740']} />
       <hemisphereLight args={['#ffe8cc', '#7a5640', 1.3]} />

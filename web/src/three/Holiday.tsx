@@ -33,7 +33,8 @@ interface Sets { tuft: Batch; bulb: Batch; ball: Batch; bow: Batch; flake: Batch
 const sets = (): Sets => ({ tuft: new Batch(), bulb: new Batch(), ball: new Batch(), bow: new Batch(), flake: new Batch() });
 
 const NEEDLES = ['#1d4a24', '#24592b', '#2d6a32', '#18401f', '#33763a'].map((c) => new THREE.Color(c));
-const WARM = [new THREE.Color(6, 4.2, 2), new THREE.Color(6.4, 5, 2.9), new THREE.Color(5.6, 3.5, 1.4)];
+/** Разноцветные огоньки: красный, зелёный, синий, жёлтый, тёплый белый, розовый. */
+const WARM = [new THREE.Color(2.2, 0.35, 0.3), new THREE.Color(0.35, 1.9, 0.45), new THREE.Color(0.45, 0.8, 2.4), new THREE.Color(2.3, 1.7, 0.35), new THREE.Color(2, 1.35, 0.75), new THREE.Color(1.9, 0.5, 1.6)];
 const BALLS = ['#b5121b', '#d4a017', '#c0c5cc', '#a10e2b', '#e0b43a'].map((c) => new THREE.Color(c));
 let seed = 1;
 const r = () => rand(seed++);
@@ -57,7 +58,7 @@ function garland(s: Sets, curve: THREE.Curve<THREE.Vector3>, o: { thick?: number
   const nb = Math.round(len * (o.bulbs ?? 9));
   for (let i = 0; i < nb; i++) {
     curve.getPointAt((i + r() * 0.5) / nb, p); const a = r() * Math.PI * 2;
-    s.bulb.add(new THREE.Matrix4().makeTranslation(p.x + Math.cos(a) * thick * 0.9, p.y + Math.sin(a) * thick * 0.9 - 0.01, p.z + Math.sin(a + 1) * thick * 0.9), WARM[i % 3]);
+    s.bulb.add(new THREE.Matrix4().makeTranslation(p.x + Math.cos(a) * thick * 0.9, p.y + Math.sin(a) * thick * 0.9 - 0.01, p.z + Math.sin(a + 1) * thick * 0.9), WARM[i % WARM.length]);
   }
   const nballs = Math.round(len * (o.balls ?? 0));
   for (let i = 0; i < nballs; i++) {
@@ -89,7 +90,7 @@ function tree(s: Sets, x: number, z: number, H: number, fine: boolean) {
   const nb = fine ? 170 : 110;
   for (let i = 0; i < nb; i++) {
     const t = i / nb; const y = 0.35 + t * (H - 0.5); const a = t * Math.PI * 2 * 7; const rad = R * (1 - t) * 0.96 + 0.04;
-    s.bulb.add(new THREE.Matrix4().makeTranslation(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad), WARM[i % 3]);
+    s.bulb.add(new THREE.Matrix4().makeTranslation(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad), WARM[i % WARM.length]);
   }
   for (let i = 0; i < 46; i++) {
     const t = 0.05 + r() * 0.85; const y = 0.35 + t * (H - 0.5); const a = r() * Math.PI * 2; const rad = R * (1 - t) * 0.92 + 0.05;
@@ -259,7 +260,7 @@ export const Holiday = memo(function Holiday({ layout, quality }: { layout: Layo
     const trees = layout.decor.filter((d) => d.kind === 'tree');
     trees.forEach((t, i) => tree(s, t.x, t.z, 2.55 + (i % 2) * 0.25, fine));
     // 6. Огоньки под потолком: ряды нитей поперёк зала
-    for (let z = 1.6; z < h - 0.8; z += 2.35) { const n = Math.round(w / 0.22); for (let i = 0; i < n; i++) { const t = i / n; const x = 0.4 + t * (w - 0.8); const sag = Math.abs(Math.sin(t * Math.PI * Math.round(w / 4))) * 0.12; s.bulb.add(new THREE.Matrix4().makeTranslation(x, CEIL - 0.06 - sag, z + Math.sin(i) * 0.02), WARM[i % 3]); } }
+    for (let z = 1.6; z < h - 0.8; z += 2.35) { const n = Math.round(w / 0.22); for (let i = 0; i < n; i++) { const t = i / n; const x = 0.4 + t * (w - 0.8); const sag = Math.abs(Math.sin(t * Math.PI * Math.round(w / 4))) * 0.12; s.bulb.add(new THREE.Matrix4().makeTranslation(x, CEIL - 0.06 - sag, z + Math.sin(i) * 0.02), WARM[i % WARM.length]); } }
     // 7. Снежинки на нитях над проходами
     for (let i = 0; i < 70; i++) {
       const x = 1 + rand(i * 3) * (w - 2); const z = 1 + rand(i * 3 + 1) * (h - 2.5); const y = 2.7 + rand(i * 3 + 2) * 0.6;
