@@ -123,7 +123,9 @@ function Player({ layout }: { layout: Layout }) {
     const active = s.entered && !s.panel;
     if (!active) keys.clear();
     const on = (...c: string[]) => (c.some((k) => keys.has(k)) ? 1 : 0);
-    let fx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + (active ? stick.x : 0);
+    // Стрелки влево и вправо поворачивают взгляд, как мышь; A и D шагают вбок.
+    player.yaw += (on('ArrowLeft') - on('ArrowRight')) * 2.4 * time;
+    let fx = on('KeyD') - on('KeyA') + (active ? stick.x : 0);
     let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0);
     const len = Math.hypot(fx, fz);
     if (len > 1) { fx /= len; fz /= len; }
