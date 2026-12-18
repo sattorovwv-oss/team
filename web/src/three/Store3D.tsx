@@ -8,6 +8,8 @@ import { Exterior } from './Exterior';
 import { Holiday } from './Holiday';
 import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
+import { aimDoor, doorBlocks, toggleDoor } from './doors';
+import { Coolers } from './Cooler';
 import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
@@ -29,6 +31,7 @@ export function act() {
   const s = useStore.getState();
   if (s.panel || !s.entered) return;
   if (s.focus?.kind === 'product') void s.add(s.focus.id);
+  if (s.focus?.kind === 'door') toggleDoor(s.focus.key);
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
 }
@@ -63,7 +66,7 @@ export function undo() {
   if (!s.panel && s.focus?.kind === 'product') void s.putBack(s.focus.id);
 }
 
-const sameFocus = (a: Focus, b: Focus) => a?.kind === b?.kind && (a?.kind !== 'product' || a.id === (b as { id: number }).id);
+const sameFocus = (a: Focus, b: Focus) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Телефон на боку: кадр низкий, и тележка с руками выглядят далёкими и мелкими.
@@ -202,6 +205,8 @@ function Player({ layout }: { layout: Layout }) {
     const cos = Math.cos(player.yaw);
     const k = 1 - Math.exp(-dt * 10);
     // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
+    // Открытая дверца холодильника — тоже препятствие.
+    const blocked = (x: number, z: number) => layout.blocked(x, z) || doorBlocks(layout, x, z);
     const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.yaw + player.swing) : { x: 0, z: 0 });
     const deeper = (now: number, next: number) => Math.abs(next) > Math.abs(now) + 1e-6;
     for (let i = 0; i < steps; i++) {
@@ -209,16 +214,16 @@ function Player({ layout }: { layout: Layout }) {
       speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
       const nx = player.x + speed.current.x * dt;
       const nz = player.z + speed.current.z * dt;
-      const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
+      const stuck = blocked(player.x, player.z); // например, после перестановки полок или дверца открылась на покупателя
       const now = wall(player.x, player.z);
-      if (stuck || (!layout.blocked(nx, player.z) && !deeper(now.x, wall(nx, player.z).x))) player.x = nx; else speed.current.x = 0;
-      if (stuck || (!layout.blocked(player.x, nz) && !deeper(now.z, wall(player.x, nz).z))) player.z = nz; else speed.current.z = 0;
+      if (stuck || (!blocked(nx, player.z) && !deeper(now.x, wall(nx, player.z).x))) player.x = nx; else speed.current.x = 0;
+      if (stuck || (!blocked(player.x, nz) && !deeper(now.z, wall(player.x, nz).z))) player.z = nz; else speed.current.z = 0;
     }
     // Повернулись к стене вплотную — тележка мягко отодвигает покупателя назад.
     const push = wall(player.x, player.z);
     const soft = 1 - Math.exp(-time * 10);
-    if (!layout.blocked(player.x + push.x * soft, player.z)) player.x += push.x * soft;
-    if (!layout.blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
+    if (!blocked(player.x + push.x * soft, player.z)) player.x += push.x * soft;
+    if (!blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
     walked.current += moving * time;
@@ -244,6 +249,9 @@ function Player({ layout }: { layout: Layout }) {
         const t = rayBox(camera.position, dir, slot.box);
         if (t < best) { best = t; focus = { kind: 'product', id: slot.productId }; }
       }
+      // Закрытая дверца стоит перед товаром: сначала её открывают
+      const door = aimDoor(layout, camera.position, dir, best);
+      if (door) focus = { kind: 'door', key: door.key, open: door.open };
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
       if (!focus && layout.counters.some((c) => near(c.x, Math.min(c.z + c.len / 2, Math.max(c.z - c.len / 2, player.z)), 1.5))) focus = { kind: 'till' };
@@ -400,6 +408,7 @@ export default memo(function Store3D() {
       <Room layout={layout} />
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
+      <Coolers layout={layout} />
       <Signs layout={layout} sections={map.sections} lang={lang} />
       <Decor layout={layout} />
       <Holiday layout={layout} quality={q} />

@@ -7,6 +7,7 @@ import { inCart, useStore } from '../store';
 import { DEPTH, DOOR_W, type Layout, type Rack, RACK_H, type Slot, TIER_H, TIER_Y, toWorld } from './layout';
 import { girihTexture, signTexture, streetTexture, wallTexture, weaveTexture } from './tajik';
 import { boardTexture, ceilingTexture, floorTexture, shadowTexture, tagTexture } from './textures';
+import { faceOf, LEAF_TOP, leafSplit } from './doors';
 import { isHidden, registerSide, type ShelfItem } from './stock';
 import { rand, type Visual, visualOf } from './visuals';
 
@@ -123,6 +124,7 @@ export function Room({ layout }: { layout: Layout }) {
 const STYLE = {
   gondola: { frame: '#2f3034', board: '#4a4b51', back: '#3b3c41' },
   fridge: { frame: '#e8ecee', board: '#f4f7f8', back: '#cfe0e8' },
+  cooler: { frame: '#2b2e33', board: '#eef3f6', back: '#d6e7f0' },
   wood: { frame: '#7a4e2c', board: '#95653c', back: '#664229' },
   produce: { frame: '#34302d', board: '#9a6238', back: '#b98450' },
 };
@@ -153,7 +155,7 @@ function furniture(racks: Rack[]) {
       }
       continue;
     }
-    const cold = r.style === 'fridge';
+    const cold = r.style === 'fridge' || r.style === 'cooler';
     put(cold ? 'back' : 'solid', slab(len, RACK_H, 0.05, 0, RACK_H / 2, 0, back));
     // Под каждой полкой темнее: свет сверху туда не достаёт
     if (!cold) for (const s of [1, -1]) for (const y of TIER_Y) put('solid', dusk(len - 0.1, TIER_H - 0.03, back).rotateY(s === 1 ? 0 : Math.PI).translate(0, y + TIER_H / 2, s * 0.028));
@@ -168,6 +170,14 @@ function furniture(racks: Rack[]) {
       if (cold) put('lamp', new THREE.BoxGeometry(len - 0.12, 0.03, 0.03).translate(0, RACK_H - 0.05, s * (d / 2 - 0.05)));
     }
     for (const y of TIER_Y) put('solid', slab(len, 0.025, d * 0.98, 0, y - 0.008, 0, board));
+    if (r.style === 'cooler') {
+      const { span, n, step } = leafSplit(len);
+      for (const s of [1, -1]) {
+        // светодиодные стойки между дверцами и короб над ними
+        for (let k = 1; k < n; k++) put('lamp', new THREE.BoxGeometry(0.014, RACK_H - 0.3, 0.014).translate(-span / 2 + k * step, RACK_H / 2, s * (d / 2 - 0.012)));
+        put('solid', slab(len, 0.2, 0.075, 0, LEAF_TOP + 0.1, s * faceOf(r), frame));
+      }
+    }
   }
   const merge = (list: THREE.BufferGeometry[]) => (list.length ? mergeGeometries(list) : undefined);
   return { solid: merge(sets.solid), back: merge(sets.back), crate: merge(sets.crate), shade: merge(sets.shade), lamp: merge(sets.lamp), weave: merge(sets.weave) };

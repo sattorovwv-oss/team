@@ -176,6 +176,14 @@ function FocusCard() {
   const { focus, products, cart, pending, lang, busy } = useStore();
   const t = useT();
   if (!focus) return null;
+  if (focus.kind === 'door') {
+    return (
+      <button className="prompt" onClick={act}>
+        <span className="prompt-ico"><Icon name="fridge" /></span>
+        {t(focus.open ? 'closeFridge' : 'openFridge')} <kbd>E</kbd>
+      </button>
+    );
+  }
   if (focus.kind !== 'product') {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
@@ -347,7 +355,7 @@ export function Hud() {
           {cart?.summary.subtotal ? num(cart.summary.subtotal) : t('cart')}<kbd>B</kbd>
         </button>
       </nav>
-      {!panel && <span className={`dot${focus?.kind === 'product' ? ' is-on' : ''}`} />}
+      {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
         {TOUCH ? <PhoneFocus /> : <FocusCard />}
