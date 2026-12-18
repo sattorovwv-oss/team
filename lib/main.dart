@@ -73,6 +73,8 @@ class _GameScreenState extends State<GameScreen> {
       },
     )
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      // Без масштаба двумя пальцами: иначе второй палец отменяет касание первого.
+      ..enableZoom(false)
       ..setBackgroundColor(const Color(0xFFD8232A))
       ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) => setState(() => _loading = false)))
       ..setOnConsoleMessage((m) => debugPrint('[game] ${m.message}'));
