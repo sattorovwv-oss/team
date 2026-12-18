@@ -16,6 +16,7 @@ import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
 import { Counters, RouteArrows, Scale, Trolley } from './Props';
 import { overrun } from './trolley';
+import { camMode } from './cam';
 
 const EYE = 1.62;
 /** Поворот пальцем копится здесь и доходит до камеры плавно, за несколько кадров. */
@@ -265,21 +266,41 @@ function Player({ layout }: { layout: Layout }) {
     if (!active) swipe.yaw = swipe.pitch = 0;
     frame(camera as THREE.PerspectiveCamera, size.width, size.height);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    // Глаза персонажа: от них считаем, на что он смотрит, в любом режиме камеры.
+    camera.updateMatrixWorld();
+    const eye = camera.position.clone();
+    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(eye).normalize();
+    const pc = camera as THREE.PerspectiveCamera;
+    const mode = camMode.now;
+    if (mode !== 'eyes') {
+      const fx = -Math.sin(player.yaw);
+      const fz = -Math.cos(player.yaw);
+      if (mode === 'back') {
+        // Со спины, чуть сверху; у стены камера подходит ближе, чтобы не уйти за неё.
+        let d = 3.4;
+        while (d > 0.9 && blocked(player.x - fx * d, player.z - fz * d)) d -= 0.2;
+        camera.position.set(player.x - fx * d, EYE + 0.95, player.z - fz * d);
+        camera.lookAt(player.x + fx * 2.2, 0.95 + player.pitch * 1.2, player.z + fz * 2.2);
+      } else {
+        // Сверху: куда смотрит персонаж — туда верх экрана. Потолок отсекаем ближней плоскостью камеры.
+        camera.position.set(player.x + fx * 2, 14, player.z + fz * 2);
+        camera.rotation.set(-Math.PI / 2, player.yaw, 0, 'YXZ');
+      }
+    }
+    const near = mode === 'top' ? 14 - 2.4 : 0.05; // сверху не видно ничего выше 2,4 м: потолка, ламп, гирлянд
+    if (pc.near !== near) { pc.near = near; pc.updateProjectionMatrix(); }
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;
-    // Луч через центр экрана (точку-прицел): при сдвинутом кадре он смотрит чуть ниже взгляда.
-    camera.updateMatrixWorld();
-    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(camera.position).normalize();
     let focus: Focus = null;
     if (active) {
       let best = REACH;
       for (const r of layout.racks) for (const slot of r.slots) {
-        const t = rayBox(camera.position, dir, slot.box);
+        const t = rayBox(eye, dir, slot.box);
         if (t < best) { best = t; focus = { kind: 'product', id: slot.productId }; }
       }
       // Закрытая дверца стоит перед товаром: сначала её открывают
-      const door = aimDoor(layout, camera.position, dir, best);
+      const door = aimDoor(layout, eye, dir, best);
       if (door) focus = { kind: 'door', key: door.key, open: door.open };
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };

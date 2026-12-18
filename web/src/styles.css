@@ -252,3 +252,6 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
   .map-list button { flex: none; min-height: 38px; white-space: nowrap; }
 }
 @media (max-height: 480px) { .planbox { height: calc(100dvh - 150px); } .map .dim { display: none; } .plan-tools { grid-template-columns: 1fr 1fr; } .plan-tools button { width: 42px; height: 42px; } }
+/* Кнопка камеры (глаза / сзади / сверху) — на телефоне справа от мини-карты */
+.hud.is-touch .camb { position: absolute; top: 12px; left: 112px; }
+@media (max-height: 480px) { .hud.is-touch .camb { top: 8px; left: 92px; } }

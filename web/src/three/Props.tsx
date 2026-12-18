@@ -8,6 +8,7 @@ import { heroHands, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
 import { hits, HOLD, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
+import { camMode } from './cam';
 import { rand, visualOf } from './visuals';
 
 const std = (color: string, p: object = {}) => <meshStandardMaterial color={color} roughness={0.6} {...p} />;
@@ -98,6 +99,9 @@ export function Scale({ at }: { at: Vec2 }) {
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
   const hands = useRef<THREE.Mesh>(null);
+  const me = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const step = useRef({ phase: 0, size: 0, x: 0, z: 0 });
   const hero = useStore((s) => s.hero);
   const arms = useMemo(() => heroHands(hero), [hero]);
   useEffect(() => () => arms.dispose(), [arms]);
@@ -115,16 +119,39 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.yaw + player.swing;
     const wall = overrun(layout, player.x, player.z, a);
     node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
-    hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    const eyes = camMode.now === 'eyes';
+    hands.current!.visible = eyes && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
+    // Вид со спины или сверху: виден сам покупатель, идёт и держит тележку.
+    const self = me.current!;
+    self.visible = !eyes;
+    if (eyes) return;
+    self.position.set(player.x, 0, player.z);
+    self.rotation.y = player.yaw + Math.PI; // фигура смотрит в +z, игрок при yaw = 0 — в −z
+    const st = step.current;
+    const way = Math.hypot(player.x - st.x, player.z - st.z);
+    st.x = player.x; st.z = player.z;
+    st.phase += way * 4.2;
+    st.size += (Math.min(1, way / Math.max(dt, 0.001) / 2) * 0.55 - st.size) * (1 - Math.exp(-dt * 8));
+    const swing = Math.sin(st.phase) * st.size;
+    const [, armL, armR, legL, legR] = body.current!.children;
+    legR.rotation.x = swing;
+    legL.rotation.x = -swing;
+    armL.rotation.x = armR.rotation.x = -0.95 * (1 - Math.min(1, Math.abs(player.swing) / 0.5));
   });
 
   return (
+    <>
     <group ref={ref}>
       <TrolleyModel />
       <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} />
     </group>
+    <group ref={me} visible={false}>
+      <Person ref={body} hero={hero} />
+      <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
+    </group>
+    </>
   );
 }
 

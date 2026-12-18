@@ -5,6 +5,7 @@ import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
+import { type CamMode, camMode, nextCam } from '../three/cam';
 import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
 import { NearCard, Who } from './Talk';
@@ -294,6 +295,16 @@ function RunButton() {
   );
 }
 
+/** Кнопка камеры: своими глазами → со спины → сверху. */
+function CamButton({ mode, set }: { mode: CamMode; set: (m: CamMode) => void }) {
+  const icon = mode === 'eyes' ? 'eye' : mode === 'back' ? 'behind' : 'top';
+  return (
+    <button className="sq camb" onClick={() => set(nextCam())} aria-label="Camera">
+      <Icon name={icon} size={26} />
+    </button>
+  );
+}
+
 function Joystick() {
   const knob = useRef<HTMLSpanElement>(null);
   // Джойстиком владеет один палец — тот, что его коснулся. Остальные пальцы его не трогают.
@@ -344,6 +355,7 @@ export function Hud() {
   const { cart, zone, map, lang, focus, locked, open, user, panel, hero } = useStore();
   const t = useT();
   const section = map?.sections.find((s) => s.id === zone);
+  const [cam, setCam] = useState<CamMode>(camMode.now);
   return (
     <div className={`hud${TOUCH ? ' is-touch' : ''}`} inert={!!panel}>
       <div className="mm">
@@ -352,7 +364,9 @@ export function Hud() {
         {section && <div className="zone"><b>{tajikName(section)}</b><small>{secondName(section.name, lang)}</small></div>}
       </div>
       <RouteChip />
+      {TOUCH && <CamButton mode={cam} set={setCam} />}
       <nav className="top">
+        {!TOUCH && <CamButton mode={cam} set={setCam} />}
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
         <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
@@ -361,7 +375,7 @@ export function Hud() {
           {cart?.summary.subtotal ? num(cart.summary.subtotal) : t('cart')}<kbd>B</kbd>
         </button>
       </nav>
-      {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
+      {!panel && cam === 'eyes' && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
         {TOUCH ? <PhoneFocus /> : <FocusCard />}
