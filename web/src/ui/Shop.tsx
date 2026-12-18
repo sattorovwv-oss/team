@@ -4,6 +4,7 @@ import type { Banner, Product } from '../api/types';
 import { brandOf, glyphs, money, num, pick, qty, searchable } from '../i18n';
 import { type Filter, player, useStore, useT } from '../store';
 import { toWorld } from '../three/layout';
+import { PlanView } from './PlanView';
 import { dateTime, ErrorBox, Icon, Loaded, Panel, Price, Stars, Stepper, Thumb, useLoad } from './kit';
 
 export const isDeal = (p: Product) => p.promoType !== 'none' || p.discountPercent > 0;
@@ -246,7 +247,7 @@ export function MapPanel() {
   return (
     <Panel title={t('storeMap')} sub={t('pickSection')} wide={1200}>
       <div className="map">
-        <div className="plan" style={{ aspectRatio: `${W} / ${H}` }}>
+        <PlanView W={W} H={H} sections={map.sections} lang={lang} go={go}>
           <svg viewBox={`0 0 ${W} ${H}`}>
             <defs><pattern id="g" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M2 0H0V2" fill="none" stroke="#e5d9c5" strokeWidth=".06" /></pattern></defs>
             <rect width={W} height={H} fill="#f3ecdf" /><rect width={W} height={H} fill="url(#g)" />
@@ -256,12 +257,7 @@ export function MapPanel() {
             {route && <><polyline points={route.points.map((p) => `${p.x},${p.z}`).join(' ')} fill="none" stroke="#fff" strokeWidth=".6" strokeLinejoin="round" strokeLinecap="round" /><polyline points={route.points.map((p) => `${p.x},${p.z}`).join(' ')} fill="none" stroke="#d8232a" strokeWidth=".32" strokeLinejoin="round" strokeLinecap="round" /><circle cx={route.goal.x} cy={route.goal.z} r=".45" fill="#d8232a" stroke="#fff" strokeWidth=".15" /></>}
             <path transform={`translate(${player.x} ${player.z}) rotate(${deg})`} d="M0-.9L.65.75 0 .4-.65.75z" fill="#17151a" stroke="#fff" strokeWidth=".16" strokeLinejoin="round" />
           </svg>
-          {map.sections.map((s) => (
-            <button key={s.id} className="plan-label" style={{ left: `${((s.x + s.width / 2) / W) * 100}%`, top: `${((s.y + s.height / 2) / H) * 100}%` }} onClick={() => go(s.id)}>
-              <i style={{ background: s.type === 'zone' ? s.color ?? '#999' : '#26262b' }} />{pick(lang, s.name)}
-            </button>
-          ))}
-        </div>
+        </PlanView>
         <p className="dim">▲ {t('youHere')}</p>
         {/* На телефоне подписи на плане не помещаются — вместо них список отделов */}
         <nav className="map-list">{map.sections.map((s) => <button key={s.id} onClick={() => go(s.id)}><i style={{ background: s.type === 'zone' ? s.color ?? '#999' : '#26262b' }} />{pick(lang, s.name)}</button>)}</nav>
