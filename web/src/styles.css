@@ -229,3 +229,7 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
   .pacts { bottom: 14px; gap: 10px; } .pact { width: 88px; height: 88px; } .pact-sm { width: 52px; height: 52px; }
 }
 @media (pointer: coarse) and (min-height: 481px) { .toasts { top: 172px; } }
+/* Телефон: включённые наклон и бег — жёлтые */
+.pact-sm.is-on { background: var(--yellow); color: var(--ink); border-color: #fff; }
+.hud .prun { position: absolute; left: 61px; bottom: 190px; }
+@media (max-height: 480px) { .hud .prun { left: 154px; bottom: 14px; } }

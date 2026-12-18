@@ -3,7 +3,7 @@ import { HEROES, saveHero } from '../heroes';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
-import { act, lockPointer, stick, turnAround, undo } from '../three/Store3D';
+import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
 import logo from '../assets/ansor_ai.webp';
 import { toWorld } from '../three/layout';
 import { secondName, tajikName } from '../three/tajik';
@@ -254,15 +254,28 @@ function PhoneActions() {
   const mine = p ? inCart({ cart, pending }, p.id) : 0;
   const out = p ? p.stock - mine <= 0 : false;
   const t = useT();
+  const [tilted, setTilted] = useState(tilt.on);
+  useEffect(() => () => setTilt(false), []);
+  const flip = () => { setTilt(!tilt.on); setTilted(tilt.on); };
   return (
     <div className="pacts">
-      {p && mine > 0
-        ? <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>
-        : <button className="pact-sm" onClick={turnAround} aria-label="180°"><Icon name="turn" size={28} /></button>}
+      {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
+      <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
       {p
         ? <button className="pact is-take" onClick={act} disabled={out || busy.has(p.id)} aria-label={t('take')}><Icon name="basket" size={38} /><em><Icon name="plus" size={16} /></em></button>
         : <button className="pact" onClick={act} aria-label={t('take')}><Icon name="hand" size={36} /></button>}
     </div>
+  );
+}
+
+/** Телефон: бег — нажал раз, бежит; нажал ещё раз, снова шагом. */
+function RunButton() {
+  const [run, setRun] = useState(pace.run);
+  useEffect(() => () => { pace.run = false; }, []);
+  return (
+    <button className={`prun pact-sm${run ? ' is-on' : ''}`} onClick={() => { pace.run = !pace.run; setRun(pace.run); }} aria-pressed={run} aria-label="Run">
+      <Icon name="run" size={30} />
+    </button>
   );
 }
 
@@ -325,6 +338,7 @@ export function Hud() {
       </div>
       {TOUCH && <Joystick />}
       {TOUCH && <PhoneActions />}
+      {TOUCH && <RunButton />}
     </div>
   );
 }

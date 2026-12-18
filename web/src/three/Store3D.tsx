@@ -29,9 +29,31 @@ export function act() {
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
 }
-/** Кнопка разворота на телефоне: повернуться кругом. */
-export function turnAround() {
-  player.yaw += Math.PI;
+/** Ходьба наклоном телефона: x — вправо, y — назад (как у джойстика), −1…1. */
+export const tilt = { on: false, x: 0, y: 0 };
+/** Быстрый бег, включается кнопкой на телефоне. */
+export const pace = { run: false };
+
+let base: { b: number; g: number } | null = null;
+const onTilt = (e: DeviceOrientationEvent) => {
+  if (e.beta == null || e.gamma == null) return;
+  // Положение телефона в момент включения считаем «стоим на месте».
+  base ??= { b: e.beta, g: e.gamma };
+  const axis = (deg: number) => {
+    const dead = 5; // мелкая дрожь рук не двигает персонажа
+    const full = 22; // на столько градусов — полный ход
+    const a = Math.abs(deg);
+    return a < dead ? 0 : Math.sign(deg) * Math.min(1, (a - dead) / (full - dead));
+  };
+  // Наклон верхом от себя уменьшает beta — это «вперёд», то есть y < 0.
+  tilt.y = axis(e.beta - base.b);
+  tilt.x = axis(e.gamma - base.g);
+};
+export function setTilt(on: boolean) {
+  tilt.on = on;
+  tilt.x = 0; tilt.y = 0; base = null;
+  if (on) window.addEventListener('deviceorientation', onTilt);
+  else window.removeEventListener('deviceorientation', onTilt);
 }
 export function undo() {
   const s = useStore.getState();
@@ -123,11 +145,13 @@ function Player({ layout }: { layout: Layout }) {
     const active = s.entered && !s.panel;
     if (!active) keys.clear();
     const on = (...c: string[]) => (c.some((k) => keys.has(k)) ? 1 : 0);
-    let fx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + (active ? stick.x : 0);
-    let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0);
+    const tx = active && tilt.on ? tilt.x : 0;
+    const ty = active && tilt.on ? tilt.y : 0;
+    let fx = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + (active ? stick.x : 0) + tx;
+    let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0) - ty;
     const len = Math.hypot(fx, fz);
     if (len > 1) { fx /= len; fz /= len; }
-    const v = on('ShiftLeft', 'ShiftRight') ? 4.6 : 2.7;
+    const v = on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     const k = 1 - Math.exp(-dt * 10);
