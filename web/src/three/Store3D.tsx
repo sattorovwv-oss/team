@@ -1,9 +1,14 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
+import { Exterior } from './Exterior';
+import { Holiday } from './Holiday';
 import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
+import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
@@ -178,16 +183,74 @@ function Player({ layout }: { layout: Layout }) {
   return null;
 }
 
-/** Мягкие отражения для металла и пластика. */
+/**
+ * Окружение для отражений: тёмный тёплый зал с полосами ламп под потолком и золотистыми огоньками.
+ * Его отражают глянцевая плитка, шары и металл — блики совпадают с тем, что висит над головой.
+ */
+function hallEnvironment() {
+  const env = new THREE.Scene();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(40, 3.5, 28), new THREE.MeshBasicMaterial({ color: '#3b2a1f', side: THREE.BackSide }));
+  box.position.y = 1.75; env.add(box);
+  const strip = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 9, 8.4) });
+  const warm = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 5.4, 2.2) });
+  const stripGeo = new THREE.BoxGeometry(0.2, 0.05, 2.6);
+  const dot = new THREE.SphereGeometry(0.05, 6, 4);
+  for (let x = -18; x <= 18; x += 4.25) for (let z = -12; z <= 12; z += 4.7) { const m = new THREE.Mesh(stripGeo, strip); m.position.set(x, 3.4, z); env.add(m); }
+  for (let x = -19; x <= 19; x += 0.5) for (const z of [-13.8, 13.8]) { const m = new THREE.Mesh(dot, warm); m.position.set(x, 3.2 + Math.sin(x * 2) * 0.1, z); env.add(m); }
+  for (let z = -13; z <= 13; z += 0.5) for (const x of [-19.8, 19.8]) { const m = new THREE.Mesh(dot, warm); m.position.set(x, 3.2 + Math.sin(z * 2) * 0.1, z); env.add(m); }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 28), new THREE.MeshBasicMaterial({ color: '#8a6a52' }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; env.add(floor);
+  return env;
+}
+
+/** Отражения для плитки, металла и пластика. */
 function Reflections() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const room = hallEnvironment();
+    const env = pmrem.fromScene(room, 0.02);
+    room.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
     scene.environment = env.texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.6;
+    // Плитке — своё, более сильное отражение: она полированная
+    const floor = scene.getObjectByName('floor') as THREE.Mesh | undefined;
+    const fm = floor?.material as THREE.MeshPhysicalMaterial | undefined;
+    if (fm) { fm.envMap = env.texture; fm.envMapIntensity = 0.9; fm.needsUpdate = true; }
     return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
+  return null;
+}
+
+/**
+ * Основной свет почти отвесно сверху, как от потолочных ламп. Под таким углом его блик на глянцевой плитке
+ * оказывается под ногами, а не пятном посреди кадра. Цель света добавлена в сцену, иначе её матрица не обновится.
+ */
+function KeyLight({ layout, q }: { layout: Layout; q: string }) {
+  const target = useMemo(() => new THREE.Object3D(), []);
+  return (
+    <>
+      <primitive object={target} position={[layout.width / 2, 0, layout.height / 2]} />
+      <directionalLight
+        target={target} position={[layout.width / 2 + 1.5, 18, layout.height / 2 + 2.5]} intensity={1.75} color="#ffe4c2" castShadow={q !== 'low'}
+        shadow-mapSize={q === 'high' ? [4096, 4096] : [2048, 2048]} shadow-camera-left={-23} shadow-camera-right={23} shadow-camera-top={17} shadow-camera-bottom={-17} shadow-camera-far={60} shadow-bias={-0.0006} shadow-normalBias={0.03}
+      />
+    </>
+  );
+}
+
+/** Свечение огоньков (bloom) и лёгкая виньетка. Работают во встроенном конвейере рендерера, без EffectComposer. */
+function Effects() {
+  const { gl, size } = useThree();
+  useEffect(() => {
+    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.35, 0.25, 1.6);
+    const vignette = new ShaderPass(VignetteShader);
+    vignette.uniforms.offset.value = 0.9;
+    vignette.uniforms.darkness.value = 1.05;
+    gl.setEffects([bloom, vignette]);
+    return () => { gl.setEffects(null as unknown as []); bloom.dispose(); vignette.dispose(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl]);
   return null;
 }
 
@@ -236,28 +299,28 @@ export default memo(function Store3D() {
     <Canvas
       key={q}
       id="view"
-      shadows={q === 'high'}
+      shadows={q === 'low' ? false : 'percentage'}
       dpr={q === 'low' ? 1 : q === 'medium' ? [1, 1.5] : [1, 2]}
-      gl={{ antialias: q !== 'low', powerPreference: 'high-performance' }}
+      gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' ? THREE.UnsignedByteType : THREE.HalfFloatType }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
-      onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 0.92; }}
+      onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}
     >
-      <color attach="background" args={['#171413']} />
-      <hemisphereLight args={['#fff8ee', '#8d7462', 1.75]} />
-      <directionalLight
-        position={[layout.width * 0.35, 18, layout.height * 0.8]} intensity={1.5} color="#fff3e2" castShadow={q === 'high'}
-        shadow-mapSize={[4096, 4096]} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-far={60} shadow-bias={-0.0006} shadow-normalBias={0.03}
-      />
-      <directionalLight position={[layout.width * 0.8, 8, -10]} intensity={0.55} color="#e6f0ff" />
+      <color attach="background" args={['#1c2740']} />
+      <hemisphereLight args={['#ffe8cc', '#7a5640', 1.3]} />
+      <KeyLight layout={layout} q={q} />
       {/* Player первым: тележка берёт уже обновлённую позицию */}
       <Player layout={layout} />
       <Reflections />
+      {q !== 'low' && <Effects />}
       <AdaptiveResolution />
-      {q === 'high' && <StaticShadows />}
+      {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
       <Signs layout={layout} sections={map.sections} lang={lang} />
+      <Decor layout={layout} />
+      <Holiday layout={layout} quality={q} />
+      <Exterior layout={layout} />
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
       <Trolley layout={layout} />

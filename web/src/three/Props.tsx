@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { player, useStore } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
-import { Person } from './People';
-import { canvasTexture } from './textures';
+import { heroHands, Person } from './People';
+import { counterTexture, girihTexture } from './tajik';
 import { hits, HOLD, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
 import { rand, visualOf } from './visuals';
@@ -18,10 +18,7 @@ export function Counters({ layout }: { layout: Layout }) {
 
 function Till({ c, active }: { c: Counter; active: boolean }) {
   const { len, width: w } = c;
-  const brand = useMemo(() => canvasTexture(512, 64, (g) => {
-    g.fillStyle = '#d8232a'; g.fillRect(0, 0, 512, 64);
-    g.fillStyle = '#fff'; g.font = 'italic 800 44px "Rubik Variable"'; g.textAlign = 'center'; g.fillText('korzinka', 256, 47);
-  }), []);
+  const brand = useMemo(() => counterTexture(), []);
   useEffect(() => () => brand.dispose(), [brand]);
   return (
     <group position={[c.x, 0, c.z]}>
@@ -30,7 +27,9 @@ function Till({ c, active }: { c: Counter; active: boolean }) {
       <mesh position={[-0.05, 0.905, len * 0.17]}><boxGeometry args={[w * 0.62, 0.012, len * 0.6]} />{std('#1d1d1f', { roughness: 0.9 })}</mesh>
       <mesh position={[-0.05, 0.906, -len * 0.22]}><boxGeometry args={[0.34, 0.014, 0.3]} />{std('#101012', { metalness: 0.5, roughness: 0.2 })}</mesh>
       <mesh position={[-0.05, 0.915, -len * 0.22]}><boxGeometry args={[0.24, 0.004, 0.012]} /><meshBasicMaterial color="#ff3030" toneMapped={false} /></mesh>
-      <mesh position={[-w / 2 - 0.032, 0.62, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[len, 0.22]} /><meshStandardMaterial map={brand} /></mesh>
+      {([[-w / 2 - 0.006, 0, -Math.PI / 2, len], [w / 2 + 0.006, 0, Math.PI / 2, len], [0, len / 2 + 0.006, 0, w], [0, -len / 2 - 0.006, Math.PI, w]] as const).map(([x, z, r, size]) => (
+        <mesh key={r} position={[x, 0.45, z]} rotation-y={r}><planeGeometry args={[size, 0.74]} /><meshStandardMaterial map={brand} roughness={0.8} /></mesh>
+      ))}
       {/* монитор кассира */}
       <mesh position={[0.26, 1.12, -len * 0.4]}><cylinderGeometry args={[0.02, 0.02, 0.45]} />{std('#222')}</mesh>
       <mesh position={[0.26, 1.36, -len * 0.4]} rotation-y={0.5}><boxGeometry args={[0.38, 0.26, 0.03]} />{std('#17181a')}</mesh>
@@ -51,7 +50,7 @@ function Cashier({ x, z }: { x: number; z: number }) {
     const scanning = useStore.getState().panel?.kind === 'checkout';
     arm.rotation.x = THREE.MathUtils.lerp(arm.rotation.x, scanning ? -1.05 + Math.sin(t * 5) * 0.18 : -0.12, 0.1);
   });
-  return <group position={[x, 0, z]} rotation-y={-1.07}><Person ref={ref} shirt="#d8232a" badge castShadow /></group>;
+  return <group position={[x, 0, z]} rotation-y={-1.07}><Person ref={ref} shirt="#f3ead6" badge folk castShadow /></group>;
 }
 
 /** Покупки на ленте: после скана уезжают за сканер. */
@@ -81,9 +80,11 @@ function Belt({ len }: { len: number }) {
 }
 
 export function Scale({ at }: { at: Vec2 }) {
+  const wood = useMemo(() => { const t = girihTexture(); t.repeat.set(2, 3); return t; }, []);
+  useEffect(() => () => wood.dispose(), [wood]);
   return (
     <group position={[at.x, 0, at.z]}>
-      <mesh position-y={0.42} castShadow><boxGeometry args={[0.56, 0.84, 0.56]} />{std('#7a5238')}</mesh>
+      <mesh position-y={0.42} castShadow><boxGeometry args={[0.56, 0.84, 0.56]} /><meshStandardMaterial map={wood} roughness={0.8} /></mesh>
       <mesh position-y={0.86}><boxGeometry args={[0.62, 0.05, 0.62]} />{std('#3b3b42')}</mesh>
       <mesh position-y={0.94}><boxGeometry args={[0.44, 0.1, 0.4]} />{std('#eceae5')}</mesh>
       <mesh position-y={1.005}><boxGeometry args={[0.46, 0.02, 0.42]} />{std('#cfd3d6', { metalness: 0.8, roughness: 0.25 })}</mesh>
@@ -96,6 +97,10 @@ export function Scale({ at }: { at: Vec2 }) {
 
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
+  const hands = useRef<THREE.Mesh>(null);
+  const hero = useStore((s) => s.hero);
+  const arms = useMemo(() => heroHands(hero), [hero]);
+  useEffect(() => () => arms.dispose(), [arms]);
 
   useFrame((_, dt) => {
     const node = ref.current!;
@@ -110,12 +115,14 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.yaw + player.swing;
     const wall = overrun(layout, player.x, player.z, a);
     node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+    hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
   });
 
   return (
     <group ref={ref}>
       <TrolleyModel />
+      <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} />
     </group>
   );

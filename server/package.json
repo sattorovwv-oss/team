@@ -9,7 +9,9 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
-    "seed:prod": "node dist/database/seed"
+    "seed:prod": "node dist/database/seed",
+    "goods": "ts-node -r tsconfig-paths/register src/database/add-tajik.ts",
+    "goods:prod": "node dist/database/add-tajik"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.13",

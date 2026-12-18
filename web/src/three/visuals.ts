@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { fileUrl } from '../api/client';
 import type { Product } from '../api/types';
 import { glyphs } from '../i18n';
+import { drawPack, type Fill, ownGoods, tajikProduct } from './goods';
 import { PRODUCE, PRODUCE_ROUGH, PRODUCE_SIZE, produceGeo } from './produce';
 
 // Картинок товаров в API пока нет, поэтому упаковка рисуется сама: форма — по разделу,
@@ -33,6 +34,12 @@ export const isProduce = (p: Product) => kindOf(p) === 'produce';
 const PACK_COLOR: [RegExp, string][] = [
   [/coca-cola/, "#4a1a12"], [/red-bull/, "#24408e"], [/mineral/, "#5aa9d6"], [/olma-sharbati/, "#8fb83a"], [/anor/, "#a3243b"], [/choy-limon/, "#c98a1e"],
   [/zaytun/, "#6d7a2b"], [/kungaboqar/, "#e0a81c"], [/soya/, "#3a221a"], [/zira/, "#2f6b45"], [/qora-choy/, "#8c2f25"], [/shokolad/, "#6b3a24"], [/taglik/, "#4fb0a5"],
+];
+
+/** Что нарисовано на упаковке. Хлеб без рисунка. */
+const FILLS: [RegExp, Fill][] = [
+  [/red-bull|coca-cola|non-pishiriqlar|kanselyariya/, undefined as unknown as Fill], [/soya/, 'mung'], [/zaytun/, 'leaf'], [/yog$/, 'flower'], [/anor/, 'fruit'], [/olma|sharbat|salati|choy-limon/, 'fruit'], [/oshi|guruch/, 'rice'],
+  [/findiqli|shokolad/, 'hazel'], [/popkorn|ozuqa/, 'chickpea'], [/kraker|chips|chuchvara|manti/, 'pasta'], [/gosht|kolbasa|sosiska|filesi/, 'meat'], [/pishloq|sut|plombir|tuxum/, 'milk'], [/qahva/, 'hazel'], [/gigiyena|kimyo|taglik/, 'drop'], [/./, 'flower'],
 ];
 
 /** Размеры одной единицы на полке, метры. */
@@ -73,7 +80,8 @@ function drawLabel(g: CanvasRenderingContext2D, p: Product, x: number, y: number
   else if (seed % 3 === 1) { g.moveTo(x, y + h * 0.66); g.lineTo(x + w, y + h * 0.52); g.lineTo(x + w, y + h); g.lineTo(x, y + h); }
   else g.ellipse(x + w / 2, y + h * 0.86, w * 0.62, h * 0.24, 0, 0, 7);
   g.fill();
-  const title = glyphs(p.name.uz).replace(/(, | «).*$/, '').trim() || glyphs(p.name.uz);
+  const full = glyphs(p.name.ru ?? p.name.uz);
+  const title = full.replace(/(, | «).*$/, '').trim() || full;
   g.textAlign = 'center';
   g.fillStyle = '#fffdf8';
   const bh = h * 0.4;
@@ -175,7 +183,7 @@ function packGeo(kind: Kind, fine: boolean): THREE.BufferGeometry {
 }
 
 /** geometry — подробная, для миниатюр и товара в тележке; shelf — лёгкая, для сотен штук на полках. */
-export interface Visual { geometry: THREE.BufferGeometry; shelf: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; size: [number, number, number]; kind: Kind; tinted: boolean }
+export interface Visual { geometry: THREE.BufferGeometry; shelf: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; size: [number, number, number]; kind: Kind | 'own'; stack: number; tinted: boolean }
 const cache = new Map<string, Visual>();
 
 // Форма одна на все товары вида: пара десятков геометрий вместо отдельной у каждого товара.
@@ -196,16 +204,18 @@ export function visualOf(p: Product): Visual {
   if (hit) return hit;
   const kind = kindOf(p);
   let v: Visual;
-  if (kind === 'produce') {
+  const own = ownGoods(p);
+  if (own) v = { ...own, kind: 'own', tinted: false };
+  else if (kind === 'produce') {
     const found = PRODUCE.find(([re]) => re.test(p.slug));
     const shape = found?.[2] ?? 'ball';
     const color = found?.[1] ?? p.category?.color ?? '#7cb342';
-    v = { ...shapeOf(`${shape}|${color}`, (fine) => produceGeo(shape, color, fine)), material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: PRODUCE_ROUGH[shape] ?? 0.62, side: shape === 'cabbage' ? THREE.DoubleSide : THREE.FrontSide }), size: PRODUCE_SIZE[shape], kind, tinted: true };
+    v = { ...shapeOf(`${shape}|${color}`, (fine) => produceGeo(shape, color, fine)), material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: PRODUCE_ROUGH[shape] ?? 0.62, side: shape === 'cabbage' || shape === 'herb' ? THREE.DoubleSide : THREE.FrontSide }), size: PRODUCE_SIZE[shape], kind, stack: 0, tinted: true };
   } else {
     const seed = hash(p.slug);
     const known = PACK_COLOR.find(([re]) => re.test(p.slug))?.[1];
-    const own = kind === 'loaf' ? '#c98743' : p.category?.color ?? p.section?.color ?? '#d8232a';
-    const base = known ?? tint(own, ((seed % 5) - 3) * 0.03, ((seed % 9) - 4) * 0.006);
+    const tone = kind === 'loaf' ? '#c98743' : p.category?.color ?? p.section?.color ?? '#d8232a';
+    const base = known ?? tint(tone, ((seed % 5) - 3) * 0.03, ((seed % 9) - 4) * 0.006);
     const round = ['bottle', 'can', 'jar', 'cup', 'cake'].includes(kind);
     const cv = document.createElement('canvas');
     cv.width = round ? 512 : 272;
@@ -219,6 +229,8 @@ export function visualOf(p: Product): Visual {
       g.fillStyle = kind === 'bottle' ? tint(base, -0.1) : base;
       g.fillRect(0, 0, cv.width, cv.height);
       const paint = (x: number, y: number, pw: number, ph: number) => {
+        const art = FILLS.find(([re]) => re.test(`${p.slug} ${p.category?.slug ?? ''}`))?.[1];
+        if (!img && art && p.brand?.name.toLowerCase() !== glyphs(p.name.uz).toLowerCase()) return drawPack(g, x, y, pw, ph, { title: tajikProduct(p), sub: p.name.ru ?? p.name.uz, size: p.size, base, fill: art, brand: p.brand?.name });
         if (!img) return drawLabel(g, p, x, y, pw, ph, base, round ? 0.62 : 0.9);
         g.fillStyle = '#fff'; g.fillRect(x, y, pw, ph);
         const k = Math.min(pw / img.width, ph / img.height);
@@ -241,7 +253,7 @@ export function visualOf(p: Product): Visual {
       img.onload = () => { draw(img); thumbs.delete(key); };
       img.src = fileUrl(image);
     }
-    v = { ...shapeOf(kind, (fine) => packGeo(kind, fine)), material: new THREE.MeshStandardMaterial({ map: texture, roughness: kind === 'can' || kind === 'bottle' ? 0.35 : 0.7 }), size: [w, kind === 'tray' || kind === 'eggs' ? d * 0.95 : h, d], kind, tinted: false };
+    v = { ...shapeOf(kind, (fine) => packGeo(kind, fine)), material: new THREE.MeshStandardMaterial({ map: texture, roughness: kind === 'can' || kind === 'bottle' ? 0.35 : 0.7 }), size: [w, kind === 'tray' || kind === 'eggs' ? d * 0.95 : h, d], kind, stack: 0, tinted: false };
   }
   cache.set(key, v);
   return v;

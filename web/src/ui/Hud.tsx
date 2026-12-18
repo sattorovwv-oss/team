@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { HEROES, saveHero } from '../heroes';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
 import { inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, stick, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
+import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
 import { NearCard, Who } from './Talk';
 
@@ -20,24 +22,43 @@ export function LangSwitch() {
 
 export function Start() {
   const t = useT();
-  const { products, user, open } = useStore();
+  const { products, user, open, hero, lang } = useStore();
+  const [picking, setPicking] = useState(false);
   const show = ['coca-cola-1-5', 'sut-3-2', 'kok-choy-zira'].map((s) => [...products.values()].find((p) => p.slug === s)).filter((p) => !!p);
   const enter = () => {
+    saveHero(hero);
     useStore.setState({ entered: true });
     if (!TOUCH) lockPointer(document.querySelector('#view canvas'));
   };
+  if (picking) return (
+    <main className="start pick">
+      <div className="pick-box">
+        <h2>{t('pickHero')}</h2>
+        <div className="frieze" />
+        <div className="heroes" role="group" aria-label={t('pickHero')}>
+          {HEROES.map((h, i) => (
+            <button key={h.photo} aria-pressed={i === hero} onClick={() => useStore.setState({ hero: i })}>
+              <img src={h.photo} alt="" width={326} height={690} /><span>{pick(lang, h.name)}</span>
+            </button>
+          ))}
+        </div>
+        <button className="btn btn-l" autoFocus onClick={enter}>{t('enter')} <Icon name="arrow" /></button>
+      </div>
+    </main>
+  );
   return (
     <main className="start">
       <div className="start-top"><LangSwitch /></div>
       <div className="sign">
         <div className="sign-red">
-          <h1>Korzinka <em>3D</em></h1>
+          <p className="sign-top">Супермаркети</p><h1>Тоҷикистон <em>3D</em></h1>
           <div className="sign-art">{show.map((p) => <Thumb key={p.id} p={p} size={180} />)}</div>
         </div>
+        <div className="frieze" />
         <p className="sign-band">{t('tagline')}</p>
         <div className="sign-card">
           <p>{t('intro')}</p>
-          <button className="btn btn-l" autoFocus onClick={enter}>{t('enter')} <Icon name="arrow" /></button>
+          <button className="btn btn-l" autoFocus onClick={() => setPicking(true)}>{t('enter')} <Icon name="arrow" /></button>
           {user
             ? <button className="link" onClick={() => open({ kind: 'account', tab: 'profile' })}><Icon name="user" size={18} /> {glyphs(user.fullName)}</button>
             : <button className="link" onClick={() => open({ kind: 'auth' })}><Icon name="user" size={18} /> {t('login')} / {t('register')}</button>}
@@ -221,7 +242,7 @@ export function Toasts() {
 }
 
 export function Hud() {
-  const { cart, zone, map, lang, focus, locked, open, user, panel } = useStore();
+  const { cart, zone, map, lang, focus, locked, open, user, panel, hero } = useStore();
   const t = useT();
   const section = map?.sections.find((s) => s.id === zone);
   return (
@@ -229,12 +250,12 @@ export function Hud() {
       <div className="mm">
         <button className="mm-round" onClick={() => open({ kind: 'map' })} aria-label={t('map')}><MiniMap /></button>
         <kbd>M</kbd>
-        {section && <div className="zone"><b>{pick(lang, section.name)}</b><small>{pick(lang === 'ru' ? 'uz' : 'ru', section.name)}</small></div>}
+        {section && <div className="zone"><b>{tajikName(section)}</b><small>{secondName(section.name, lang)}</small></div>}
       </div>
       <RouteChip />
       <nav className="top">
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
-        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><Icon name="user" /><kbd>P</kbd></button>
+        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
         <button className="cartbtn" onClick={() => open({ kind: 'cart' })}>
           <span className="cartico"><Icon name="basket" size={26} />{!!cart?.summary.units && <em>{cart.summary.units}</em>}</span>

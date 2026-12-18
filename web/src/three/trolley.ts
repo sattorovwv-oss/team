@@ -1,4 +1,4 @@
-import { type Box, type Layout, rayBox, type Vec2 } from './layout';
+import { type Box, DOOR_W, entranceX, type Layout, OUTSIDE, rayBox, type Vec2 } from './layout';
 
 /** От покупателя до ручки тележки, м. Свою держим дальше, чтобы она была видна от первого лица. */
 export const HOLD = 1.16;
@@ -21,7 +21,10 @@ const EDGE = [REAR, 0.17, 0.48, NOSE].flatMap((f) => [-1, 0, 1].map((side) => [f
 export function overrun(l: Layout, x: number, z: number, a: number, hold = HOLD): Vec2 {
   const c = [spot(x, z, a, REAR, -1, hold), spot(x, z, a, REAR, 1, hold), spot(x, z, a, NOSE, -1, hold), spot(x, z, a, NOSE, 1, hold)];
   const fix = (v: number[], size: number) => Math.max(0, WALL - Math.min(...v)) - Math.max(0, Math.max(...v) - (size - WALL));
-  return { x: fix(c.map((p) => p.x), l.width), z: fix(c.map((p) => p.z), l.height) };
+  // На улице и в проёме дверей тележка может быть дальше фасада: там тротуар
+  const door = entranceX(l.entrance ? [l.entrance] : [], l.width);
+  const out = z > l.height - 0.3 || Math.abs(x - door) < DOOR_W / 2;
+  return { x: fix(c.map((p) => p.x), l.width), z: fix(c.map((p) => p.z), out ? l.height + OUTSIDE : l.height) };
 }
 
 /** Задевает ли тележка полку, кассу или весы. */

@@ -122,7 +122,7 @@ function Bonuses() {
   const t = useT();
   const q = useLoad(api.bonus, []);
   return <Loaded q={q}>{(b) => <>
-    <div className="pluscard"><span>Korzinka <b>plus</b></span><Price value={b.balance} size={54} /><small>{t('bonusRate', b.rate)}</small></div>
+    <div className="pluscard"><span>Тоҷикистон <b>plus</b></span><Price value={b.balance} size={54} /><small>{t('bonusRate', b.rate)}</small></div>
     <ul className="ledger">{b.items.map((x) => <li key={x.id}><span>{t(`b_${x.type}`)}<small>{dateTime(x.createdAt)}</small></span><span className={x.amount > 0 ? 'plus' : 'minus'}><b>{x.amount > 0 ? '+' : '−'}{num(Math.abs(x.amount))}</b><small>{num(x.balanceAfter)}</small></span></li>)}</ul>
   </>}</Loaded>;
 }

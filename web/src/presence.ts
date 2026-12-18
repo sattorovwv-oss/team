@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { api, ApiError } from './api/client';
 import type { Spot } from './api/types';
-import { player } from './store';
+import { withHero } from './heroes';
+import { player, useStore } from './store';
 
 /** Другой покупатель: x, z, yaw — где он нарисован сейчас, to — куда идёт, left — за сколько секунд дойдёт. */
 interface Walker { x: number; z: number; yaw: number; to: Spot; left: number }
@@ -18,7 +19,7 @@ export const walkers = new Map<string, Walker>();
 export const useCrowd = create<string[]>(() => []);
 
 const SHIRTS = ['#2f6fd6', '#2e9b5b', '#f0b429', '#7d4cc9', '#f07a2b', '#16a0a8', '#ece7dc', '#dd5a93'];
-/** Цвет одежды берём из id: на всех экранах человек одет одинаково. Красный оставлен кассиру. */
+/** Цвет точки на карте берём из id: на всех экранах он одинаковый. */
 export const shirtOf = (id: string) => SHIRTS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % SHIRTS.length];
 
 /** gap — сколько секунд прошло с прошлого ответа. */
@@ -48,9 +49,11 @@ export function walk(w: Walker, dt: number) {
   return Math.hypot(dx, dz);
 }
 
-export const ID = crypto.getRandomValues(new Uint32Array(2)).join('-');
+const [A, B] = crypto.getRandomValues(new Uint32Array(2));
+/** Свой id; в нём закодирован выбранный персонаж, поэтому обновляется при отправке места. */
+export let ID = `${A}-${B}`;
 const round = (n: number) => Math.round(n * 100) / 100;
-const here = (): Spot => ({ id: ID, x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
+const here = (): Spot => ({ id: (ID = `${withHero(A, useStore.getState().hero)}-${B}`), x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
 
 /** Покупатель вошёл в зал: сообщаем серверу, где он, и получаем остальных. Возвращает функцию выхода. */
 export function join() {
