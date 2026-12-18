@@ -281,6 +281,8 @@ function RunButton() {
 
 function Joystick() {
   const knob = useRef<HTMLSpanElement>(null);
+  // Джойстиком владеет один палец — тот, что его коснулся. Остальные пальцы его не трогают.
+  const owner = useRef<number | null>(null);
   const set = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     let x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
@@ -288,12 +290,27 @@ function Joystick() {
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
     Object.assign(stick, { x, y });
-    knob.current!.style.transform = `translate(${x * 38}px, ${y * 38}px)`;
+    const reach = r.width * 0.3;
+    knob.current!.style.transform = `translate(${x * reach}px, ${y * reach}px)`;
   };
-  const end = () => { Object.assign(stick, { x: 0, y: 0 }); if (knob.current) knob.current.style.transform = ''; };
-  useEffect(() => end, []);
+  const reset = () => { owner.current = null; Object.assign(stick, { x: 0, y: 0 }); if (knob.current) knob.current.style.transform = ''; };
+  const end = (e: React.PointerEvent<HTMLDivElement>) => { if (e.pointerId === owner.current) reset(); };
+  useEffect(() => reset, []);
   return (
-    <div className="stick" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={(e) => e.buttons > 0 && set(e)} onPointerUp={end} onPointerCancel={end}>
+    <div
+      className="stick"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        if (owner.current !== null) return;
+        owner.current = e.pointerId;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        set(e);
+      }}
+      onPointerMove={(e) => e.pointerId === owner.current && set(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+    >
       <span ref={knob} />
     </div>
   );

@@ -115,6 +115,8 @@ function Player({ layout }: { layout: Layout }) {
         if (e.button === 2) undo();
         return;
       }
+      // Камерой владеет один палец — первый, что коснулся экрана. Другие пальцы её не перехватывают.
+      if (drag && e.pointerType === 'touch') return;
       drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
     };
     const move = (e: PointerEvent) => {
@@ -139,8 +141,10 @@ function Player({ layout }: { layout: Layout }) {
       else turn(-dx * 1.6, -dy * 1.6);
     };
     const up = (e: PointerEvent) => {
+      // Отпустили другой палец (джойстик, кнопку) — камера продолжает слушаться своего.
+      if (!drag || drag.id !== e.pointerId) return;
       // Короткий клик мышью захватывает курсор; перетаскивание только поворачивает.
-      if (drag && drag.moved < 6 && e.pointerType === 'mouse' && e.target === el) lockPointer(el);
+      if (drag.moved < 6 && e.pointerType === 'mouse' && e.target === el) lockPointer(el);
       drag = null;
     };
     const lock = () => useStore.setState({ locked: document.pointerLockElement === el });
@@ -151,6 +155,7 @@ function Player({ layout }: { layout: Layout }) {
     el.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     document.addEventListener('pointerlockchange', lock);
     el.addEventListener('contextmenu', menu);
     window.addEventListener('keydown', kd);
@@ -160,6 +165,7 @@ function Player({ layout }: { layout: Layout }) {
       el.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       document.removeEventListener('pointerlockchange', lock);
       el.removeEventListener('contextmenu', menu);
       window.removeEventListener('keydown', kd);
