@@ -226,6 +226,14 @@ function PhoneFocus() {
   const { focus, products, cart, pending, lang } = useStore();
   const t = useT();
   if (!focus) return null;
+  if (focus.kind === 'door') {
+    return (
+      <button className="prompt" onClick={act}>
+        <span className="prompt-ico"><Icon name="fridge" /></span>
+        {t(focus.open ? 'closeFridge' : 'openFridge')}
+      </button>
+    );
+  }
   if (focus.kind !== 'product') {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
@@ -271,7 +279,7 @@ function PhoneActions() {
       <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
       {p
         ? <button className="pact is-take" onClick={act} disabled={out || busy.has(p.id)} aria-label={t('take')}><Icon name="basket" size={38} /><em><Icon name="plus" size={16} /></em></button>
-        : <button className="pact" onClick={act} aria-label={t('take')}><Icon name="hand" size={36} /></button>}
+        : <button className="pact" onClick={act} aria-label={t('take')}><Icon name={focus?.kind === 'door' ? 'fridge' : 'hand'} size={36} /></button>}
     </div>
   );
 }
