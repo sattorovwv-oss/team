@@ -175,10 +175,32 @@ function RouteChip() {
   );
 }
 
+/** Кофе в руке: сколько осталось и кнопка «Пить». */
+function CoffeeBar() {
+  const { cup, coffee, panel } = useStore();
+  const t = useT();
+  if ((cup !== 'hot' && cup !== 'lid') || panel) return null;
+  return (
+    <div className="coffeebar">
+      <span className="coffee-left" aria-label={`${Math.round(coffee * 100)}%`}><i style={{ height: `${coffee * 100}%` }} /></span>
+      <button className="btn btn-s" onClick={() => useStore.getState().drink()}><Icon name="cup" /> {t('drink')} <kbd>G</kbd></button>
+    </div>
+  );
+}
+
 function FocusCard() {
-  const { focus, products, cart, pending, lang, busy } = useStore();
+  const { focus, products, cart, pending, lang, busy, cup } = useStore();
   const t = useT();
   if (!focus) return null;
+  if (focus.kind === 'cups' || focus.kind === 'machine' || focus.kind === 'lids') {
+    const busyPour = cup === 'pouring';
+    const text = focus.kind === 'cups' ? t('takeCup') : focus.kind === 'lids' ? t('putLid') : cup === 'hand' ? t('putCup') : cup === 'placed' ? t('pourCoffee') : cup === 'ready' ? t('takeCoffee') : t('pouring');
+    return (
+      <button className="prompt" onClick={act} disabled={busyPour}>
+        <span className="prompt-ico"><Icon name="cup" /></span>{text} {!busyPour && <kbd>E</kbd>}
+      </button>
+    );
+  }
   if (focus.kind !== 'product') {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
@@ -269,6 +291,7 @@ export function Hud() {
       {!panel && <span className={`dot${focus?.kind === 'product' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
+        <CoffeeBar />
         <FocusCard />
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>

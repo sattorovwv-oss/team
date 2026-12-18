@@ -10,10 +10,11 @@ import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
 import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
-import { type Layout, rayBox } from './layout';
+import { type Box, type Layout, rayBox } from './layout';
 import { Visitors } from './People';
 import { Counters, RouteArrows, Scale } from './Props';
 import { Carriers, Carry } from './Carry';
+import { Coffee } from './Coffee';
 import { overrun } from './trolley';
 
 const EYE = 1.62;
@@ -29,6 +30,7 @@ export function act() {
   if (s.focus?.kind === 'product') void s.add(s.focus.id);
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
+  if (s.focus?.kind === 'cups' || s.focus?.kind === 'machine' || s.focus?.kind === 'lids') s.coffeeStep();
   if (s.focus?.kind === 'carts') s.takeCarrier('cart');
   if (s.focus?.kind === 'baskets') s.takeCarrier('basket');
 }
@@ -185,9 +187,18 @@ function Player({ layout }: { layout: Layout }) {
       }
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
+      const cf = layout.coffee;
+      if (!focus && cf) {
+        const look = (b: Box) => rayBox(camera.position, dir, b) < 2.2;
+        if (s.cup === 'none' && look(cf.cups)) focus = { kind: 'cups' };
+        else if ((s.cup === 'hand' || s.cup === 'placed' || s.cup === 'pouring' || s.cup === 'ready') && look(cf.machine)) focus = { kind: 'machine' };
+        else if (s.cup === 'hot' && look(cf.lids)) focus = { kind: 'lids' };
+      }
       const c = layout.carriers;
-      if (!focus && c && s.carry !== 'cart' && near(c.cart.x, c.cart.z, 1.2)) focus = { kind: 'carts' };
-      if (!focus && c && s.carry !== 'basket' && near(c.basket.x, c.basket.z, 1.1)) focus = { kind: 'baskets' };
+      // Стойку видно, только если смотришь в её сторону: иначе подсказка мешала бы у кофе
+      const facing = (x: number, z: number) => dir.x * (x - 0.4 - player.x) + dir.z * (z - player.z) > 0.2 * Math.hypot(x - 0.4 - player.x, z - player.z);
+      if (!focus && c && s.carry !== 'cart' && near(c.cart.x, c.cart.z, 1.2) && facing(c.cart.x, c.cart.z)) focus = { kind: 'carts' };
+      if (!focus && c && s.carry !== 'basket' && near(c.basket.x, c.basket.z, 0.9) && facing(c.basket.x, c.basket.z)) focus = { kind: 'baskets' };
       if (!focus && layout.counters.some((c) => near(c.x, Math.min(c.z + c.len / 2, Math.max(c.z - c.len / 2, player.z)), 1.5))) focus = { kind: 'till' };
     }
     const zone = layout.zoneAt(player)?.id ?? null;
@@ -372,6 +383,7 @@ export default memo(function Store3D() {
       {layout.scale && <Scale at={layout.scale} />}
       <Carry layout={layout} />
       <Carriers layout={layout} />
+      <Coffee layout={layout} />
       <Visitors />
       <RouteArrows />
     </Canvas>

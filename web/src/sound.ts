@@ -61,3 +61,45 @@ export function updateMusic(s: Settings, on: boolean) {
   });
   quiet = want ? 0 : window.setTimeout(() => song!.pause(), 1600);
 }
+
+// ---------- Кофе: звуки собраны из шума и тонов, без файлов ----------
+let noiseBuf: AudioBuffer | null = null;
+function noise(c: AudioContext) {
+  if (noiseBuf) return noiseBuf;
+  noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+/** Шум через фильтр с огибающей громкости: основа для струи, глотка и щелчков. */
+function hiss(c: AudioContext, at: number, len: number, vol: number, type: BiquadFilterType, freq: number, q = 1, attack = 0.02) {
+  const src = c.createBufferSource(); src.buffer = noise(c); src.loop = true;
+  const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + attack); g.gain.setValueAtTime(vol, at + Math.max(attack, len - 0.15)); g.gain.linearRampToValueAtTime(0, at + len);
+  src.connect(f).connect(g).connect(c.destination); src.start(at); src.stop(at + len + 0.05);
+  return { f, g };
+}
+export function coffeeSound(kind: 'button' | 'pour' | 'lid' | 'sip' | 'cup', s: Settings) {
+  if (!s.volume) return;
+  const c = audio(); void c.resume();
+  const t = c.currentTime; const v = (s.volume / 100) * 0.3;
+  if (kind === 'button') { tone(1400, t, 0.05, v * 0.5, 'square', c.destination); tone(900, t + 0.04, 0.06, v * 0.4, 'square', c.destination); }
+  if (kind === 'cup') { hiss(c, t, 0.08, v * 0.5, 'bandpass', 2400, 2, 0.005); tone(620, t, 0.07, v * 0.25, 'triangle', c.destination); }
+  if (kind === 'lid') { hiss(c, t, 0.06, v * 0.7, 'highpass', 3000, 1, 0.003); tone(260, t + 0.01, 0.08, v * 0.4, 'triangle', c.destination); }
+  if (kind === 'pour') {
+    // Машина гудит, потом льётся струя: шум «булькает», потому что частота фильтра качается
+    hiss(c, t, 3.4, v * 0.25, 'lowpass', 180, 1, 0.1);
+    const { f } = hiss(c, t + 0.35, 2.9, v * 0.6, 'bandpass', 900, 3, 0.15);
+    const lfo = c.createOscillator(); const depth = c.createGain(); lfo.frequency.value = 7; depth.gain.value = 260;
+    lfo.connect(depth).connect(f.frequency); lfo.start(t + 0.35); lfo.stop(t + 3.3);
+    f.frequency.setValueAtTime(700, t + 0.35); f.frequency.linearRampToValueAtTime(1300, t + 3.2); // стакан наполняется — звук выше
+  }
+  if (kind === 'sip') {
+    hiss(c, t, 0.32, v * 0.5, 'bandpass', 1500, 1.5, 0.04);
+    const o = c.createOscillator(); const g = c.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t + 0.38); o.frequency.exponentialRampToValueAtTime(70, t + 0.52);
+    g.gain.setValueAtTime(0, t + 0.38); g.gain.linearRampToValueAtTime(v * 0.9, t + 0.41); g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+    o.connect(g).connect(c.destination); o.start(t + 0.38); o.stop(t + 0.6);
+  }
+}
