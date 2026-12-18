@@ -14,7 +14,9 @@ export type Panel =
   | { kind: 'checkout' } | { kind: 'receipt'; receipt: Receipt } | { kind: 'product'; id: number } | { kind: 'order' }
   | { kind: 'chat'; id: string } | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
 export interface Route { name: string; points: Vec2[]; goal: Vec2 }
-export type Focus = { kind: 'product'; id: number } | { kind: 'till' } | { kind: 'scale' } | null;
+export type Focus = { kind: 'product'; id: number } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | null;
+/** Чем покупатель носит товар: пока ничего не взял, брать с полок нельзя. */
+export type Carry = 'none' | 'cart' | 'basket';
 export interface Toast { id: number; text: string; bad?: boolean; delta?: string; from?: string }
 
 /** Позиция игрока меняется каждый кадр, поэтому живёт вне React. */
@@ -38,7 +40,8 @@ interface State {
   /** Уже взято с полки, но сервер ещё не ответил: товар → количество. */
   pending: Map<number, number>;
   cart: Cart | null; busy: Set<number>; entered: boolean; hero: number; panel: Panel | null; focus: Focus; route: Route | null;
-  toasts: Toast[]; zone: number | null; trolley: boolean; locked: boolean;
+  toasts: Toast[]; zone: number | null; trolley: boolean; carry: Carry; locked: boolean;
+  takeCarrier(kind: 'cart' | 'basket'): void; showCarriers(): void;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
   session: Checkout | null;
   load(): Promise<void>; refreshProducts(): Promise<void>; refreshCart(): Promise<void>; refreshUser(): Promise<void>;
@@ -123,7 +126,7 @@ export const useStore = create<State>((set, get) => {
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
     map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
-    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: true, locked: false, session: null,
+    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', locked: false, session: null,
 
     async load() {
       set({ status: 'loading', loadError: null });
@@ -193,9 +196,23 @@ export const useStore = create<State>((set, get) => {
       void get().refreshProducts();
     },
 
+    takeCarrier(kind) {
+      const s = get();
+      if (s.carry === kind) return;
+      player.swing = 0;
+      set({ carry: kind, trolley: kind === 'cart', route: s.route?.name === translate(s.lang, 'carriers') ? null : s.route });
+      beep('take', s.settings);
+      s.toast(translate(s.lang, kind === 'cart' ? 'tookCart' : 'tookBasket'));
+    },
+    showCarriers() {
+      const { layout, lang } = get();
+      if (layout?.carriers) get().routeTo(layout.carriers.cart, translate(lang, 'carriers'));
+    },
+
     async add(id, quantity) {
       const p = get().products.get(id);
       if (!p) return;
+      if (get().carry === 'none') { get().toast(translate(get().lang, 'needCarrier'), { bad: true }); get().showCarriers(); return; }
       const q = quantity ?? p.weightStep;
       const left = round3(p.stock - inCart(get(), id));
       if (q > left) return get().toast(translate(get().lang, 'e_stock', Math.max(0, left)), { bad: true });

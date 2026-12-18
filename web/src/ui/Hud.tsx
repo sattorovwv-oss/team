@@ -28,6 +28,9 @@ export function Start() {
   const enter = () => {
     saveHero(hero);
     useStore.setState({ entered: true });
+    // С товаром в корзине (вернулся после перерыва) — сразу с тележкой; иначе показываем, где взять
+    const s = useStore.getState();
+    if (s.cart?.items.length) useStore.setState({ carry: 'cart', trolley: true }); else s.showCarriers();
     if (!TOUCH) lockPointer(document.querySelector('#view canvas'));
   };
   if (picking) return (
@@ -151,7 +154,8 @@ function RouteChip() {
       id = requestAnimationFrame(draw);
       const [, next = route.goal] = route.points;
       const a = Math.atan2(next.x - player.x, -(next.z - player.z)) + player.yaw;
-      arrow.current!.style.transform = `rotate(${a}rad)`;
+      if (!arrow.current || !dist.current) return; // подсказка уже убрана с экрана
+      arrow.current.style.transform = `rotate(${a}rad)`;
       let d = 0;
       let p: { x: number; z: number } = player;
       for (const q of route.points.slice(1)) { d += Math.hypot(q.x - p.x, q.z - p.z); p = q; }
@@ -179,8 +183,8 @@ function FocusCard() {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
       <button className="prompt" onClick={act}>
-        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : 'scale'} /></span>
-        {focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
+        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : focus.kind === 'scale' ? 'scale' : 'basket'} /></span>
+        {focus.kind === 'carts' ? t('takeCart') : focus.kind === 'baskets' ? t('takeBasket') : focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
       </button>
     );
   }

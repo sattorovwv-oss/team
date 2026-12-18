@@ -12,7 +12,8 @@ import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
-import { Counters, RouteArrows, Scale, Trolley } from './Props';
+import { Counters, RouteArrows, Scale } from './Props';
+import { Carriers, Carry } from './Carry';
 import { overrun } from './trolley';
 
 const EYE = 1.62;
@@ -28,6 +29,8 @@ export function act() {
   if (s.focus?.kind === 'product') void s.add(s.focus.id);
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
+  if (s.focus?.kind === 'carts') s.takeCarrier('cart');
+  if (s.focus?.kind === 'baskets') s.takeCarrier('basket');
 }
 export function undo() {
   const s = useStore.getState();
@@ -180,6 +183,9 @@ function Player({ layout }: { layout: Layout }) {
       }
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
+      const c = layout.carriers;
+      if (!focus && c && s.carry !== 'cart' && near(c.cart.x, c.cart.z, 1.2)) focus = { kind: 'carts' };
+      if (!focus && c && s.carry !== 'basket' && near(c.basket.x, c.basket.z, 1.1)) focus = { kind: 'baskets' };
       if (!focus && layout.counters.some((c) => near(c.x, Math.min(c.z + c.len / 2, Math.max(c.z - c.len / 2, player.z)), 1.5))) focus = { kind: 'till' };
     }
     const zone = layout.zoneAt(player)?.id ?? null;
@@ -362,7 +368,8 @@ export default memo(function Store3D() {
       <Exterior layout={layout} />
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
-      <Trolley layout={layout} />
+      <Carry layout={layout} />
+      <Carriers layout={layout} />
       <Visitors />
       <RouteArrows />
     </Canvas>
