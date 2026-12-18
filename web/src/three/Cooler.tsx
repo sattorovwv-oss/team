@@ -89,7 +89,7 @@ function signShape(len: number) {
   return g;
 }
 
-/** Дверцы всех холодильников. Открытые двигает moveDoors, здесь только поворот створок. */
+/** Дверцы всех холодильников для напитков. Открытые двигает moveDoors, здесь только поворот створок. */
 export const Coolers = memo(function Coolers({ layout }: { layout: Layout }) {
   const doors = doorsOf(layout);
   const shapes = useMemo(() => {
