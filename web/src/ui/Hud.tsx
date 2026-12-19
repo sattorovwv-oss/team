@@ -28,6 +28,9 @@ export function Start() {
   const enter = () => {
     saveHero(hero);
     useStore.setState({ entered: true });
+    // С товаром в корзине (вернулся после перерыва) — сразу с тележкой; иначе показываем, где взять
+    const s = useStore.getState();
+    if (s.cart?.items.length) useStore.setState({ carry: 'cart', trolley: true }); else s.showCarriers();
     if (!TOUCH) lockPointer(document.querySelector('#view canvas'));
   };
   if (picking) return (
@@ -151,7 +154,8 @@ function RouteChip() {
       id = requestAnimationFrame(draw);
       const [, next = route.goal] = route.points;
       const a = Math.atan2(next.x - player.x, -(next.z - player.z)) + player.yaw;
-      arrow.current!.style.transform = `rotate(${a}rad)`;
+      if (!arrow.current || !dist.current) return; // подсказка уже убрана с экрана
+      arrow.current.style.transform = `rotate(${a}rad)`;
       let d = 0;
       let p: { x: number; z: number } = player;
       for (const q of route.points.slice(1)) { d += Math.hypot(q.x - p.x, q.z - p.z); p = q; }
@@ -171,10 +175,32 @@ function RouteChip() {
   );
 }
 
+/** Кофе в руке: сколько осталось и кнопка «Пить». */
+function CoffeeBar() {
+  const { cup, coffee, panel } = useStore();
+  const t = useT();
+  if ((cup !== 'hot' && cup !== 'lid') || panel) return null;
+  return (
+    <div className="coffeebar">
+      <span className="coffee-left" aria-label={`${Math.round(coffee * 100)}%`}><i style={{ height: `${coffee * 100}%` }} /></span>
+      <button className="btn btn-s" onClick={() => useStore.getState().drink()}><Icon name="cup" /> {t('drink')} <kbd>G</kbd></button>
+    </div>
+  );
+}
+
 function FocusCard() {
-  const { focus, products, cart, pending, lang, busy } = useStore();
+  const { focus, products, cart, pending, lang, busy, cup } = useStore();
   const t = useT();
   if (!focus) return null;
+  if (focus.kind === 'cups' || focus.kind === 'machine' || focus.kind === 'lids') {
+    const busyPour = cup === 'pouring';
+    const text = focus.kind === 'cups' ? t('takeCup') : focus.kind === 'lids' ? t('putLid') : cup === 'hand' ? t('putCup') : cup === 'placed' ? t('pourCoffee') : cup === 'ready' ? t('takeCoffee') : t('pouring');
+    return (
+      <button className="prompt" onClick={act} disabled={busyPour}>
+        <span className="prompt-ico"><Icon name="cup" /></span>{text} {!busyPour && <kbd>E</kbd>}
+      </button>
+    );
+  }
   if (focus.kind === 'door') {
     return (
       <button className="prompt" onClick={act}>
@@ -187,8 +213,8 @@ function FocusCard() {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
       <button className="prompt" onClick={act}>
-        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : 'scale'} /></span>
-        {focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
+        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : focus.kind === 'scale' ? 'scale' : 'basket'} /></span>
+        {focus.kind === 'carts' ? t('takeCart') : focus.kind === 'baskets' ? t('takeBasket') : focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
       </button>
     );
   }
@@ -225,6 +251,8 @@ function PhoneFocus() {
   const { focus, products, cart, pending, lang } = useStore();
   const t = useT();
   if (!focus) return null;
+  // Тележки, корзинки и кофе: та же подсказка, что на компьютере
+  if (focus.kind !== 'product' && focus.kind !== 'door' && focus.kind !== 'till' && focus.kind !== 'scale') return <FocusCard />;
   if (focus.kind === 'door') {
     return (
       <button className="prompt" onClick={act}>
@@ -364,6 +392,7 @@ export function Hud() {
       {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
+        <CoffeeBar />
         {TOUCH ? <PhoneFocus /> : <FocusCard />}
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>

@@ -5,16 +5,17 @@ import { useStore } from '../store';
 import { basket, type Piece, pieceGone, view } from './stock';
 import { rand, visualOf } from './visuals';
 
-// Внутренность корзины в координатах тележки: сужается и поднимается к дальнему краю.
 const CELL = 0.02;
-const NX = 22;
-const NZ = 37;
-const FULL = 0.8; // размер товара в тележке, пока всё помещается
-const depthOf = (z: number) => z / NZ;
-const half = (t: number) => (0.27 - 0.07 * t) * 0.82 - 0.008;
-const floorY = (t: number) => 0.508 + 0.1 * t;
-const rim = (t: number) => 0.97 - 0.07 * t;
 const FLIGHT = 0.8;
+/**
+ * Внутренность ёмкости в её координатах: ширина и глубина в клетках, полуширина, дно и борт в зависимости
+ * от глубины t (0 — ближний край, 1 — дальний). full — размер товара, пока всё помещается; over — высота дуги полёта.
+ */
+export interface Hold { nx: number; nz: number; half(t: number): number; floor(t: number): number; rim(t: number): number; full: number; over: number }
+/** Тележка: сужается и поднимается к дальнему краю. */
+export const CART: Hold = { nx: 22, nz: 37, half: (t) => (0.27 - 0.07 * t) * 0.82 - 0.008, floor: (t) => 0.508 + 0.1 * t, rim: (t) => 0.97 - 0.07 * t, full: 0.8, over: 1.06 };
+/** Ручная корзинка: прямоугольная, 40 × 28 см, глубина 22 см. Товар в ней чуть мельче, чтобы влезало. */
+export const HAND: Hold = { nx: 20, nz: 14, half: () => 0.19, floor: () => 0.015, rim: () => 0.23, full: 0.55, over: 0.36 };
 
 const turn = (x: number, y: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ'));
 /** Как можно положить: стоя, стоя боком, лёжа, лёжа боком. dims — какая сторона коробки куда смотрит. */
@@ -27,13 +28,18 @@ interface Body { piece: Piece; mesh: THREE.Mesh; mid: THREE.Vector3; dims: THREE
 
 /** Карта высот: каждая новая вещь ложится на самое низкое свободное место, поэтому вещи не проходят друг сквозь друга. */
 class Packer {
-  h = new Float32Array(NX * NZ);
-  scale = FULL;
+  readonly s: Hold;
+  h: Float32Array;
+  scale: number;
+  constructor(s: Hold) { this.s = s; this.h = new Float32Array(s.nx * s.nz); this.scale = s.full; }
   reset(scale: number) {
+    const { nx: NX, nz: NZ } = this.s;
     this.scale = scale;
-    for (let z = 0; z < NZ; z++) this.h.fill(floorY(depthOf(z + 1)), z * NX, (z + 1) * NX);
+    for (let z = 0; z < NZ; z++) this.h.fill(this.s.floor((z + 1) / NZ), z * NX, (z + 1) * NX);
   }
   put(b: Body): boolean {
+    const { nx: NX, nz: NZ, half, rim } = this.s;
+    const depthOf = (z: number) => z / NZ;
     const size = [b.dims.x, b.dims.y, b.dims.z].map((x) => x * this.scale);
     let best = { score: Infinity, x: 0, z: 0, nx: 0, nz: 0, base: 0, tall: 0, pose: 0 };
     for (let k = 0; k < (b.ball ? 2 : 4); k++) {
@@ -62,7 +68,7 @@ class Packer {
     return true;
   }
   /** Раскладывает всё заново. Если не помещается, товар становится немного меньше. */
-  all(list: Body[], from = FULL) {
+  all(list: Body[], from = this.s.full) {
     for (let scale = from; ; scale *= 0.92) {
       this.reset(scale);
       let ok = true;
@@ -77,9 +83,10 @@ const inv = new THREE.Matrix4();
 const tmp = new THREE.Vector3();
 
 /** Товар в тележке: каждая штука отдельно, прилетает с полки и возвращается на неё. */
-export function Basket({ trolley }: { trolley: RefObject<THREE.Group | null> }) {
+export function Basket({ trolley, hold = CART }: { trolley: RefObject<THREE.Group | null>; hold?: Hold }) {
   const root = useRef<THREE.Group>(null);
-  const packer = useMemo(() => new Packer(), []);
+  const packer = useMemo(() => new Packer(hold), [hold]);
+  const FULL = hold.full;
   const bodies = useRef<Body[]>([]);
   const version = useRef(-1);
 
@@ -155,7 +162,7 @@ export function Basket({ trolley }: { trolley: RefObject<THREE.Group | null> }) 
         b.t = Math.min(FLIGHT, b.t + dt);
         const t = b.t / FLIGHT;
         const from = tmp.copy(b.start.p).applyMatrix4(inv);
-        const over = Math.max(1.06, b.pos.y + 0.12);
+        const over = Math.max(hold.over, b.pos.y + 0.12);
         if (t < 0.72) {
           const e = ease(t / 0.72);
           mesh.position.set(THREE.MathUtils.lerp(from.x, b.pos.x, e), THREE.MathUtils.lerp(from.y, over, e) + Math.sin(Math.PI * e) * 0.16, THREE.MathUtils.lerp(from.z, b.pos.z, e));

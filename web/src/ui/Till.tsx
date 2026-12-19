@@ -137,7 +137,13 @@ const Bars = ({ text }: { text: string }) => (
 export function ReceiptPanel({ receipt: r }: { receipt: Receipt }) {
   const { lang, open, layout } = useStore();
   const t = useT();
-  const again = () => { if (layout) player.teleport = { ...layout.spawn }; open(null); };
+  const again = () => {
+    if (layout) player.teleport = { ...layout.spawn };
+    // Тележку или корзинку оставили у кассы: новую покупку начинаем с пустыми руками
+    useStore.setState({ carry: 'none', trolley: false });
+    open(null);
+    useStore.getState().showCarriers();
+  };
   return (
     <div className="veil receipt-veil" role="dialog" aria-modal aria-label={t('receipt')}>
       <div className="receipt-wrap">

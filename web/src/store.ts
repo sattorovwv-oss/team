@@ -4,7 +4,7 @@ import type { Banner, Cart, Category, Checkout, Lang, Product, Receipt, Settings
 import { savedHero } from './heroes';
 import { guest } from './guest';
 import { type Key, LANGS, pick, qty, translate } from './i18n';
-import { beep } from './sound';
+import { beep, coffeeSound } from './sound';
 import { buildLayout, type Layout, type Vec2 } from './three/layout';
 
 export type AccountTab = 'orders' | 'bonus' | 'favorites' | 'addresses' | 'profile';
@@ -14,7 +14,14 @@ export type Panel =
   | { kind: 'checkout' } | { kind: 'receipt'; receipt: Receipt } | { kind: 'product'; id: number } | { kind: 'order' }
   | { kind: 'chat'; id: string } | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
 export interface Route { name: string; points: Vec2[]; goal: Vec2 }
-export type Focus = { kind: 'product'; id: number } | { kind: 'door'; key: string; open: boolean } | { kind: 'till' } | { kind: 'scale' } | null;
+export type Focus = { kind: 'product'; id: number } | { kind: 'door'; key: string; open: boolean } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | { kind: 'cups' } | { kind: 'machine' } | { kind: 'lids' } | null;
+/** Чем покупатель носит товар: пока ничего не взял, брать с полок нельзя. */
+export type Carry = 'none' | 'cart' | 'basket';
+/** Стакан кофе: пустой в руке → на машине → наливается → готов → в руке горячий → с крышкой. level — сколько кофе, 0…1. */
+export type CupStage = 'none' | 'hand' | 'placed' | 'pouring' | 'ready' | 'hot' | 'lid';
+/** Глоток идёт сейчас: время начала по часам страницы. Анимацию руки читает 3D-сцена. */
+export const sip = { at: -10 };
+export const SIP = 1.8;
 export interface Toast { id: number; text: string; bad?: boolean; delta?: string; from?: string }
 
 /** Позиция игрока меняется каждый кадр, поэтому живёт вне React. */
@@ -38,7 +45,9 @@ interface State {
   /** Уже взято с полки, но сервер ещё не ответил: товар → количество. */
   pending: Map<number, number>;
   cart: Cart | null; busy: Set<number>; entered: boolean; hero: number; panel: Panel | null; focus: Focus; route: Route | null;
-  toasts: Toast[]; zone: number | null; trolley: boolean; locked: boolean;
+  toasts: Toast[]; zone: number | null; trolley: boolean; carry: Carry; locked: boolean;
+  takeCarrier(kind: 'cart' | 'basket'): void; showCarriers(): void;
+  cup: CupStage; coffee: number; coffeeStep(): void; drink(): void;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
   session: Checkout | null;
   load(): Promise<void>; refreshProducts(): Promise<void>; refreshCart(): Promise<void>; refreshUser(): Promise<void>;
@@ -123,7 +132,7 @@ export const useStore = create<State>((set, get) => {
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
     map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
-    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: true, locked: false, session: null,
+    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', cup: 'none', coffee: 0, locked: false, session: null,
 
     async load() {
       set({ status: 'loading', loadError: null });
@@ -193,9 +202,41 @@ export const useStore = create<State>((set, get) => {
       void get().refreshProducts();
     },
 
+    takeCarrier(kind) {
+      const s = get();
+      if (s.carry === kind) return;
+      player.swing = 0;
+      set({ carry: kind, trolley: kind === 'cart', route: s.route?.name === translate(s.lang, 'carriers') ? null : s.route });
+      beep('take', s.settings);
+      s.toast(translate(s.lang, kind === 'cart' ? 'tookCart' : 'tookBasket'));
+    },
+    coffeeStep() {
+      const s = get(); const f = s.focus?.kind;
+      if (f === 'cups' && s.cup === 'none') { set({ cup: 'hand', coffee: 0 }); coffeeSound('cup', s.settings); }
+      else if (f === 'machine' && s.cup === 'hand') { set({ cup: 'placed' }); coffeeSound('cup', s.settings); }
+      else if (f === 'machine' && s.cup === 'placed') {
+        set({ cup: 'pouring' }); coffeeSound('button', s.settings); setTimeout(() => coffeeSound('pour', get().settings), 120);
+        setTimeout(() => { if (get().cup === 'pouring') set({ cup: 'ready', coffee: 1 }); }, 3500);
+      } else if (f === 'machine' && s.cup === 'ready') { set({ cup: 'hot' }); coffeeSound('cup', s.settings); }
+      else if (f === 'lids' && s.cup === 'hot') { set({ cup: 'lid' }); coffeeSound('lid', s.settings); }
+    },
+    drink() {
+      const s = get(); const now = performance.now() / 1000;
+      if ((s.cup !== 'hot' && s.cup !== 'lid') || s.coffee <= 0 || now - sip.at < SIP) return;
+      sip.at = now;
+      // Глоток в середине движения руки, кофе убавляется в тот же миг
+      setTimeout(() => { coffeeSound('sip', get().settings); set((x) => ({ coffee: Math.max(0, +(x.coffee - 0.17).toFixed(2)) })); }, 650);
+      setTimeout(() => { if (get().coffee <= 0.001 && (get().cup === 'hot' || get().cup === 'lid')) { set({ cup: 'none', coffee: 0 }); get().toast(translate(get().lang, 'coffeeDone')); } }, SIP * 1000 + 100);
+    },
+    showCarriers() {
+      const { layout, lang } = get();
+      if (layout?.carriers) get().routeTo(layout.carriers.cart, translate(lang, 'carriers'));
+    },
+
     async add(id, quantity) {
       const p = get().products.get(id);
       if (!p) return;
+      if (get().carry === 'none') { get().toast(translate(get().lang, 'needCarrier'), { bad: true }); get().showCarriers(); return; }
       const q = quantity ?? p.weightStep;
       const left = round3(p.stock - inCart(get(), id));
       if (q > left) return get().toast(translate(get().lang, 'e_stock', Math.max(0, left)), { bad: true });

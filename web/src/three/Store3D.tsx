@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
@@ -12,9 +12,11 @@ import { aimDoor, doorBlocks, toggleDoor } from './doors';
 import { Coolers } from './Cooler';
 import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
-import { type Layout, rayBox } from './layout';
+import { type Box, type Layout, rayBox } from './layout';
 import { Visitors } from './People';
-import { Counters, RouteArrows, Scale, Trolley } from './Props';
+import { Counters, RouteArrows, Scale } from './Props';
+import { Carriers, Carry } from './Carry';
+import { Coffee } from './Coffee';
 import { overrun } from './trolley';
 
 const EYE = 1.62;
@@ -34,6 +36,9 @@ export function act() {
   if (s.focus?.kind === 'door') toggleDoor(s.focus.key);
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
+  if (s.focus?.kind === 'cups' || s.focus?.kind === 'machine' || s.focus?.kind === 'lids') s.coffeeStep();
+  if (s.focus?.kind === 'carts') s.takeCarrier('cart');
+  if (s.focus?.kind === 'baskets') s.takeCarrier('basket');
 }
 /** Ходьба наклоном телефона: x — вправо, y — назад (как у джойстика), −1…1. */
 export const tilt = { on: false, x: 0, y: 0 };
@@ -127,6 +132,7 @@ function Player({ layout }: { layout: Layout }) {
   const { camera, gl } = useThree();
   const speed = useRef({ x: 0, z: 0 });
   const walked = useRef(0);
+  const view = useRef({ yaw: player.yaw, pitch: player.pitch, roll: 0, bob: 0 });
   const looked = useRef(0);
   const routed = useRef(0);
 
@@ -216,6 +222,7 @@ function Player({ layout }: { layout: Layout }) {
       Object.assign(player, { pitch: 0 }, player.teleport);
       player.teleport = null;
       speed.current = { x: 0, z: 0 };
+      view.current.yaw = player.yaw; view.current.pitch = player.pitch;
     }
     const active = s.entered && !s.panel;
     if (!active) keys.clear();
@@ -232,7 +239,8 @@ function Player({ layout }: { layout: Layout }) {
     const v = on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
-    const k = 1 - Math.exp(-dt * 10);
+    // Разгон мягче, чем остановка не сразу: шаг набирает скорость и чуть «докатывается»
+    const k = 1 - Math.exp(-dt * (len > 0.05 ? 6 : 4.5));
     // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
     // Открытая дверца холодильника — тоже препятствие.
     const blocked = (x: number, z: number) => layout.blocked(x, z) || doorBlocks(layout, x, z);
@@ -256,15 +264,29 @@ function Player({ layout }: { layout: Layout }) {
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
     walked.current += moving * time;
-    const bob = s.settings.cameraShake && moving > 0.3 ? Math.sin(walked.current * 4.6) * 0.022 : 0;
-    camera.position.set(player.x, EYE + bob, player.z);
     // Плавно догоняем поворот пальцем.
     const ease = 1 - Math.exp(-time * 12);
     player.yaw += swipe.yaw * ease; swipe.yaw -= swipe.yaw * ease;
     player.pitch = THREE.MathUtils.clamp(player.pitch + swipe.pitch * ease, -1.35, 1.35); swipe.pitch -= swipe.pitch * ease;
     if (!active) swipe.yaw = swipe.pitch = 0;
+    // Покачивание как у человека: голова чуть ныряет на каждом шаге и плавно уходит влево-вправо.
+    // Сила растёт и спадает постепенно, без рывка при старте и остановке.
+    const vw = view.current;
+    const want = s.settings.cameraShake ? Math.min(1, moving / 2.7) : 0;
+    vw.bob += (want - vw.bob) * (1 - Math.exp(-time * 4));
+    const step = walked.current * 2.3;
+    const up = (Math.abs(Math.sin(step)) - 0.64) * 0.026 * vw.bob;
+    const side = Math.sin(step) * 0.012 * vw.bob;
+    // Взгляд догоняет мышь за доли секунды: поворот без рывков, но и без ощутимой задержки
+    const turnK = 1 - Math.exp(-time * 22);
+    vw.yaw += Math.atan2(Math.sin(player.yaw - vw.yaw), Math.cos(player.yaw - vw.yaw)) * turnK;
+    vw.pitch += (player.pitch - vw.pitch) * turnK;
+    // При шаге вбок камера чуть наклоняется, как голова
+    const strafe = (speed.current.x * Math.cos(player.yaw) - speed.current.z * Math.sin(player.yaw)) / 4.6;
+    vw.roll += (-strafe * 0.035 - vw.roll) * (1 - Math.exp(-time * 6));
+    camera.position.set(player.x + Math.cos(vw.yaw) * side, EYE + up, player.z - Math.sin(vw.yaw) * side);
+    camera.rotation.set(vw.pitch, vw.yaw, vw.roll + side * 0.6, 'YXZ');
     frame(camera as THREE.PerspectiveCamera, size.width, size.height);
-    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;
@@ -283,6 +305,18 @@ function Player({ layout }: { layout: Layout }) {
       if (door) focus = { kind: 'door', key: door.key, open: door.open };
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
+      const cf = layout.coffee;
+      if (!focus && cf) {
+        const look = (b: Box) => rayBox(camera.position, dir, b) < 2.2;
+        if (s.cup === 'none' && look(cf.cups)) focus = { kind: 'cups' };
+        else if ((s.cup === 'hand' || s.cup === 'placed' || s.cup === 'pouring' || s.cup === 'ready') && look(cf.machine)) focus = { kind: 'machine' };
+        else if (s.cup === 'hot' && look(cf.lids)) focus = { kind: 'lids' };
+      }
+      const c = layout.carriers;
+      // Стойку видно, только если смотришь в её сторону: иначе подсказка мешала бы у кофе
+      const facing = (x: number, z: number) => dir.x * (x - 0.4 - player.x) + dir.z * (z - player.z) > 0.2 * Math.hypot(x - 0.4 - player.x, z - player.z);
+      if (!focus && c && s.carry !== 'cart' && near(c.cart.x, c.cart.z, 1.2) && facing(c.cart.x, c.cart.z)) focus = { kind: 'carts' };
+      if (!focus && c && s.carry !== 'basket' && near(c.basket.x, c.basket.z, 0.9) && facing(c.basket.x, c.basket.z)) focus = { kind: 'baskets' };
       if (!focus && layout.counters.some((c) => near(c.x, Math.min(c.z + c.len / 2, Math.max(c.z - c.len / 2, player.z)), 1.5))) focus = { kind: 'till' };
     }
     const zone = layout.zoneAt(player)?.id ?? null;
@@ -410,22 +444,44 @@ export function lockPointer(el: Element | null) {
   p?.catch?.(() => {});
 }
 
+/**
+ * Следит за плавностью: если кадры идут медленно, уменьшает чёткость картинки, пока ход снова не станет ровным;
+ * когда запас появляется, понемногу возвращает. Решение принимается раз в две секунды, чтобы не мигало.
+ */
+function Smoothness({ scale, onScale }: { scale: number; onScale: (v: number) => void }) {
+  const acc = useRef({ t: 0, n: 0, calm: 0 });
+  useFrame((_, dt) => {
+    const a = acc.current;
+    if (dt > 0.5) return; // вкладка была скрыта
+    a.t += dt; a.n++;
+    if (a.t < 2) return;
+    const ms = (a.t / a.n) * 1000;
+    a.t = 0; a.n = 0;
+    if (ms > 24 && scale > 0.55) { a.calm = 0; onScale(Math.max(0.55, +(scale - 0.15).toFixed(2))); }
+    else if (ms < 14 && scale < 1 && ++a.calm >= 3) { a.calm = 0; onScale(Math.min(1, +(scale + 0.1).toFixed(2))); }
+  });
+  return null;
+}
+
 export default memo(function Store3D() {
   const layout = useStore((s) => s.layout)!;
   const map = useStore((s) => s.map)!;
   const lang = useStore((s) => s.lang);
   const q = useStore((s) => s.settings.graphicsQuality);
+  const [scale, setScale] = useState(1);
+  const top = Math.min(window.devicePixelRatio || 1, q === 'low' ? 1 : q === 'medium' ? (TOUCH ? 1.25 : 1.5) : 2);
   return (
     <Canvas
       key={q}
       id="view"
       shadows={q === 'low' ? false : 'percentage'}
-      dpr={q === 'low' ? 1 : q === 'medium' ? [1, TOUCH ? 1.25 : 1.5] : [1, 2]}
+      dpr={Math.max(0.6, top * scale)}
       gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' || (TOUCH && q !== 'high') ? THREE.UnsignedByteType : THREE.HalfFloatType }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}
     >
       <color attach="background" args={['#1c2740']} />
+      <Smoothness scale={scale} onScale={setScale} />
       <hemisphereLight args={['#ffe8cc', '#7a5640', 1.3]} />
       <KeyLight layout={layout} q={q} />
       {/* Player первым: тележка берёт уже обновлённую позицию */}
@@ -444,7 +500,9 @@ export default memo(function Store3D() {
       <Exterior layout={layout} />
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
-      <Trolley layout={layout} />
+      <Carry layout={layout} />
+      <Carriers layout={layout} />
+      <Coffee layout={layout} />
       <Visitors />
       <RouteArrows />
     </Canvas>
