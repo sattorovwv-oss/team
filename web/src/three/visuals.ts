@@ -28,8 +28,8 @@ export function kindOf(p: Product): Kind {
 }
 const COLD = new Set(['sut-kefir', 'sut-mahsulotlari', 'pishloq', 'tuxum', 'gosht-kolbasa', 'muzlatilgan']);
 export const isCold = (p: Product) => COLD.has(p.category?.slug ?? '');
-/** Вода и газировка стоят в холодильнике со стеклянными дверцами. */
-const CHILLED = new Set(['gazlangan']);
+/** Напитки стоят в холодильниках со стеклянными дверцами: вода и газировка, соки, энергетики и холодный чай. */
+const CHILLED = new Set(['gazlangan', 'sharbatlar', 'energetiklar']);
 export const isChilled = (p: Product) => CHILLED.has(p.category?.slug ?? '');
 export const isProduce = (p: Product) => kindOf(p) === 'produce';
 
