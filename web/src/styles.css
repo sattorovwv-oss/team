@@ -249,3 +249,67 @@ kbd { border-radius: 7px; box-shadow: inset 0 0 0 1px #d2c7ba, 0 1px 0 #cfc3b4; 
 .dot { transition: transform .25s var(--ease), background-color .25s var(--ease); }
 .world.is-dim { transition: filter .5s var(--ease); }
 @media (max-width: 560px) { .route { animation-name: rise; } }
+/* ===== Телефон: интерфейс как в макете (логотип, круглая карта, большие круглые кнопки) ===== */
+.hud.is-touch .mm { top: 12px; left: 10px; width: 88px; }
+.hud.is-touch .mm-round { width: 88px; height: 88px; border: 4px solid #ffffffd9; box-shadow: 0 4px 14px #140a0555; }
+.hud.is-touch .zone { position: absolute; top: 158px; left: 0; margin: 0; max-width: 200px; padding: 8px 16px; font-size: 15px; box-shadow: 0 4px 14px #140a0555; }
+.hud.is-touch .zone b { font-weight: 800; font-size: 17px; line-height: 1.15; }
+.hud.is-touch .top { top: 104px; right: 10px; gap: 10px; align-items: center; }
+.hud.is-touch .sq { width: 54px; height: 54px; border-radius: 16px; background: #2a2a30d9; box-shadow: 0 4px 14px #140a0540; }
+.hud.is-touch .cartbtn { height: 54px; padding: 0 20px 0 18px; border-radius: 27px; font-size: 21px; gap: 14px; box-shadow: 0 0 0 2px #ffffffb0, 0 4px 14px #140a0555; }
+.hud.is-touch .cartico em { top: -16px; left: 12px; min-width: 26px; height: 26px; border-radius: 13px; font-size: 14px; }
+.hud.is-touch .route { top: 172px; left: auto; right: 10px; transform: none; max-width: calc(100vw - 230px); }
+.hud.is-touch .bottom { bottom: 196px; width: calc(100vw - 20px); }
+.hud.is-touch .stick { left: 16px; bottom: 22px; width: 150px; height: 150px; background: #ffffff14; border: 2px solid #ffffffb0; box-shadow: 0 4px 14px #140a0530; }
+.hud.is-touch .stick span { width: 68px; height: 68px; background: #fff; box-shadow: 0 3px 10px #0004; }
+.pacts { position: absolute; right: 14px; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.pact, .pact-sm { position: relative; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #2a2a3059; border: 2px solid #ffffffb0; box-shadow: 0 4px 14px #140a0530; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.pact { width: 104px; height: 104px; }
+.pact-sm { width: 60px; height: 60px; }
+.pact.is-take { background: var(--red); border-color: #fff; }
+.pact.is-take em { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--ink); }
+.pact.is-take em .ico { stroke-width: 3.5; }
+.pact:active, .pact-sm:active { transform: scale(.94); }
+.pfocus { width: 100%; filter: drop-shadow(0 6px 14px #140a0566); }
+.pfocus .tab { margin-left: 14px; }
+.pfocus-main { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px 14px 12px; text-align: left; }
+.pfocus-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pfocus-name small { color: var(--dim); font-size: 14px; }
+.pfocus-name small em { color: var(--green); font-style: normal; font-weight: 600; }
+.pfocus-name b { font-size: 19px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pfocus-price { display: grid; justify-items: end; gap: 2px; flex: none; }
+.pfocus-price s { color: var(--dim); font-size: 14px; }
+/* Телефон на боку */
+@media (max-height: 480px) {
+
+  .hud.is-touch .mm { top: 8px; width: 72px; } .hud.is-touch .mm-round { width: 72px; height: 72px; }
+  .hud.is-touch .zone { top: 80px; } .hud.is-touch .top { top: 10px; } .hud.is-touch .route { top: 76px; }
+  .hud.is-touch .bottom { bottom: 8px; width: min(560px, calc(100vw - 360px)); }
+  .hud.is-touch .stick { bottom: 14px; width: 128px; height: 128px; }
+  .pacts { bottom: 14px; gap: 10px; } .pact { width: 88px; height: 88px; } .pact-sm { width: 52px; height: 52px; }
+}
+@media (pointer: coarse) and (min-height: 481px) { .toasts { top: 172px; } }
+/* Телефон: включённые наклон и бег — жёлтые */
+.pact-sm.is-on { background: var(--yellow); color: var(--ink); border-color: #fff; }
+.hud .prun { position: absolute; left: 61px; bottom: 190px; }
+@media (max-height: 480px) { .hud .prun { left: 154px; bottom: 14px; } }
+/* Телефон: несколько пальцев сразу — без масштаба страницы, который отменяет касания */
+.hud, .hud * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Карта магазина: двигать, масштабировать, поворачивать */
+.planview { position: relative; width: 100%; }
+.planbox { position: relative; width: 100%; height: max(220px, min(64vh, calc(100dvh - 210px))); overflow: hidden; border-radius: 12px; background: #e9e0d0; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.planbox:active { cursor: grabbing; }
+.planbox .plan { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+.planbox .plan-label { display: flex; font-size: 12px; padding: 3px 7px 3px 5px; gap: 5px; border-radius: 7px; transform-origin: 50% 50%; white-space: normal; }
+.planbox .plan-label i { width: 6px; height: 14px; }
+.plan-tools { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+.plan-tools button { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--ink); box-shadow: 0 2px 8px #140a0540; font-weight: 800; }
+.plan-tools button:active { background: var(--yellow); }
+.plan-tools .is-mirror .ico { transform: scaleX(-1); }
+.plan-north span { display: block; color: var(--red); font-size: 17px; }
+@media (pointer: coarse) {
+  .map { padding: 10px; gap: 8px; }
+  .map-list { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; touch-action: pan-x; }
+  .map-list button { flex: none; min-height: 38px; white-space: nowrap; }
+}
+@media (max-height: 480px) { .planbox { height: calc(100dvh - 150px); } .map .dim { display: none; } .plan-tools { grid-template-columns: 1fr 1fr; } .plan-tools button { width: 42px; height: 42px; } }

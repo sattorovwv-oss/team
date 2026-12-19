@@ -14,7 +14,7 @@ export type Panel =
   | { kind: 'checkout' } | { kind: 'receipt'; receipt: Receipt } | { kind: 'product'; id: number } | { kind: 'order' }
   | { kind: 'chat'; id: string } | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
 export interface Route { name: string; points: Vec2[]; goal: Vec2 }
-export type Focus = { kind: 'product'; id: number } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | null;
+export type Focus = { kind: 'product'; id: number } | { kind: 'door'; key: string; open: boolean } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | null;
 /** Чем покупатель носит товар: пока ничего не взял, брать с полок нельзя. */
 export type Carry = 'none' | 'cart' | 'basket';
 export interface Toast { id: number; text: string; bad?: boolean; delta?: string; from?: string }
