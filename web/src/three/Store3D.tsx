@@ -16,7 +16,7 @@ import { type Layout, rayBox } from './layout';
 import { Visitors } from './People';
 import { Counters, RouteArrows, Scale, Trolley } from './Props';
 import { overrun } from './trolley';
-import { camMode } from './cam';
+import { camMode, holdNow } from './cam';
 
 const EYE = 1.62;
 /** Поворот пальцем копится здесь и доходит до камеры плавно, за несколько кадров. */
@@ -215,6 +215,7 @@ function Player({ layout }: { layout: Layout }) {
     const s = useStore.getState();
     if (player.teleport) {
       Object.assign(player, { pitch: 0 }, player.teleport);
+      player.heading = player.yaw;
       player.teleport = null;
       speed.current = { x: 0, z: 0 };
     }
@@ -237,7 +238,7 @@ function Player({ layout }: { layout: Layout }) {
     // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
     // Открытая дверца холодильника — тоже препятствие.
     const blocked = (x: number, z: number) => layout.blocked(x, z) || doorBlocks(layout, x, z);
-    const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.yaw + player.swing) : { x: 0, z: 0 });
+    const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.heading + player.swing, holdNow()) : { x: 0, z: 0 });
     const deeper = (now: number, next: number) => Math.abs(next) > Math.abs(now) + 1e-6;
     for (let i = 0; i < steps; i++) {
       speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
@@ -256,6 +257,13 @@ function Player({ layout }: { layout: Layout }) {
     if (!blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
+    // Глазами покупатель с тележкой повёрнут туда, куда смотрит. Со спины — разворачивается туда, куда идёт,
+    // и тележка едет вместе с ним: джойстик назад — он везёт её к камере.
+    if (camMode.now === 'eyes') player.heading = player.yaw;
+    else if (moving > 0.4) {
+      const turn = Math.atan2(-speed.current.x, -speed.current.z) - player.heading;
+      player.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-time * 8));
+    }
     walked.current += moving * time;
     const bob = s.settings.cameraShake && moving > 0.3 ? Math.sin(walked.current * 4.6) * 0.022 : 0;
     camera.position.set(player.x, EYE + bob, player.z);
@@ -270,25 +278,15 @@ function Player({ layout }: { layout: Layout }) {
     camera.updateMatrixWorld();
     const eye = camera.position.clone();
     const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(eye).normalize();
-    const pc = camera as THREE.PerspectiveCamera;
-    const mode = camMode.now;
-    if (mode !== 'eyes') {
+    if (camMode.now === 'back') {
+      // Со спины и сверху, как в играх; у стены камера подходит ближе, чтобы не уйти за неё.
       const fx = -Math.sin(player.yaw);
       const fz = -Math.cos(player.yaw);
-      if (mode === 'back') {
-        // Со спины, чуть сверху; у стены камера подходит ближе, чтобы не уйти за неё.
-        let d = 3.4;
-        while (d > 0.9 && blocked(player.x - fx * d, player.z - fz * d)) d -= 0.2;
-        camera.position.set(player.x - fx * d, EYE + 0.95, player.z - fz * d);
-        camera.lookAt(player.x + fx * 2.2, 0.95 + player.pitch * 1.2, player.z + fz * 2.2);
-      } else {
-        // Сверху: куда смотрит персонаж — туда верх экрана. Потолок отсекаем ближней плоскостью камеры.
-        camera.position.set(player.x + fx * 2, 14, player.z + fz * 2);
-        camera.rotation.set(-Math.PI / 2, player.yaw, 0, 'YXZ');
-      }
+      let d = 4.8;
+      while (d > 0.9 && blocked(player.x - fx * d, player.z - fz * d)) d -= 0.2;
+      camera.position.set(player.x - fx * d, EYE + 0.95 + d * 0.12, player.z - fz * d);
+      camera.lookAt(player.x + fx * 2.2, 0.95 + player.pitch * 1.2, player.z + fz * 2.2);
     }
-    const near = mode === 'top' ? 14 - 2.4 : 0.05; // сверху не видно ничего выше 2,4 м: потолка, ламп, гирлянд
-    if (pc.near !== near) { pc.near = near; pc.updateProjectionMatrix(); }
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;

@@ -6,9 +6,9 @@ import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
 import { heroHands, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
-import { hits, HOLD, overrun, steer } from './trolley';
+import { hits, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
-import { camMode } from './cam';
+import { camMode, holdNow } from './cam';
 import { rand, visualOf } from './visuals';
 
 const std = (color: string, p: object = {}) => <meshStandardMaterial color={color} roughness={0.6} {...p} />;
@@ -110,27 +110,29 @@ export function Trolley({ layout }: { layout: Layout }) {
     const node = ref.current!;
     const { trolley, panel } = useStore.getState();
     if (!trolley) return;
-    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.yaw, player.swing);
+    // Тележка всегда перед покупателем — по его направлению (player.heading), а не по взгляду камеры.
+    const hold = holdNow();
+    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.heading, player.swing, hold);
     // Меняем сторону, когда тележка уже за краем экрана: иначе она проехала бы сквозь полку на глазах.
     if (want * player.swing < 0 && Math.abs(player.swing) > 1) player.swing *= -1;
     // На быстром повороте тележка может задеть угол полки — тогда отводим её резче.
-    const bump = hits(layout.solids, player.x, player.z, player.yaw + player.swing);
+    const bump = hits(layout.solids, player.x, player.z, player.heading + player.swing, hold);
     player.swing += (want - player.swing) * (1 - Math.exp(-dt * (bump ? 22 : 8)));
-    const a = player.yaw + player.swing;
-    const wall = overrun(layout, player.x, player.z, a);
-    node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+    const a = player.heading + player.swing;
+    const wall = overrun(layout, player.x, player.z, a, hold);
+    node.position.set(player.x - Math.sin(a) * hold + wall.x, 0, player.z - Math.cos(a) * hold + wall.z);
     const eyes = camMode.now === 'eyes';
     hands.current!.visible = eyes && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
-    // Вид со спины или сверху: виден сам покупатель, идёт и держит тележку.
+    // Вид со спины: виден сам покупатель, идёт и держит тележку.
     const self = me.current!;
     self.visible = !eyes;
-    if (eyes) return;
-    self.position.set(player.x, 0, player.z);
-    self.rotation.y = player.yaw + Math.PI; // фигура смотрит в +z, игрок при yaw = 0 — в −z
     const st = step.current;
     const way = Math.hypot(player.x - st.x, player.z - st.z);
     st.x = player.x; st.z = player.z;
+    if (eyes) return;
+    self.position.set(player.x, 0, player.z);
+    self.rotation.y = player.heading + Math.PI; // фигура смотрит в +z, покупатель при heading = 0 — в −z
     st.phase += way * 4.2;
     st.size += (Math.min(1, way / Math.max(dt, 0.001) / 2) * 0.55 - st.size) * (1 - Math.exp(-dt * 8));
     const swing = Math.sin(st.phase) * st.size;

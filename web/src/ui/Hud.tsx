@@ -295,9 +295,9 @@ function RunButton() {
   );
 }
 
-/** Кнопка камеры: своими глазами → со спины → сверху. */
+/** Кнопка камеры: своими глазами ↔ со спины. */
 function CamButton({ mode, set }: { mode: CamMode; set: (m: CamMode) => void }) {
-  const icon = mode === 'eyes' ? 'eye' : mode === 'back' ? 'behind' : 'top';
+  const icon = mode === 'eyes' ? 'eye' : 'behind';
   return (
     <button className="sq camb" onClick={() => set(nextCam())} aria-label="Camera">
       <Icon name={icon} size={26} />
