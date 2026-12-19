@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { player, useStore } from '../store';
+import { player, SIP, sip, useStore } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
 import { heroHands, Person } from './People';
@@ -131,6 +131,30 @@ export function Trolley({ layout }: { layout: Layout }) {
   );
 }
 
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Насколько рука поднята для глотка кофе: 0 — стакан внизу, 1 — у рта. */
+export function sipLift() {
+  const t = (performance.now() / 1000 - sip.at) / SIP;
+  if (t < 0 || t >= 1) return 0;
+  return t < 0.3 ? smooth(t / 0.3) : t < 0.7 ? 1 : 1 - smooth((t - 0.7) / 0.3);
+}
+const SHOULDER = 1.32; const REACH = 0.555; // плечо фигуры и длина руки до кисти
+/** Угол левой руки со стаканом кофе (со спины): чуть вперёд, на глоток — ко рту. */
+export const cupArm = (k: number) => -0.6 - 1.55 * k;
+/** Наклон той же руки вбок: на глотке — к середине, ко рту. */
+const cupSide = (k: number) => 0.08 - 0.3 * k;
+/** Где кисть левой руки со стаканом, в мире (как Person: сначала наклон вбок, потом вперёд). */
+export function cupHand(k: number) {
+  const a = cupArm(k); const b = cupSide(k); const h = player.heading;
+  const down = REACH * Math.cos(b);
+  const fwd = -down * Math.sin(a); const left = 0.25 + REACH * Math.sin(b);
+  return new THREE.Vector3(
+    player.x - Math.sin(h) * fwd - Math.cos(h) * left,
+    SHOULDER - down * Math.cos(a),
+    player.z - Math.cos(h) * fwd + Math.sin(h) * left,
+  );
+}
+
 /** Сам покупатель, виден в режиме камеры со спины: идёт, с тележкой — держит ручку, с корзинкой — несёт её в правой руке. */
 export function Me() {
   const me = useRef<THREE.Group>(null);
@@ -164,6 +188,13 @@ export function Me() {
       left.rotation.x = -swing * 0.7;
     }
     right.rotation.z = carry === 'basket' ? -0.15 : -0.08; // с корзинкой рука чуть в сторону — к её ручке
+    // Кофе в левой руке: рука держит стакан перед собой и поднимает ко рту на глоток.
+    const cup = useStore.getState().cup;
+    if (cup === 'hand' || cup === 'hot' || cup === 'lid') {
+      const k = sipLift();
+      left.rotation.x = cupArm(k);
+      left.rotation.z = cupSide(k);
+    } else left.rotation.z = 0.08;
   });
 
   return (

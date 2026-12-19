@@ -18,6 +18,8 @@ export interface Layout {
   till: Stand | null; spawn: Stand; entrance: Section | null; solids: Box[]; decor: DecorSpot[];
   /** Где у входа стоят тележки и корзинки: точки, к которым подходят, и ряды для рисования. */
   carriers: { cart: Vec2; basket: Vec2; row: Vec2[]; stack: Vec2 } | null;
+  /** Кофейный уголок у левой стены: середина стойки, где стоит покупатель, и коробки для взгляда на стаканы, машину и крышки. */
+  coffee: { z: number; stand: Vec2; cups: Box; machine: Box; lids: Box } | null;
   access(productId: number, from: Vec2): Vec2 | null;
   path(from: Vec2, to: Vec2): Vec2[];
   zoneAt(p: Vec2): Section | null;
@@ -187,6 +189,19 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
     // Точки, где стоит покупатель: рядом с ограждением, а не внутри
     carriers = { cart: { x: 1.3, z: height - 2.1 }, basket: { x: 1.3, z: stack.z }, row, stack };
   }
+  // Кофейный уголок: стойка 1,6 м вдоль левой стены за тележками; ищем свободный отрезок, перед ним нужен проход
+  let coffee: Layout['coffee'] = null;
+  if (hasDoor) {
+    const hitsAny = (b: Box) => solids.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.z0 < q.z1 && b.z1 > q.z0);
+    for (let z = height - 5.9; z > 2; z -= 0.25) {
+      const counter = { x0: 0.05, x1: 0.75, y0: 0, y1: 1.6, z0: z - 0.8, z1: z + 0.8 };
+      if (hitsAny({ ...counter, x0: 0, z0: counter.z0 - 0.1, z1: counter.z1 + 0.1 }) || hitsAny({ x0: 0.75, x1: 1.8, y0: 0, y1: 1, z0: z - 0.5, z1: z + 0.5 })) continue;
+      solids.push(counter);
+      const box = (x0: number, x1: number, y0: number, y1: number, dz: number, h: number): Box => ({ x0, x1, y0, y1, z0: z + dz - h, z1: z + dz + h });
+      coffee = { z, stand: { x: 1.35, z }, cups: box(0.25, 0.62, 0.9, 1.28, 0.55, 0.13), machine: box(0.12, 0.66, 0.9, 1.62, 0, 0.25), lids: box(0.25, 0.65, 0.9, 1.3, -0.55, 0.15) };
+      break;
+    }
+  }
   const decor = placeDecor(width, height, racks, solids, sections.find((s) => s.type === 'entrance') ?? null);
   if (sweets) decor.push({ kind: 'treats', ...sweets, yaw: 0, i: decor.length });
   for (const d of decor) {
@@ -321,7 +336,7 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   for (let i = 0; i < 40 && blocked(sp.x, sp.z); i++) sp = anywhere();
 
   return {
-    width, height, racks, counters, scale, entrance, solids, decor, carriers, till, access, path, blocked,
+    width, height, racks, counters, scale, entrance, solids, decor, carriers, coffee, till, access, path, blocked,
     scaleStand: scale ? { x: scale.x, z: scale.z + 1 } : null,
     spawn: { ...sp, yaw: sp.z > height ? -0.1 : Math.atan2(-(middle.x - 3 - sp.x), -(middle.z - sp.z)), pitch: sp.z > height ? 0.14 : 0 },
     zoneAt(p) {

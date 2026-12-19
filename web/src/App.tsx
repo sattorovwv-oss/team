@@ -101,6 +101,7 @@ function useHotkeys() {
           return;
         case 'KeyN': if (talk.call?.state === 'in') hangUp(); return;
         case 'KeyE': return act();
+        case 'KeyG': return s.drink();
         case 'KeyR': return undo();
         case 'KeyQ': if (s.focus?.kind === 'product') s.open({ kind: 'product', id: s.focus.id }); return;
         case 'KeyX': return useStore.setState({ route: null });
