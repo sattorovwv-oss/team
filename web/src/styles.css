@@ -316,3 +316,8 @@ kbd { border-radius: 7px; box-shadow: inset 0 0 0 1px #d2c7ba, 0 1px 0 #cfc3b4; 
   .map-list button { flex: none; min-height: 38px; white-space: nowrap; }
 }
 @media (max-height: 480px) { .planbox { height: calc(100dvh - 150px); } .map .dim { display: none; } .plan-tools { grid-template-columns: 1fr 1fr; } .plan-tools button { width: 42px; height: 42px; } }
+
+/* Поставить тележку или корзинку */
+.putdown { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px 7px 12px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 600; background: #26262cb8; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px #0003; animation: rise .35s var(--ease); }
+.putdown:hover { background: #3a3a42d0; }
+.putdown kbd { color: var(--ink); }

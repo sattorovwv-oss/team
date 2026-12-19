@@ -15,7 +15,7 @@ import { Goods, Racks, Room, Signs } from './Hall';
 import { type Box, type Layout, rayBox } from './layout';
 import { Visitors } from './People';
 import { Counters, RouteArrows, Scale } from './Props';
-import { Carriers, Carry } from './Carry';
+import { Carriers, Carry, LeftCarrier } from './Carry';
 import { Coffee } from './Coffee';
 import { overrun } from './trolley';
 
@@ -39,6 +39,7 @@ export function act() {
   if (s.focus?.kind === 'cups' || s.focus?.kind === 'machine' || s.focus?.kind === 'lids') s.coffeeStep();
   if (s.focus?.kind === 'carts') s.takeCarrier('cart');
   if (s.focus?.kind === 'baskets') s.takeCarrier('basket');
+  if (s.focus?.kind === 'left') s.pickUp();
 }
 /** Ходьба наклоном телефона: x — вправо, y — назад (как у джойстика), −1…1. */
 export const tilt = { on: false, x: 0, y: 0 };
@@ -303,6 +304,13 @@ function Player({ layout }: { layout: Layout }) {
       // Закрытая дверца стоит перед товаром: сначала её открывают
       const door = aimDoor(layout, camera.position, dir, best);
       if (door) focus = { kind: 'door', key: door.key, open: door.open };
+      // Своя тележка или корзинка на полу: смотришь на неё — можно взять
+      const lf = s.left;
+      if (lf && s.carry === 'none') {
+        const r = lf.kind === 'cart' ? 0.45 : 0.28;
+        const t = rayBox(camera.position, dir, { x0: lf.x - r, x1: lf.x + r, y0: 0, y1: lf.kind === 'cart' ? 1.05 : 0.45, z0: lf.z - r, z1: lf.z + r });
+        if (t < Math.min(best, 2.4)) focus = { kind: 'left' };
+      }
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
       const cf = layout.coffee;
@@ -501,6 +509,7 @@ export default memo(function Store3D() {
       <Counters layout={layout} />
       {layout.scale && <Scale at={layout.scale} />}
       <Carry layout={layout} />
+      <LeftCarrier />
       <Carriers layout={layout} />
       <Coffee layout={layout} />
       <Visitors />

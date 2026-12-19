@@ -140,7 +140,7 @@ export function ReceiptPanel({ receipt: r }: { receipt: Receipt }) {
   const again = () => {
     if (layout) player.teleport = { ...layout.spawn };
     // Тележку или корзинку оставили у кассы: новую покупку начинаем с пустыми руками
-    useStore.setState({ carry: 'none', trolley: false });
+    useStore.setState({ carry: 'none', trolley: false, left: null });
     open(null);
     useStore.getState().showCarriers();
   };
