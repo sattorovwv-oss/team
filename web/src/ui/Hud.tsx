@@ -229,6 +229,8 @@ function PhoneFocus() {
   const { focus, products, cart, pending, lang } = useStore();
   const t = useT();
   if (!focus) return null;
+  // Тележки, корзинки и кофе: та же подсказка, что на компьютере
+  if (focus.kind !== 'product' && focus.kind !== 'door' && focus.kind !== 'till' && focus.kind !== 'scale') return <FocusCard />;
   if (focus.kind === 'door') {
     return (
       <button className="prompt" onClick={act}>
