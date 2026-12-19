@@ -47,6 +47,7 @@ function build(shirt: string, badge: boolean, folk: boolean) {
   };
 }
 interface Look { coat: string; inner: string; legs: string; skin: string; hair: string; puffy: boolean; style: 'fringe' | 'swept' | 'curly' }
+export const heroLook = (n: number) => LOOKS[n] ?? LOOKS[0];
 const LOOKS: Look[] = [
   { coat: '#1f2a4a', inner: '#17181b', legs: '#34343a', skin: '#e0a27c', hair: '#1b1615', puffy: true, style: 'fringe' },
   { coat: '#1c1c1f', inner: '#0f1012', legs: '#15161a', skin: '#d99c74', hair: '#17120f', puffy: true, style: 'swept' },

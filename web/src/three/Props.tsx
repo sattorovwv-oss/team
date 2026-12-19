@@ -99,9 +99,6 @@ export function Scale({ at }: { at: Vec2 }) {
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
   const hands = useRef<THREE.Mesh>(null);
-  const me = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
-  const step = useRef({ phase: 0, size: 0, x: 0, z: 0 });
   const hero = useStore((s) => s.hero);
   const arms = useMemo(() => heroHands(hero), [hero]);
   useEffect(() => () => arms.dispose(), [arms]);
@@ -121,11 +118,29 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.heading + player.swing;
     const wall = overrun(layout, player.x, player.z, a, hold);
     node.position.set(player.x - Math.sin(a) * hold + wall.x, 0, player.z - Math.cos(a) * hold + wall.z);
-    const eyes = camMode.now === 'eyes';
-    hands.current!.visible = eyes && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    hands.current!.visible = camMode.now === 'eyes' && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
-    // Вид со спины: виден сам покупатель, идёт и держит тележку.
+  });
+
+  return (
+    <group ref={ref}>
+      <TrolleyModel />
+      <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
+      <Basket trolley={ref} />
+    </group>
+  );
+}
+
+/** Сам покупатель, виден в режиме камеры со спины: идёт, с тележкой — держит ручку, с корзинкой — несёт её в правой руке. */
+export function Me() {
+  const me = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const step = useRef({ phase: 0, size: 0, x: 0, z: 0 });
+  const hero = useStore((s) => s.hero);
+
+  useFrame((_, dt) => {
     const self = me.current!;
+    const eyes = camMode.now === 'eyes';
     self.visible = !eyes;
     const st = step.current;
     const way = Math.hypot(player.x - st.x, player.z - st.z);
@@ -136,24 +151,26 @@ export function Trolley({ layout }: { layout: Layout }) {
     st.phase += way * 4.2;
     st.size += (Math.min(1, way / Math.max(dt, 0.001) / 2) * 0.55 - st.size) * (1 - Math.exp(-dt * 8));
     const swing = Math.sin(st.phase) * st.size;
-    const [, armL, armR, legL, legR] = body.current!.children;
+    // armL стоит в x = −0.25: у фигуры, повёрнутой лицом в +z, это правая рука.
+    const [, right, left, legL, legR] = body.current!.children;
     legR.rotation.x = swing;
     legL.rotation.x = -swing;
-    armL.rotation.x = armR.rotation.x = -0.95 * (1 - Math.min(1, Math.abs(player.swing) / 0.5));
+    const carry = useStore.getState().carry;
+    if (carry === 'cart') {
+      right.rotation.x = left.rotation.x = -0.95 * (1 - Math.min(1, Math.abs(player.swing) / 0.5));
+    } else {
+      // Свободные руки качаются в такт шагам, навстречу ногам; с корзинкой правая рука держит её внизу.
+      right.rotation.x = carry === 'basket' ? -0.08 : swing * 0.7;
+      left.rotation.x = -swing * 0.7;
+    }
+    right.rotation.z = carry === 'basket' ? -0.15 : -0.08; // с корзинкой рука чуть в сторону — к её ручке
   });
 
   return (
-    <>
-    <group ref={ref}>
-      <TrolleyModel />
-      <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
-      <Basket trolley={ref} />
-    </group>
     <group ref={me} visible={false}>
       <Person ref={body} hero={hero} />
       <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
     </group>
-    </>
   );
 }
 

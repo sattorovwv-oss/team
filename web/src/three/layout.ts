@@ -16,6 +16,8 @@ export interface Stand extends Vec2 { yaw: number; pitch?: number }
 export interface Layout {
   width: number; height: number; racks: Rack[]; counters: Counter[]; scale: Vec2 | null; scaleStand: Vec2 | null;
   till: Stand | null; spawn: Stand; entrance: Section | null; solids: Box[]; decor: DecorSpot[];
+  /** Где у входа стоят тележки и корзинки: точки, к которым подходят, и ряды для рисования. */
+  carriers: { cart: Vec2; basket: Vec2; row: Vec2[]; stack: Vec2 } | null;
   access(productId: number, from: Vec2): Vec2 | null;
   path(from: Vec2, to: Vec2): Vec2[];
   zoneAt(p: Vec2): Section | null;
@@ -173,6 +175,18 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   const scale = ss ? { x: ss.x + ss.width / 2, z: ss.y + ss.height / 2 } : null;
   if (scale) solids.push({ x0: scale.x - 0.35, x1: scale.x + 0.35, y0: 0, y1: 1.5, z0: scale.z - 0.35, z1: scale.z + 0.35 });
 
+  // Тележки и корзинки: у левой стены сразу за дверью, ручками ко входу
+  let carriers: Layout['carriers'] = null;
+  const hasDoor = sections.some((s) => s.type === 'entrance');
+  if (hasDoor) {
+    const cx = 0.48;
+    const row = Array.from({ length: 6 }, (_, i) => ({ x: cx, z: height - 1.75 - i * 0.2 }));
+    const stack = { x: cx, z: height - 4.45 };
+    solids.push({ x0: 0.1, x1: 0.84, y0: 0, y1: 1.2, z0: height - 1.75 - 5 * 0.2 - 0.82, z1: height - 1.6 });
+    solids.push({ x0: 0.18, x1: 0.78, y0: 0, y1: 0.9, z0: stack.z - 0.24, z1: stack.z + 0.24 });
+    // Точки, где стоит покупатель: рядом с ограждением, а не внутри
+    carriers = { cart: { x: 1.3, z: height - 2.1 }, basket: { x: 1.3, z: stack.z }, row, stack };
+  }
   const decor = placeDecor(width, height, racks, solids, sections.find((s) => s.type === 'entrance') ?? null);
   if (sweets) decor.push({ kind: 'treats', ...sweets, yaw: 0, i: decor.length });
   for (const d of decor) {
@@ -307,7 +321,7 @@ export function buildLayout(map: StoreMap, products: Product[]): Layout {
   for (let i = 0; i < 40 && blocked(sp.x, sp.z); i++) sp = anywhere();
 
   return {
-    width, height, racks, counters, scale, entrance, solids, decor, till, access, path, blocked,
+    width, height, racks, counters, scale, entrance, solids, decor, carriers, till, access, path, blocked,
     scaleStand: scale ? { x: scale.x, z: scale.z + 1 } : null,
     spawn: { ...sp, yaw: sp.z > height ? -0.1 : Math.atan2(-(middle.x - 3 - sp.x), -(middle.z - sp.z)), pitch: sp.z > height ? 0.14 : 0 },
     zoneAt(p) {
