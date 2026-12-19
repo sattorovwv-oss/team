@@ -121,7 +121,9 @@ export function Coffee({ layout }: { layout: Layout }) {
     } else if (inHand && !eyes) {
       // Со спины: стакан в левой руке фигуры, на глотке рука подносит его ко рту и наклоняет к себе
       const k = sipLift();
-      g.position.copy(cupHand(k));
+      // Кисть обхватывает стакан сбоку: сам стакан чуть ближе к середине тела, чем кисть
+      const h = player.heading;
+      g.position.copy(cupHand(k)).add(new THREE.Vector3(Math.cos(h) * 0.08, 0, -Math.sin(h) * 0.08));
       g.quaternion.setFromEuler(new THREE.Euler(k * (0.9 + (1 - lv) * 0.6), player.heading, 0, 'YXZ'));
       g.translateY(-CUP_H * 0.5); // держим за середину стакана
     } else if (inHand) {

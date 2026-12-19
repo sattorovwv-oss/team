@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { player, SIP, sip, useStore } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
-import { heroHands, Person } from './People';
+import { heroHands, heroLook, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
 import { hits, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
@@ -99,9 +99,12 @@ export function Scale({ at }: { at: Vec2 }) {
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
   const hands = useRef<THREE.Mesh>(null);
+  const one = useRef<THREE.Mesh>(null);
   const hero = useStore((s) => s.hero);
+  // Обе руки на ручке; с кофе — только правая, левая держит стакан
   const arms = useMemo(() => heroHands(hero), [hero]);
-  useEffect(() => () => arms.dispose(), [arms]);
+  const right = useMemo(() => heroHands(hero, [1]), [hero]);
+  useEffect(() => () => { arms.dispose(); right.dispose(); }, [arms, right]);
 
   useFrame((_, dt) => {
     const node = ref.current!;
@@ -118,7 +121,10 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.heading + player.swing;
     const wall = overrun(layout, player.x, player.z, a, hold);
     node.position.set(player.x - Math.sin(a) * hold + wall.x, 0, player.z - Math.cos(a) * hold + wall.z);
-    hands.current!.visible = camMode.now === 'eyes' && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    const on = camMode.now === 'eyes' && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    const coffee = hasCup(useStore.getState().cup);
+    hands.current!.visible = on && !coffee;
+    one.current!.visible = on && coffee;
     node.rotation.y = a;
   });
 
@@ -126,6 +132,7 @@ export function Trolley({ layout }: { layout: Layout }) {
     <group ref={ref}>
       <TrolleyModel />
       <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
+      <mesh ref={one} geometry={right} visible={false}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} />
     </group>
   );
@@ -138,20 +145,42 @@ export function sipLift() {
   if (t < 0 || t >= 1) return 0;
   return t < 0.3 ? smooth(t / 0.3) : t < 0.7 ? 1 : 1 - smooth((t - 0.7) / 0.3);
 }
-const SHOULDER = 1.32; const REACH = 0.555; // плечо фигуры и длина руки до кисти
-/** Угол левой руки со стаканом кофе (со спины): чуть вперёд, на глоток — ко рту. */
-export const cupArm = (k: number) => -0.6 - 1.55 * k;
-/** Наклон той же руки вбок: на глотке — к середине, ко рту. */
-const cupSide = (k: number) => 0.08 - 0.3 * k;
-/** Где кисть левой руки со стаканом, в мире (как Person: сначала наклон вбок, потом вперёд). */
+/** Стакан в руке: пустой, с кофе или с крышкой. */
+export const hasCup = (cup: string) => cup === 'hand' || cup === 'hot' || cup === 'lid';
+
+// Левая рука со стаканом (вид со спины) согнута в локте: плечо смотрит вниз, предплечье — вперёд.
+// На глоток рука поднимается, локоть сгибается сильнее и подносит стакан ко рту.
+const SHOULDER = new THREE.Vector3(0.25, 1.32, 0); // левое плечо фигуры (фигура смотрит в +z)
+const UPPER = 0.28; const FORE = 0.27; // плечо и предплечье, м
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** Углы руки: поворот к середине (y), подъём плеча (x), сгиб локтя (x). */
+export const cupJoints = (k: number) => ({ turn: mix(0, -0.7, k), lift: mix(-0.15, -1.13, k), bend: mix(-1.45, -1.98, k) });
+/** Где кисть со стаканом, в мире. */
 export function cupHand(k: number) {
-  const a = cupArm(k); const b = cupSide(k); const h = player.heading;
-  const down = REACH * Math.cos(b);
-  const fwd = -down * Math.sin(a); const left = 0.25 + REACH * Math.sin(b);
-  return new THREE.Vector3(
-    player.x - Math.sin(h) * fwd - Math.cos(h) * left,
-    SHOULDER - down * Math.cos(a),
-    player.z - Math.cos(h) * fwd + Math.sin(h) * left,
+  const { turn, lift, bend } = cupJoints(k);
+  const y = -UPPER * Math.cos(lift) - FORE * Math.cos(lift + bend);
+  const z = -UPPER * Math.sin(lift) - FORE * Math.sin(lift + bend);
+  const x = SHOULDER.x + z * Math.sin(turn); const f = z * Math.cos(turn);
+  const h = player.heading;
+  // У фигуры, повёрнутой на heading + π: её +x — влево от покупателя, +z — вперёд
+  return new THREE.Vector3(player.x - Math.cos(h) * x - Math.sin(h) * f, SHOULDER.y + y, player.z + Math.sin(h) * x - Math.cos(h) * f);
+}
+
+/** Согнутая рука со стаканом, вместо прямой руки фигуры. */
+function CupArm({ hero, refs }: { hero: number; refs: { root: RefObject<THREE.Group | null>; upper: RefObject<THREE.Group | null>; elbow: RefObject<THREE.Group | null> } }) {
+  const look = heroLook(hero);
+  return (
+    <group ref={refs.root} position={SHOULDER.toArray()} visible={false}>
+      <group ref={refs.upper}>
+        <mesh><sphereGeometry args={[0.072, 14, 10]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+        <mesh position-y={-UPPER / 2}><capsuleGeometry args={[0.058, UPPER - 0.08, 4, 12]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+        <group ref={refs.elbow} position-y={-UPPER}>
+          <mesh><sphereGeometry args={[0.056, 12, 10]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+          <mesh position-y={-FORE / 2}><capsuleGeometry args={[0.052, FORE - 0.08, 4, 12]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+          <mesh position-y={-FORE}><sphereGeometry args={[0.048, 12, 10]} /><meshStandardMaterial color={look.skin} roughness={0.6} /></mesh>
+        </group>
+      </group>
+    </group>
   );
 }
 
@@ -161,6 +190,7 @@ export function Me() {
   const body = useRef<THREE.Group>(null);
   const step = useRef({ phase: 0, size: 0, x: 0, z: 0 });
   const hero = useStore((s) => s.hero);
+  const arm = { root: useRef<THREE.Group>(null), upper: useRef<THREE.Group>(null), elbow: useRef<THREE.Group>(null) };
 
   useFrame((_, dt) => {
     const self = me.current!;
@@ -188,18 +218,23 @@ export function Me() {
       left.rotation.x = -swing * 0.7;
     }
     right.rotation.z = carry === 'basket' ? -0.15 : -0.08; // с корзинкой рука чуть в сторону — к её ручке
-    // Кофе в левой руке: рука держит стакан перед собой и поднимает ко рту на глоток.
-    const cup = useStore.getState().cup;
-    if (cup === 'hand' || cup === 'hot' || cup === 'lid') {
-      const k = sipLift();
-      left.rotation.x = cupArm(k);
-      left.rotation.z = cupSide(k);
-    } else left.rotation.z = 0.08;
+    // Кофе в левой руке: вместо прямой руки — согнутая в локте, стакан перед собой; на глоток — ко рту.
+    // С тележкой её держит одна правая рука, с корзинкой — правая несёт корзинку.
+    const coffee = hasCup(useStore.getState().cup);
+    left.visible = !coffee;
+    arm.root.current!.visible = coffee;
+    if (coffee) {
+      const j = cupJoints(sipLift());
+      arm.root.current!.rotation.y = j.turn;
+      arm.upper.current!.rotation.x = j.lift;
+      arm.elbow.current!.rotation.x = j.bend;
+    }
   });
 
   return (
     <group ref={me} visible={false}>
       <Person ref={body} hero={hero} />
+      <CupArm hero={hero} refs={arm} />
       <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
     </group>
   );

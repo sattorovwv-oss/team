@@ -122,9 +122,9 @@ function buildHero(n: number): ReturnType<typeof build> {
   };
 }
 /** Руки персонажа на ручке тележки: предплечья и кисти, видны от первого лица. */
-export function heroHands(n: number) {
+export function heroHands(n: number, sides: number[] = [-1, 1]) {
   const k = LOOKS[n];
-  return mergeGeometries([-1, 1].flatMap((s) => {
+  return mergeGeometries(sides.flatMap((s) => {
     const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(1.62, 0, -s * 0.2)).setPosition(s * 0.19, 1.02, 0.17);
     const sleeve = k.puffy ? part(quilt(0.05, 0.72, 8, 0.008).rotateX(Math.PI).translate(0, 0.72, 0), k.coat, [0, 0.03, 0]) : part(new THREE.CylinderGeometry(0.052, 0.036, 0.72, 16), k.coat, [0, 0.39, 0]);
     return [sleeve.applyMatrix4(turn), part(new THREE.SphereGeometry(0.042, 14, 12), k.skin, [s * 0.19, 1.022, 0.15], [1, 0.72, 1.2]),

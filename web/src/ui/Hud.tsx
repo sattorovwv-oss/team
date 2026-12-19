@@ -293,7 +293,9 @@ function PhoneFocus() {
 
 /** Телефон: круглые кнопки справа внизу — взять в корзину и развернуться / вернуть на полку. */
 function PhoneActions() {
-  const { focus, cart, pending, busy, products } = useStore();
+  const { focus, cart, pending, busy, products, cup, coffee } = useStore();
+  // Пить можно, только когда в руке стакан с кофе
+  const canDrink = (cup === 'hot' || cup === 'lid') && coffee > 0;
   const p = focus?.kind === 'product' ? products.get(focus.id) : undefined;
   const mine = p ? inCart({ cart, pending }, p.id) : 0;
   const out = p ? p.stock - mine <= 0 : false;
@@ -303,6 +305,7 @@ function PhoneActions() {
   const flip = () => { setTilt(!tilt.on); setTilted(tilt.on); };
   return (
     <div className="pacts">
+      {canDrink && <button className="pact-sm is-drink" onClick={() => useStore.getState().drink()} aria-label={t('drink')}><Icon name="cup" size={28} /><small>{t('drink')}</small></button>}
       {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
       <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
       {p

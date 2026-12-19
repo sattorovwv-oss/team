@@ -319,3 +319,8 @@ kbd { border-radius: 7px; box-shadow: inset 0 0 0 1px #d2c7ba, 0 1px 0 #cfc3b4; 
 /* Кнопка камеры (глаза / сзади) — на телефоне справа от мини-карты */
 .hud.is-touch .camb { position: absolute; top: 12px; left: 112px; }
 @media (max-height: 480px) { .hud.is-touch .camb { top: 8px; left: 92px; } }
+/* Телефон: кнопка «Пить» — видна, только пока в руке стакан с кофе */
+.pact-sm.is-drink { width: 72px; height: 72px; flex-direction: column; gap: 1px; background: #6b3f1f; border-color: #fff; animation: rise .35s var(--ease); }
+.pact-sm.is-drink small { font-size: 11px; font-weight: 700; line-height: 1; }
+@media (max-height: 480px) { .pact-sm.is-drink { width: 60px; height: 60px; } }
+.hud.is-touch .coffeebar .btn { display: none; }
