@@ -105,7 +105,7 @@ function useHotkeys() {
         case 'KeyR': return undo();
         case 'KeyQ': if (s.focus?.kind === 'product') s.open({ kind: 'product', id: s.focus.id }); return;
         case 'KeyX': return useStore.setState({ route: null });
-        case 'KeyT': return s.carry === 'cart' ? useStore.setState({ trolley: !s.trolley }) : undefined;
+        case 'KeyT': return s.putDown();
       }
     };
     window.addEventListener('keydown', onKey);

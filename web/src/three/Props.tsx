@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { player, SIP, sip, useStore } from '../store';
+import { cartAt, player, SIP, sip, useStore } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
 import { heroHands, heroLook, Person } from './People';
@@ -121,6 +121,7 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.heading + player.swing;
     const wall = overrun(layout, player.x, player.z, a, hold);
     node.position.set(player.x - Math.sin(a) * hold + wall.x, 0, player.z - Math.cos(a) * hold + wall.z);
+    cartAt.x = node.position.x; cartAt.z = node.position.z; cartAt.a = a;
     const on = camMode.now === 'eyes' && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     const coffee = hasCup(useStore.getState().cup);
     hands.current!.visible = on && !coffee;

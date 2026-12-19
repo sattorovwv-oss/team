@@ -324,3 +324,8 @@ kbd { border-radius: 7px; box-shadow: inset 0 0 0 1px #d2c7ba, 0 1px 0 #cfc3b4; 
 .pact-sm.is-drink small { font-size: 11px; font-weight: 700; line-height: 1; }
 @media (max-height: 480px) { .pact-sm.is-drink { width: 60px; height: 60px; } }
 .hud.is-touch .coffeebar .btn { display: none; }
+
+/* Поставить тележку или корзинку */
+.putdown { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px 7px 12px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 600; background: #26262cb8; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px #0003; animation: rise .35s var(--ease); }
+.putdown:hover { background: #3a3a42d0; }
+.putdown kbd { color: var(--ink); }

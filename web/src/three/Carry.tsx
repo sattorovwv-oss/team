@@ -53,7 +53,7 @@ function basketGeo() {
 let shared: Geo | null = null;
 const basketShape = () => (shared ??= basketGeo());
 
-function BasketModel() {
+export function BasketModel() {
   return <mesh geometry={basketShape()} castShadow dispose={null}><meshStandardMaterial vertexColors roughness={0.45} /></mesh>;
 }
 
@@ -115,6 +115,21 @@ export function Carry({ layout }: { layout: Layout }) {
       {carry === 'cart' && <Trolley layout={layout} />}
       {carry === 'basket' && <HandBasket />}
     </>
+  );
+}
+
+/** Тележка или корзинка, оставленная на полу: с товаром внутри, пока покупатель её не заберёт. */
+export function LeftCarrier() {
+  const left = useStore((s) => s.left);
+  const ref = useRef<THREE.Group>(null);
+  if (!left) return null;
+  return (
+    <group ref={ref} position={[left.x, 0, left.z]} rotation-y={left.yaw}>
+      {left.kind === 'cart'
+        ? <><TrolleyModel /><Basket trolley={ref} /></>
+        // Корзинка стоит ровно на полу, ближним краем к тому месту, откуда её поставили
+        : <group position-z={D / 2}><BasketModel /><Basket trolley={ref} hold={HAND} /></group>}
+    </group>
   );
 }
 

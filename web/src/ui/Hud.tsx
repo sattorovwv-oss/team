@@ -189,8 +189,20 @@ function CoffeeBar() {
   );
 }
 
+/** Поставить свою тележку или корзинку на пол, чтобы походить без неё. */
+function PutDown() {
+  const { carry, panel, focus } = useStore();
+  const t = useT();
+  if (carry === 'none' || panel || focus) return null;
+  return (
+    <button className="putdown" onClick={() => useStore.getState().putDown()}>
+      <Icon name={carry === 'cart' ? 'basket' : 'hand'} size={18} />{t('putDown')} <kbd>T</kbd>
+    </button>
+  );
+}
+
 function FocusCard() {
-  const { focus, products, cart, pending, lang, busy, cup } = useStore();
+  const { focus, products, cart, pending, lang, busy, cup, left: dropped } = useStore();
   const t = useT();
   if (!focus) return null;
   if (focus.kind === 'cups' || focus.kind === 'machine' || focus.kind === 'lids') {
@@ -215,7 +227,7 @@ function FocusCard() {
     return (
       <button className="prompt" onClick={act}>
         <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : focus.kind === 'scale' ? 'scale' : 'basket'} /></span>
-        {focus.kind === 'carts' ? t('takeCart') : focus.kind === 'baskets' ? t('takeBasket') : focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
+        {focus.kind === 'left' ? t(dropped?.kind === 'cart' ? 'takeYourCart' : 'takeYourBasket') : focus.kind === 'carts' ? t('takeCart') : focus.kind === 'baskets' ? t('takeBasket') : focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
       </button>
     );
   }
@@ -293,7 +305,7 @@ function PhoneFocus() {
 
 /** Телефон: круглые кнопки справа внизу — взять в корзину и развернуться / вернуть на полку. */
 function PhoneActions() {
-  const { focus, cart, pending, busy, products, cup, coffee } = useStore();
+  const { focus, cart, pending, busy, products, cup, coffee, carry } = useStore();
   // Пить можно, только когда в руке стакан с кофе
   const canDrink = (cup === 'hot' || cup === 'lid') && coffee > 0;
   const p = focus?.kind === 'product' ? products.get(focus.id) : undefined;
@@ -307,6 +319,7 @@ function PhoneActions() {
     <div className="pacts">
       {canDrink && <button className="pact-sm is-drink" onClick={() => useStore.getState().drink()} aria-label={t('drink')}><Icon name="cup" size={28} /><small>{t('drink')}</small></button>}
       {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
+      {carry !== 'none' && !focus && <button className="pact-sm" onClick={() => useStore.getState().putDown()} aria-label={t('putDown')}><Icon name="hand" size={26} /></button>}
       <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
       {p
         ? <button className="pact is-take" onClick={act} disabled={out || busy.has(p.id)} aria-label={t('take')}><Icon name="basket" size={38} /><em><Icon name="plus" size={16} /></em></button>
@@ -410,6 +423,7 @@ export function Hud() {
       <div className="bottom">
         <NearCard />
         <CoffeeBar />
+        {!TOUCH && <PutDown />}
         {TOUCH ? <PhoneFocus /> : <FocusCard />}
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>
