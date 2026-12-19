@@ -14,9 +14,13 @@ export type Panel =
   | { kind: 'checkout' } | { kind: 'receipt'; receipt: Receipt } | { kind: 'product'; id: number } | { kind: 'order' }
   | { kind: 'chat'; id: string } | { kind: 'auth'; then?: Panel } | { kind: 'account'; tab: AccountTab };
 export interface Route { name: string; points: Vec2[]; goal: Vec2 }
-export type Focus = { kind: 'product'; id: number } | { kind: 'door'; key: string; open: boolean } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | { kind: 'cups' } | { kind: 'machine' } | { kind: 'lids' } | null;
+export type Focus = { kind: 'product'; id: number } | { kind: 'door'; key: string; open: boolean } | { kind: 'till' } | { kind: 'scale' } | { kind: 'carts' } | { kind: 'baskets' } | { kind: 'left' } | { kind: 'cups' } | { kind: 'machine' } | { kind: 'lids' } | null;
 /** Чем покупатель носит товар: пока ничего не взял, брать с полок нельзя. */
 export type Carry = 'none' | 'cart' | 'basket';
+/** Тележка или корзинка, которую покупатель поставил на пол: стоит там с товаром, пока её не возьмут снова. */
+export type Left = { kind: 'cart' | 'basket'; x: number; z: number; yaw: number } | null;
+/** Где сейчас стоит своя тележка: пишет её 3D-модель каждый кадр. */
+export const cartAt = { x: 0, z: 0, a: 0 };
 /** Стакан кофе: пустой в руке → на машине → наливается → готов → в руке горячий → с крышкой. level — сколько кофе, 0…1. */
 export type CupStage = 'none' | 'hand' | 'placed' | 'pouring' | 'ready' | 'hot' | 'lid';
 /** Глоток идёт сейчас: время начала по часам страницы. Анимацию руки читает 3D-сцена. */
@@ -45,8 +49,10 @@ interface State {
   /** Уже взято с полки, но сервер ещё не ответил: товар → количество. */
   pending: Map<number, number>;
   cart: Cart | null; busy: Set<number>; entered: boolean; hero: number; panel: Panel | null; focus: Focus; route: Route | null;
-  toasts: Toast[]; zone: number | null; trolley: boolean; carry: Carry; locked: boolean;
+  toasts: Toast[]; zone: number | null; trolley: boolean; carry: Carry; left: Left; locked: boolean;
   takeCarrier(kind: 'cart' | 'basket'): void; showCarriers(): void;
+  /** Поставить свою тележку или корзинку на пол; если руки пустые — взять её обратно, когда она рядом. */
+  putDown(): void; pickUp(): void;
   cup: CupStage; coffee: number; coffeeStep(): void; drink(): void;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
   session: Checkout | null;
@@ -132,7 +138,7 @@ export const useStore = create<State>((set, get) => {
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
     map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
-    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', cup: 'none', coffee: 0, locked: false, session: null,
+    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', left: null, cup: 'none', coffee: 0, locked: false, session: null,
 
     async load() {
       set({ status: 'loading', loadError: null });
@@ -206,7 +212,7 @@ export const useStore = create<State>((set, get) => {
       const s = get();
       if (s.carry === kind) return;
       player.swing = 0;
-      set({ carry: kind, trolley: kind === 'cart', route: s.route?.name === translate(s.lang, 'carriers') ? null : s.route });
+      set({ carry: kind, trolley: kind === 'cart', left: null, route: s.route?.name === translate(s.lang, 'carriers') ? null : s.route });
       beep('take', s.settings);
       s.toast(translate(s.lang, kind === 'cart' ? 'tookCart' : 'tookBasket'));
     },
@@ -228,6 +234,35 @@ export const useStore = create<State>((set, get) => {
       setTimeout(() => { coffeeSound('sip', get().settings); set((x) => ({ coffee: Math.max(0, +(x.coffee - 0.17).toFixed(2)) })); }, 650);
       setTimeout(() => { if (get().coffee <= 0.001 && (get().cup === 'hot' || get().cup === 'lid')) { set({ cup: 'none', coffee: 0 }); get().toast(translate(get().lang, 'coffeeDone')); } }, SIP * 1000 + 100);
     },
+    putDown() {
+      const s = get();
+      if (s.carry === 'none') {
+        if (s.left && Math.hypot(s.left.x - player.x, s.left.z - player.z) < 2.6) s.pickUp();
+        return;
+      }
+      let spot: NonNullable<Left>;
+      if (s.carry === 'cart') spot = { kind: 'cart', x: cartAt.x, z: cartAt.z, yaw: cartAt.a };
+      else {
+        // Корзинку ставим на пол чуть впереди справа; если там полка — прямо у ног
+        const y = player.yaw;
+        const at = (f: number, r: number) => ({ x: player.x - Math.sin(y) * f + Math.cos(y) * r, z: player.z - Math.cos(y) * f - Math.sin(y) * r });
+        let p = at(0.55, 0.22);
+        if (s.layout?.blocked(p.x, p.z)) p = at(0.3, 0);
+        spot = { kind: 'basket', ...p, yaw: y };
+      }
+      set({ carry: 'none', trolley: false, left: spot });
+      beep('take', s.settings);
+      s.toast(translate(s.lang, spot.kind === 'cart' ? 'leftCart' : 'leftBasket'));
+    },
+    pickUp() {
+      const s = get();
+      if (!s.left || s.carry !== 'none') return;
+      const kind = s.left.kind;
+      if (kind === 'cart') { player.swing = 0; cartAt.x = s.left.x; cartAt.z = s.left.z; cartAt.a = s.left.yaw; }
+      set({ carry: kind, trolley: kind === 'cart', left: null });
+      beep('take', s.settings);
+      s.toast(translate(s.lang, kind === 'cart' ? 'tookCart' : 'tookBasket'));
+    },
     showCarriers() {
       const { layout, lang } = get();
       if (layout?.carriers) get().routeTo(layout.carriers.cart, translate(lang, 'carriers'));
@@ -236,7 +271,12 @@ export const useStore = create<State>((set, get) => {
     async add(id, quantity) {
       const p = get().products.get(id);
       if (!p) return;
-      if (get().carry === 'none') { get().toast(translate(get().lang, 'needCarrier'), { bad: true }); get().showCarriers(); return; }
+      if (get().carry === 'none') {
+        const l = get().left;
+        // Своя тележка стоит в зале: ведём к ней, а не к стойке у входа
+        if (l) { get().toast(translate(get().lang, l.kind === 'cart' ? 'needLeftCart' : 'needLeftBasket'), { bad: true }); get().routeTo({ x: l.x, z: l.z }, translate(get().lang, l.kind === 'cart' ? 'yourCart' : 'yourBasket')); return; }
+        get().toast(translate(get().lang, 'needCarrier'), { bad: true }); get().showCarriers(); return;
+      }
       const q = quantity ?? p.weightStep;
       const left = round3(p.stock - inCart(get(), id));
       if (q > left) return get().toast(translate(get().lang, 'e_stock', Math.max(0, left)), { bad: true });

@@ -3,7 +3,8 @@ import { type Ref, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { heroOf } from '../heroes';
-import { join, useCrowd, walk, walkers } from '../presence';
+import { BasketModel } from './Carry';
+import { carryOf, join, useCrowd, walk, walkers } from '../presence';
 import { player, useStore } from '../store';
 import { startTalk, useTalk } from '../talk';
 import { ARM, overrun, steer } from './trolley';
@@ -160,6 +161,7 @@ function Visitor({ id }: { id: string }) {
   const man = useRef<THREE.Group>(null);
   const cart = useRef<THREE.Group>(null);
   const step = useRef({ phase: 0, size: 0, swing: 0 });
+  const holds = carryOf(id);
   useFrame((_, dt) => {
     const w = walkers.get(id);
     if (!w) return;
@@ -178,10 +180,15 @@ function Visitor({ id }: { id: string }) {
     // Тележка впереди — руки на ручке; у полки она стоит рядом, и руки опущены.
     const { layout } = useStore.getState();
     if (!layout) return;
+    // Корзинка в правой руке: рука опущена и держит её, левая машет в такт шагам
+    if (holds === 'basket') { armR.rotation.x = 0.08; armL.rotation.x = swing * 0.8; return; }
+    // Пустые руки: обе машут в такт шагам
+    if (holds === 'none') { armR.rotation.x = swing * 0.8; armL.rotation.x = -swing * 0.8; return; }
     s.swing += (steer(layout, w.x, w.z, w.yaw, s.swing, ARM) - s.swing) * (1 - Math.exp(-dt * 10));
     const a = w.yaw + s.swing;
     const wall = overrun(layout, w.x, w.z, a, ARM);
-    const trolley = cart.current!;
+    const trolley = cart.current;
+    if (!trolley) return;
     trolley.position.set(w.x - Math.sin(a) * ARM + wall.x, 0, w.z - Math.cos(a) * ARM + wall.z);
     trolley.rotation.y = a;
     trolley.visible = node.visible;
@@ -195,8 +202,12 @@ function Visitor({ id }: { id: string }) {
         {chosen && <Mark />}
         {/* Тени в зале посчитаны заранее, поэтому под идущим человеком просто тёмный круг */}
         <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
+        {holds === 'basket' && (
+          // Ручка в кисти правой руки, длинная сторона вдоль шага
+          <group position={[0.3, 0.4, 0]} rotation-y={Math.PI / 2}><group position-z={0.15}><BasketModel /></group></group>
+        )}
       </group>
-      <group ref={cart}><TrolleyModel /></group>
+      {holds === 'cart' && <group ref={cart}><TrolleyModel /></group>}
     </>
   );
 }

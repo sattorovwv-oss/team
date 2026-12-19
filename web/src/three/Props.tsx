@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { player, useStore } from '../store';
+import { player, useStore, cartAt } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
 import { heroHands, Person } from './People';
@@ -115,6 +115,7 @@ export function Trolley({ layout }: { layout: Layout }) {
     const a = player.yaw + player.swing;
     const wall = overrun(layout, player.x, player.z, a);
     node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+    cartAt.x = node.position.x; cartAt.z = node.position.z; cartAt.a = a;
     hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
     node.rotation.y = a;
   });
