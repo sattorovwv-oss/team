@@ -93,12 +93,9 @@ function HandBasket() {
       // Начало корзинки — у её края: центр смещён на D/2 по её оси −z
       want = new THREE.Vector3(cx + Math.sin(yaw) * D / 2, 0.41, cz + Math.cos(yaw) * D / 2);
     }
-    // Мягко догоняет: корзинка в руке не прилипает к камере жёстко
-    const k = 1 - Math.exp(-step * 16);
-    if (g.position.lengthSq() === 0) g.position.copy(want); else g.position.lerp(want, k);
-    const da = Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y));
-    g.rotation.y += da * (1 - Math.exp(-step * 12));
-    g.rotation.z = THREE.MathUtils.clamp(-da * 0.4, -0.12, 0.12);
+    // Корзинка закреплена в руке: стоит ровно там, где рука, без догоняния — иначе на ходу она отставала.
+    g.position.copy(want);
+    g.rotation.set(0, yaw, 0);
   });
   return (
     <group ref={ref}>
