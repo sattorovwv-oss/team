@@ -20,7 +20,7 @@ function tone(freq: number, at: number, len: number, vol: number, type: Oscillat
   o.stop(at + len + 0.05);
 }
 
-export function beep(kind: 'take' | 'back' | 'scan' | 'paid' | 'ring', s: Settings) {
+export function beep(kind: 'take' | 'back' | 'scan' | 'paid' | 'ring' | 'open' | 'close', s: Settings) {
   if (!s.volume) return;
   const c = audio();
   void c.resume();
@@ -30,6 +30,9 @@ export function beep(kind: 'take' | 'back' | 'scan' | 'paid' | 'ring', s: Settin
   if (kind === 'take') { tone(520, t, 0.1, v, 'triangle', c.destination); tone(780, t + 0.07, 0.14, v, 'triangle', c.destination); }
   if (kind === 'back') { tone(620, t, 0.1, v, 'triangle', c.destination); tone(410, t + 0.07, 0.14, v, 'triangle', c.destination); }
   if (kind === 'ring') [0, 0.18, 0.5, 0.68].forEach((d, i) => tone(i % 2 ? 880 : 700, t + d, 0.16, v, 'sine', c.destination));
+  // Дверца холодильника: открылась — тихий щелчок уплотнителя, закрылась — глухой стук
+  if (kind === 'open') { tone(260, t, 0.05, v * 0.35, 'triangle', c.destination); tone(130, t + 0.03, 0.16, v * 0.5, 'sine', c.destination); }
+  if (kind === 'close') { tone(95, t, 0.17, v * 0.9, 'sine', c.destination); tone(160, t, 0.05, v * 0.35, 'triangle', c.destination); }
   if (kind === 'paid') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.1, 0.35, v, 'triangle', c.destination));
 }
 

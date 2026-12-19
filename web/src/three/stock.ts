@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { inCart, useStore } from '../store';
+import { behindClosed } from './doors';
 
 /** Штука товара на полке. Из одной стопки (col) сначала берут ту, у которой order меньше: переднюю верхнюю. */
 export interface ShelfItem { m: THREE.Matrix4; col: string; order: number }
@@ -33,6 +34,7 @@ const w = new THREE.Vector3();
 /** Ближайшая к прицелу штука, которую можно взять, не разрушив стопку. */
 function pickItem(productId: number) {
   let best: { side: ShelfSide; i: number; cost: number } | null = null;
+  const { layout } = useStore.getState();
   for (const side of sides.values()) {
     if (side.productId !== productId) continue;
     for (let i = 0; i < side.shown; i++) {
@@ -40,7 +42,8 @@ function pickItem(productId: number) {
       v.setFromMatrixPosition(side.items[i].m); v.y += side.size[1] / 2;
       w.copy(v).sub(view.eye);
       const along = w.dot(view.dir);
-      const cost = along > 0 ? Math.sqrt(Math.max(0, w.lengthSq() - along * along)) + along * 0.05 : 10 + w.length();
+      // За закрытой дверцей холодильника штуку берём, только если другой нет
+      const cost = (along > 0 ? Math.sqrt(Math.max(0, w.lengthSq() - along * along)) + along * 0.05 : 10 + w.length()) + (layout && behindClosed(layout, v) ? 100 : 0);
       if (!best || cost < best.cost) best = { side, i, cost };
     }
   }

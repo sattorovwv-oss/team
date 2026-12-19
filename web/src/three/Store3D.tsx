@@ -8,6 +8,8 @@ import { Exterior } from './Exterior';
 import { Holiday } from './Holiday';
 import { translate } from '../i18n';
 import { type Focus, player, useStore } from '../store';
+import { aimDoor, doorBlocks, toggleDoor } from './doors';
+import { Coolers } from './Cooler';
 import { Decor } from './Decor';
 import { Goods, Racks, Room, Signs } from './Hall';
 import { type Box, type Layout, rayBox } from './layout';
@@ -18,6 +20,9 @@ import { Coffee } from './Coffee';
 import { overrun } from './trolley';
 
 const EYE = 1.62;
+/** Поворот пальцем копится здесь и доходит до камеры плавно, за несколько кадров. */
+const swipe = { yaw: 0, pitch: 0 };
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const REACH = 2.7;
 /** Отклонение экранного джойстика, −1…1. */
 export const stick = { x: 0, y: 0 };
@@ -28,18 +33,100 @@ export function act() {
   const s = useStore.getState();
   if (s.panel || !s.entered) return;
   if (s.focus?.kind === 'product') void s.add(s.focus.id);
+  if (s.focus?.kind === 'door') toggleDoor(s.focus.key);
   if (s.focus?.kind === 'till') s.goToTill();
   if (s.focus?.kind === 'scale') s.open({ kind: 'scale' });
   if (s.focus?.kind === 'cups' || s.focus?.kind === 'machine' || s.focus?.kind === 'lids') s.coffeeStep();
   if (s.focus?.kind === 'carts') s.takeCarrier('cart');
   if (s.focus?.kind === 'baskets') s.takeCarrier('basket');
 }
+/** Ходьба наклоном телефона: x — вправо, y — назад (как у джойстика), −1…1. */
+export const tilt = { on: false, x: 0, y: 0 };
+/** Быстрый бег, включается кнопкой на телефоне. */
+export const pace = { run: false };
+
+/*
+ * Наклон считаем по направлению «вверх» (сила тяжести из акселерометра), переведённому в оси ЭКРАНА.
+ * Так он одинаково работает и вертикально, и на боку (в обе стороны): вперёд — от себя, влево — левый край ниже.
+ * Углы deviceorientation для этого не годятся: на боку gamma упирается в ±90° и скачет.
+ */
+let base: { p: number; r: number } | null = null; // «стоим на месте»: положение в момент включения
+let up: { x: number; y: number; z: number } | null = null; // сглаженный вектор «вверх» в осях телефона
+const screenAngle = () => {
+  const a = screen.orientation?.angle ?? Number((window as { orientation?: number }).orientation ?? 0);
+  return (a * Math.PI) / 180;
+};
+const wrap = (deg: number) => ((deg + 540) % 360) - 180;
+const axis = (deg: number) => {
+  const dead = 5; // мелкая дрожь рук не двигает персонажа
+  const full = 22; // на столько градусов — полный ход
+  const a = Math.abs(deg);
+  return a < dead ? 0 : Math.sign(deg) * Math.min(1, (a - dead) / (full - dead));
+};
+const onMotion = (e: DeviceMotionEvent) => {
+  const g = e.accelerationIncludingGravity;
+  if (g?.x == null || g.y == null || g.z == null) return;
+  // Сглаживаем: шаги и толчки рук не должны дёргать персонажа.
+  up = up ? { x: up.x + (g.x - up.x) * 0.2, y: up.y + (g.y - up.y) * 0.2, z: up.z + (g.z - up.z) * 0.2 } : { x: g.x, y: g.y, z: g.z };
+  const n = Math.hypot(up.x, up.y, up.z) || 1;
+  const ux = up.x / n, uy = up.y / n, uz = up.z / n;
+  // Оси телефона → оси экрана с учётом поворота экрана (0°, 90°, 270°).
+  const a = screenAngle();
+  const sx = ux * Math.cos(a) - uy * Math.sin(a);
+  const sy = ux * Math.sin(a) + uy * Math.cos(a);
+  const pitch = THREE.MathUtils.radToDeg(Math.atan2(sy, uz)); // верх экрана от себя — меньше
+  const roll = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(-sx, -1, 1))); // правый край ниже — больше
+  base ??= { p: pitch, r: roll };
+  tilt.y = axis(wrap(pitch - base.p)); // от себя — y < 0, то есть вперёд
+  tilt.x = axis(roll - base.r);
+};
+// Повернули телефон — новое положение снова «стоим на месте».
+const onTurn = () => { base = null; up = null; tilt.x = 0; tilt.y = 0; };
+export function setTilt(on: boolean) {
+  tilt.on = on;
+  onTurn();
+  if (on) {
+    window.addEventListener('devicemotion', onMotion);
+    screen.orientation?.addEventListener('change', onTurn);
+    window.addEventListener('orientationchange', onTurn);
+  } else {
+    window.removeEventListener('devicemotion', onMotion);
+    screen.orientation?.removeEventListener('change', onTurn);
+    window.removeEventListener('orientationchange', onTurn);
+  }
+}
 export function undo() {
   const s = useStore.getState();
   if (!s.panel && s.focus?.kind === 'product') void s.putBack(s.focus.id);
 }
 
-const sameFocus = (a: Focus, b: Focus) => a?.kind === b?.kind && (a?.kind !== 'product' || a.id === (b as { id: number }).id);
+const sameFocus = (a: Focus, b: Focus) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Телефон на боку: кадр низкий, и тележка с руками выглядят далёкими и мелкими.
+ * Тогда показываем нижнюю часть более высокого кадра (сдвиг объектива вниз): картинка крупнее,
+ * а ручка тележки и руки остаются в кадре. Вертикально — обычный кадр.
+ */
+const TOP = 0.29; // tg угла от взгляда до верхнего края кадра (≈16°)
+const BOTTOM = 0.62; // tg угла до нижнего края (≈32°): ручка тележки видна
+let framed = '';
+function frame(cam: THREE.PerspectiveCamera, w: number, h: number) {
+  const wide = w / h > 1.2;
+  const key = `${wide}:${w}:${h}:${cam.aspect.toFixed(4)}`;
+  if (key === framed) return;
+  if (wide) {
+    const r = (2 * BOTTOM) / (TOP + BOTTOM); // высота полного кадра в высотах экрана
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(BOTTOM));
+    cam.aspect = w / (h * r);
+    cam.setViewOffset(w, h * r, 0, h * (r - 1), w, h);
+  } else {
+    cam.fov = 62;
+    cam.aspect = w / h;
+    cam.clearViewOffset();
+  }
+  cam.updateProjectionMatrix();
+  framed = `${wide}:${w}:${h}:${cam.aspect.toFixed(4)}`;
+}
 
 function Player({ layout }: { layout: Layout }) {
   const { camera, gl } = useThree();
@@ -66,6 +153,8 @@ function Player({ layout }: { layout: Layout }) {
         if (e.button === 2) undo();
         return;
       }
+      // Камерой владеет один палец — первый, что коснулся экрана. Другие пальцы её не перехватывают.
+      if (drag && e.pointerType === 'touch') return;
       drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
     };
     const move = (e: PointerEvent) => {
@@ -77,12 +166,23 @@ function Player({ layout }: { layout: Layout }) {
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX;
       drag.y = e.clientY;
-      const k = e.pointerType === 'touch' ? 2.2 : 1.6;
-      turn(-dx * k, -dy * k);
+      // Палец ведёт взгляд: влево — смотрим влево, вверх — смотрим вверх (как в мобильных играх).
+      if (e.pointerType === 'touch') {
+        // Скачок пальца (второй палец, перехват) не должен рывком крутить камеру.
+        const cx = THREE.MathUtils.clamp(dx, -60, 60);
+        const cy = THREE.MathUtils.clamp(dy, -60, 60);
+        const { mouseSensitivity, invertY } = useStore.getState().settings;
+        const k = 0.0022 * 1.4 * (mouseSensitivity / 100);
+        swipe.yaw -= cx * k;
+        swipe.pitch -= cy * k * (invertY ? -1 : 1);
+      }
+      else turn(-dx * 1.6, -dy * 1.6);
     };
     const up = (e: PointerEvent) => {
+      // Отпустили другой палец (джойстик, кнопку) — камера продолжает слушаться своего.
+      if (!drag || drag.id !== e.pointerId) return;
       // Короткий клик мышью захватывает курсор; перетаскивание только поворачивает.
-      if (drag && drag.moved < 6 && e.pointerType === 'mouse' && e.target === el) lockPointer(el);
+      if (drag.moved < 6 && e.pointerType === 'mouse' && e.target === el) lockPointer(el);
       drag = null;
     };
     const lock = () => useStore.setState({ locked: document.pointerLockElement === el });
@@ -93,6 +193,7 @@ function Player({ layout }: { layout: Layout }) {
     el.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     document.addEventListener('pointerlockchange', lock);
     el.addEventListener('contextmenu', menu);
     window.addEventListener('keydown', kd);
@@ -102,6 +203,7 @@ function Player({ layout }: { layout: Layout }) {
       el.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       document.removeEventListener('pointerlockchange', lock);
       el.removeEventListener('contextmenu', menu);
       window.removeEventListener('keydown', kd);
@@ -110,7 +212,7 @@ function Player({ layout }: { layout: Layout }) {
     };
   }, [gl]);
 
-  useFrame(({ clock }, raw) => {
+  useFrame(({ clock, size }, raw) => {
     // Редкие кадры делим на короткие шаги: скорость ходьбы не должна зависеть от видеокарты.
     const time = Math.min(raw, 0.5);
     const steps = Math.ceil(time / 0.05) || 1;
@@ -127,16 +229,21 @@ function Player({ layout }: { layout: Layout }) {
     const on = (...c: string[]) => (c.some((k) => keys.has(k)) ? 1 : 0);
     // Стрелки влево и вправо поворачивают взгляд, как мышь; A и D шагают вбок.
     player.yaw += (on('ArrowLeft') - on('ArrowRight')) * 2.4 * time;
-    let fx = on('KeyD') - on('KeyA') + (active ? stick.x : 0);
-    let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0);
+    // Наклон телефона работает как второй джойстик.
+    const tx = active && tilt.on ? tilt.x : 0;
+    const ty = active && tilt.on ? tilt.y : 0;
+    let fx = on('KeyD') - on('KeyA') + (active ? stick.x : 0) + tx;
+    let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0) - ty;
     const len = Math.hypot(fx, fz);
     if (len > 1) { fx /= len; fz /= len; }
-    const v = on('ShiftLeft', 'ShiftRight') ? 4.6 : 2.7;
+    const v = on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7;
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     // Разгон мягче, чем остановка не сразу: шаг набирает скорость и чуть «докатывается»
     const k = 1 - Math.exp(-dt * (len > 0.05 ? 6 : 4.5));
     // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
+    // Открытая дверца холодильника — тоже препятствие.
+    const blocked = (x: number, z: number) => layout.blocked(x, z) || doorBlocks(layout, x, z);
     const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.yaw + player.swing) : { x: 0, z: 0 });
     const deeper = (now: number, next: number) => Math.abs(next) > Math.abs(now) + 1e-6;
     for (let i = 0; i < steps; i++) {
@@ -144,19 +251,24 @@ function Player({ layout }: { layout: Layout }) {
       speed.current.z += ((-fx * sin - fz * cos) * v - speed.current.z) * k;
       const nx = player.x + speed.current.x * dt;
       const nz = player.z + speed.current.z * dt;
-      const stuck = layout.blocked(player.x, player.z); // например, после перестановки полок
+      const stuck = blocked(player.x, player.z); // например, после перестановки полок или дверца открылась на покупателя
       const now = wall(player.x, player.z);
-      if (stuck || (!layout.blocked(nx, player.z) && !deeper(now.x, wall(nx, player.z).x))) player.x = nx; else speed.current.x = 0;
-      if (stuck || (!layout.blocked(player.x, nz) && !deeper(now.z, wall(player.x, nz).z))) player.z = nz; else speed.current.z = 0;
+      if (stuck || (!blocked(nx, player.z) && !deeper(now.x, wall(nx, player.z).x))) player.x = nx; else speed.current.x = 0;
+      if (stuck || (!blocked(player.x, nz) && !deeper(now.z, wall(player.x, nz).z))) player.z = nz; else speed.current.z = 0;
     }
     // Повернулись к стене вплотную — тележка мягко отодвигает покупателя назад.
     const push = wall(player.x, player.z);
     const soft = 1 - Math.exp(-time * 10);
-    if (!layout.blocked(player.x + push.x * soft, player.z)) player.x += push.x * soft;
-    if (!layout.blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
+    if (!blocked(player.x + push.x * soft, player.z)) player.x += push.x * soft;
+    if (!blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
     walked.current += moving * time;
+    // Плавно догоняем поворот пальцем.
+    const ease = 1 - Math.exp(-time * 12);
+    player.yaw += swipe.yaw * ease; swipe.yaw -= swipe.yaw * ease;
+    player.pitch = THREE.MathUtils.clamp(player.pitch + swipe.pitch * ease, -1.35, 1.35); swipe.pitch -= swipe.pitch * ease;
+    if (!active) swipe.yaw = swipe.pitch = 0;
     // Покачивание как у человека: голова чуть ныряет на каждом шаге и плавно уходит влево-вправо.
     // Сила растёт и спадает постепенно, без рывка при старте и остановке.
     const vw = view.current;
@@ -174,10 +286,13 @@ function Player({ layout }: { layout: Layout }) {
     vw.roll += (-strafe * 0.035 - vw.roll) * (1 - Math.exp(-time * 6));
     camera.position.set(player.x + Math.cos(vw.yaw) * side, EYE + up, player.z - Math.sin(vw.yaw) * side);
     camera.rotation.set(vw.pitch, vw.yaw, vw.roll + side * 0.6, 'YXZ');
+    frame(camera as THREE.PerspectiveCamera, size.width, size.height);
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;
-    const dir = camera.getWorldDirection(new THREE.Vector3());
+    // Луч через центр экрана (точку-прицел): при сдвинутом кадре он смотрит чуть ниже взгляда.
+    camera.updateMatrixWorld();
+    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(camera.position).normalize();
     let focus: Focus = null;
     if (active) {
       let best = REACH;
@@ -185,6 +300,9 @@ function Player({ layout }: { layout: Layout }) {
         const t = rayBox(camera.position, dir, slot.box);
         if (t < best) { best = t; focus = { kind: 'product', id: slot.productId }; }
       }
+      // Закрытая дверца стоит перед товаром: сначала её открывают
+      const door = aimDoor(layout, camera.position, dir, best);
+      if (door) focus = { kind: 'door', key: door.key, open: door.open };
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
       const cf = layout.coffee;
@@ -351,14 +469,14 @@ export default memo(function Store3D() {
   const lang = useStore((s) => s.lang);
   const q = useStore((s) => s.settings.graphicsQuality);
   const [scale, setScale] = useState(1);
-  const top = Math.min(window.devicePixelRatio || 1, q === 'low' ? 1 : q === 'medium' ? 1.5 : 2);
+  const top = Math.min(window.devicePixelRatio || 1, q === 'low' ? 1 : q === 'medium' ? (TOUCH ? 1.25 : 1.5) : 2);
   return (
     <Canvas
       key={q}
       id="view"
       shadows={q === 'low' ? false : 'percentage'}
       dpr={Math.max(0.6, top * scale)}
-      gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' ? THREE.UnsignedByteType : THREE.HalfFloatType }}
+      gl={{ antialias: q !== 'low', powerPreference: 'high-performance', outputBufferType: q === 'low' || (TOUCH && q !== 'high') ? THREE.UnsignedByteType : THREE.HalfFloatType }}
       camera={{ fov: 62, near: 0.05, far: 80 }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}
     >
@@ -369,12 +487,13 @@ export default memo(function Store3D() {
       {/* Player первым: тележка берёт уже обновлённую позицию */}
       <Player layout={layout} />
       <Reflections />
-      {q !== 'low' && <Effects />}
+      {(TOUCH ? q === 'high' : q !== 'low') && <Effects />}
       <AdaptiveResolution />
       {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
+      <Coolers layout={layout} />
       <Signs layout={layout} sections={map.sections} lang={lang} />
       <Decor layout={layout} />
       <Holiday layout={layout} quality={q} />

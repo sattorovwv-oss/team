@@ -1,12 +1,12 @@
 import type { Product, Section, StoreMap } from '../api/types';
-import { isCold, isProduce } from './visuals';
+import { isChilled, isCold, isProduce } from './visuals';
 
 // План из API: x — вправо, y — вниз, метры. В 3D это x и z. Yaw 0 смотрит на «север» плана (−z).
 export interface Vec2 { x: number; z: number }
 export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }
 export interface Slot { productId: number; box: Box; side: 1 | -1; tier: number; from: number; to: number }
 export interface Rack {
-  id: string; section: Section; style: 'gondola' | 'fridge' | 'produce' | 'wood';
+  id: string; section: Section; style: 'gondola' | 'fridge' | 'cooler' | 'produce' | 'wood';
   x: number; z: number; len: number; depth: number; turned: boolean; slots: Slot[];
 }
 export interface Counter { x: number; z: number; len: number; width: number }
@@ -73,7 +73,7 @@ function zoneRacks(s: Section, products: Product[]): Rack[] {
     const list = (blocks.get(name) ?? []).sort((a, b) => parseShelf(a.shelf).tier - parseShelf(b.shelf).tier || a.id - b.id);
     const pos = { x: cx, z: cz, turned };
     const off = parallel ? toWorld(pos, 0, (i + 0.5) * (short / names.length) - short / 2) : toWorld(pos, (i + 0.5) * (long / names.length) - long / 2, 0);
-    const style = list.length && list.every(isProduce) ? 'produce' : list.filter(isCold).length * 2 > list.length ? 'fridge' : /^(non|hunarmandlik)$/.test(s.slug) ? 'wood' : 'gondola';
+    const style = list.length && list.every(isProduce) ? 'produce' : list.filter(isChilled).length * 2 > list.length ? 'cooler' : list.filter(isCold).length * 2 > list.length ? 'fridge' : /^(non|hunarmandlik)$/.test(s.slug) ? 'wood' : 'gondola';
     const rack: Rack = { id: `${s.id}-${name}`, section: s, style, ...off, turned, depth: Math.min(DEPTH, short - 0.4), len: parallel ? long : long / names.length, slots: [] };
     const half = rack.len / 2 - 0.06;
     const d = rack.depth / 2;
