@@ -56,7 +56,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 /** Что у человека в руках, зашито во вторую часть id: 0 — ничего, 1 — тележка, 2 — корзинка. */
 const CARRY = { none: 0, cart: 1, basket: 2 } as const;
 export const carryOf = (id: string): 'none' | 'cart' | 'basket' => (['none', 'cart', 'basket'] as const)[(parseInt(id.split('-')[1], 10) % 4) % 3] ?? 'none';
-const here = (): Spot => ({ id: (ID = `${withHero(A, useStore.getState().hero)}-${B - (B % 4) + CARRY[useStore.getState().carry]}`), x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))) });
+const here = (): Spot => ({ id: (ID = `${withHero(A, useStore.getState().hero)}-${B - (B % 4) + CARRY[useStore.getState().carry]}`), x: round(player.x), y: round(player.z), angle: round(Math.atan2(Math.sin(player.heading), Math.cos(player.heading))) });
 
 /** Покупатель вошёл в зал: сообщаем серверу, где он, и получаем остальных. Возвращает функцию выхода. */
 export function join() {

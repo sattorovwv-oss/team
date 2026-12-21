@@ -7,7 +7,7 @@ import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
 import { Exterior } from './Exterior';
 import { Holiday } from './Holiday';
 import { translate } from '../i18n';
-import { type Focus, player, useStore } from '../store';
+import { BOOST, type Focus, player, useStore } from '../store';
 import { aimDoor, doorBlocks, toggleDoor } from './doors';
 import { Coolers } from './Cooler';
 import { Decor } from './Decor';
@@ -17,7 +17,9 @@ import { Visitors } from './People';
 import { Counters, RouteArrows, Scale } from './Props';
 import { Carriers, Carry, LeftCarrier } from './Carry';
 import { Coffee } from './Coffee';
+import { Entry } from './Entry';
 import { overrun } from './trolley';
+import { camMode, holdNow } from './cam';
 
 const EYE = 1.62;
 /** Поворот пальцем копится здесь и доходит до камеры плавно, за несколько кадров. */
@@ -221,6 +223,7 @@ function Player({ layout }: { layout: Layout }) {
     const s = useStore.getState();
     if (player.teleport) {
       Object.assign(player, { pitch: 0 }, player.teleport);
+      player.heading = player.yaw;
       player.teleport = null;
       speed.current = { x: 0, z: 0 };
       view.current.yaw = player.yaw; view.current.pitch = player.pitch;
@@ -237,7 +240,7 @@ function Player({ layout }: { layout: Layout }) {
     let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0) - ty;
     const len = Math.hypot(fx, fz);
     if (len > 1) { fx /= len; fz /= len; }
-    const v = on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7;
+    const v = (on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7) * (s.boost ? BOOST : 1);
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     // Разгон мягче, чем остановка не сразу: шаг набирает скорость и чуть «докатывается»
@@ -245,7 +248,7 @@ function Player({ layout }: { layout: Layout }) {
     // С тележкой в руках нельзя подойти к стене ближе, чем позволяет её длина.
     // Открытая дверца холодильника — тоже препятствие.
     const blocked = (x: number, z: number) => layout.blocked(x, z) || doorBlocks(layout, x, z);
-    const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.yaw + player.swing) : { x: 0, z: 0 });
+    const wall = (x: number, z: number) => (s.trolley ? overrun(layout, x, z, player.heading + player.swing, holdNow()) : { x: 0, z: 0 });
     const deeper = (now: number, next: number) => Math.abs(next) > Math.abs(now) + 1e-6;
     for (let i = 0; i < steps; i++) {
       speed.current.x += ((fx * cos - fz * sin) * v - speed.current.x) * k;
@@ -264,12 +267,20 @@ function Player({ layout }: { layout: Layout }) {
     if (!blocked(player.x, player.z + push.z * soft)) player.z += push.z * soft;
 
     const moving = Math.hypot(speed.current.x, speed.current.z);
+    // Глазами покупатель с тележкой повёрнут туда, куда смотрит. Со спины — разворачивается туда, куда идёт,
+    // и тележка едет вместе с ним: джойстик назад — он везёт её к камере.
+    if (camMode.now === 'eyes') player.heading = player.yaw;
+    else if (moving > 0.4) {
+      const turn = Math.atan2(-speed.current.x, -speed.current.z) - player.heading;
+      player.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-time * 8));
+    }
     walked.current += moving * time;
     // Плавно догоняем поворот пальцем.
     const ease = 1 - Math.exp(-time * 12);
     player.yaw += swipe.yaw * ease; swipe.yaw -= swipe.yaw * ease;
     player.pitch = THREE.MathUtils.clamp(player.pitch + swipe.pitch * ease, -1.35, 1.35); swipe.pitch -= swipe.pitch * ease;
     if (!active) swipe.yaw = swipe.pitch = 0;
+    frame(camera as THREE.PerspectiveCamera, size.width, size.height);
     // Покачивание как у человека: голова чуть ныряет на каждом шаге и плавно уходит влево-вправо.
     // Сила растёт и спадает постепенно, без рывка при старте и остановке.
     const vw = view.current;
@@ -287,35 +298,44 @@ function Player({ layout }: { layout: Layout }) {
     vw.roll += (-strafe * 0.035 - vw.roll) * (1 - Math.exp(-time * 6));
     camera.position.set(player.x + Math.cos(vw.yaw) * side, EYE + up, player.z - Math.sin(vw.yaw) * side);
     camera.rotation.set(vw.pitch, vw.yaw, vw.roll + side * 0.6, 'YXZ');
-    frame(camera as THREE.PerspectiveCamera, size.width, size.height);
+    // Глаза персонажа: от них считаем, на что он смотрит, в любом режиме камеры.
+    camera.updateMatrixWorld();
+    const eye = camera.position.clone();
+    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(eye).normalize();
+    if (camMode.now === 'back') {
+      // Со спины и сверху, как в играх; у стены камера подходит ближе, чтобы не уйти за неё.
+      const fx = -Math.sin(player.yaw);
+      const fz = -Math.cos(player.yaw);
+      let d = 4.8;
+      while (d > 0.9 && blocked(player.x - fx * d, player.z - fz * d)) d -= 0.2;
+      camera.position.set(player.x - fx * d, EYE + 0.95 + d * 0.12, player.z - fz * d);
+      camera.lookAt(player.x + fx * 2.2, 0.95 + player.pitch * 1.2, player.z + fz * 2.2);
+    }
 
     if (clock.elapsedTime - looked.current < 0.06) return;
     looked.current = clock.elapsedTime;
-    // Луч через центр экрана (точку-прицел): при сдвинутом кадре он смотрит чуть ниже взгляда.
-    camera.updateMatrixWorld();
-    const dir = new THREE.Vector3(0, 0, 0.5).unproject(camera).sub(camera.position).normalize();
     let focus: Focus = null;
     if (active) {
       let best = REACH;
       for (const r of layout.racks) for (const slot of r.slots) {
-        const t = rayBox(camera.position, dir, slot.box);
+        const t = rayBox(eye, dir, slot.box);
         if (t < best) { best = t; focus = { kind: 'product', id: slot.productId }; }
       }
       // Закрытая дверца стоит перед товаром: сначала её открывают
-      const door = aimDoor(layout, camera.position, dir, best);
+      const door = aimDoor(layout, eye, dir, best);
       if (door) focus = { kind: 'door', key: door.key, open: door.open };
       // Своя тележка или корзинка на полу: смотришь на неё — можно взять
       const lf = s.left;
       if (lf && s.carry === 'none') {
         const r = lf.kind === 'cart' ? 0.45 : 0.28;
-        const t = rayBox(camera.position, dir, { x0: lf.x - r, x1: lf.x + r, y0: 0, y1: lf.kind === 'cart' ? 1.05 : 0.45, z0: lf.z - r, z1: lf.z + r });
+        const t = rayBox(eye, dir, { x0: lf.x - r, x1: lf.x + r, y0: 0, y1: lf.kind === 'cart' ? 1.05 : 0.45, z0: lf.z - r, z1: lf.z + r });
         if (t < Math.min(best, 2.4)) focus = { kind: 'left' };
       }
       const near = (x: number, z: number, d: number) => Math.hypot(player.x - x, player.z - z) < d;
       if (!focus && layout.scale && near(layout.scale.x, layout.scale.z, 1.5)) focus = { kind: 'scale' };
       const cf = layout.coffee;
       if (!focus && cf) {
-        const look = (b: Box) => rayBox(camera.position, dir, b) < 2.2;
+        const look = (b: Box) => rayBox(eye, dir, b) < 2.2;
         if (s.cup === 'none' && look(cf.cups)) focus = { kind: 'cups' };
         else if ((s.cup === 'hand' || s.cup === 'placed' || s.cup === 'pouring' || s.cup === 'ready') && look(cf.machine)) focus = { kind: 'machine' };
         else if (s.cup === 'hot' && look(cf.lids)) focus = { kind: 'lids' };
@@ -499,6 +519,7 @@ export default memo(function Store3D() {
       <AdaptiveResolution />
       {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
+      {layout.entrance && <Entry layout={layout} />}
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
       <Coolers layout={layout} />

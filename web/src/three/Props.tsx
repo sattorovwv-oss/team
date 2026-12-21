@@ -1,13 +1,14 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { player, useStore, cartAt } from '../store';
+import { cartAt, player, SIP, sip, useStore } from '../store';
 import { Basket } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
-import { heroHands, Person } from './People';
+import { heroHands, heroLook, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
-import { hits, HOLD, overrun, steer } from './trolley';
+import { hits, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
+import { camMode, holdNow } from './cam';
 import { rand, visualOf } from './visuals';
 
 const std = (color: string, p: object = {}) => <meshStandardMaterial color={color} roughness={0.6} {...p} />;
@@ -98,25 +99,33 @@ export function Scale({ at }: { at: Vec2 }) {
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
   const hands = useRef<THREE.Mesh>(null);
+  const one = useRef<THREE.Mesh>(null);
   const hero = useStore((s) => s.hero);
+  // Обе руки на ручке; с кофе — только правая, левая держит стакан
   const arms = useMemo(() => heroHands(hero), [hero]);
-  useEffect(() => () => arms.dispose(), [arms]);
+  const right = useMemo(() => heroHands(hero, [1]), [hero]);
+  useEffect(() => () => { arms.dispose(); right.dispose(); }, [arms, right]);
 
   useFrame((_, dt) => {
     const node = ref.current!;
     const { trolley, panel } = useStore.getState();
     if (!trolley) return;
-    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.yaw, player.swing);
+    // Тележка всегда перед покупателем — по его направлению (player.heading), а не по взгляду камеры.
+    const hold = holdNow();
+    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.heading, player.swing, hold);
     // Меняем сторону, когда тележка уже за краем экрана: иначе она проехала бы сквозь полку на глазах.
     if (want * player.swing < 0 && Math.abs(player.swing) > 1) player.swing *= -1;
     // На быстром повороте тележка может задеть угол полки — тогда отводим её резче.
-    const bump = hits(layout.solids, player.x, player.z, player.yaw + player.swing);
+    const bump = hits(layout.solids, player.x, player.z, player.heading + player.swing, hold);
     player.swing += (want - player.swing) * (1 - Math.exp(-dt * (bump ? 22 : 8)));
-    const a = player.yaw + player.swing;
-    const wall = overrun(layout, player.x, player.z, a);
-    node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+    const a = player.heading + player.swing;
+    const wall = overrun(layout, player.x, player.z, a, hold);
+    node.position.set(player.x - Math.sin(a) * hold + wall.x, 0, player.z - Math.cos(a) * hold + wall.z);
     cartAt.x = node.position.x; cartAt.z = node.position.z; cartAt.a = a;
-    hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    const on = camMode.now === 'eyes' && Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+    const coffee = hasCup(useStore.getState().cup);
+    hands.current!.visible = on && !coffee;
+    one.current!.visible = on && coffee;
     node.rotation.y = a;
   });
 
@@ -124,7 +133,110 @@ export function Trolley({ layout }: { layout: Layout }) {
     <group ref={ref}>
       <TrolleyModel />
       <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
+      <mesh ref={one} geometry={right} visible={false}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} />
+    </group>
+  );
+}
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Насколько рука поднята для глотка кофе: 0 — стакан внизу, 1 — у рта. */
+export function sipLift() {
+  const t = (performance.now() / 1000 - sip.at) / SIP;
+  if (t < 0 || t >= 1) return 0;
+  return t < 0.3 ? smooth(t / 0.3) : t < 0.7 ? 1 : 1 - smooth((t - 0.7) / 0.3);
+}
+/** Стакан в руке: пустой, с кофе или с крышкой. */
+export const hasCup = (cup: string) => cup === 'hand' || cup === 'hot' || cup === 'lid';
+
+// Левая рука со стаканом (вид со спины) согнута в локте: плечо смотрит вниз, предплечье — вперёд.
+// На глоток рука поднимается, локоть сгибается сильнее и подносит стакан ко рту.
+const SHOULDER = new THREE.Vector3(0.25, 1.32, 0); // левое плечо фигуры (фигура смотрит в +z)
+const UPPER = 0.28; const FORE = 0.27; // плечо и предплечье, м
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** Углы руки: поворот к середине (y), подъём плеча (x), сгиб локтя (x). */
+export const cupJoints = (k: number) => ({ turn: mix(0, -0.7, k), lift: mix(-0.15, -1.13, k), bend: mix(-1.45, -1.98, k) });
+/** Где кисть со стаканом, в мире. */
+export function cupHand(k: number) {
+  const { turn, lift, bend } = cupJoints(k);
+  const y = -UPPER * Math.cos(lift) - FORE * Math.cos(lift + bend);
+  const z = -UPPER * Math.sin(lift) - FORE * Math.sin(lift + bend);
+  const x = SHOULDER.x + z * Math.sin(turn); const f = z * Math.cos(turn);
+  const h = player.heading;
+  // У фигуры, повёрнутой на heading + π: её +x — влево от покупателя, +z — вперёд
+  return new THREE.Vector3(player.x - Math.cos(h) * x - Math.sin(h) * f, SHOULDER.y + y, player.z + Math.sin(h) * x - Math.cos(h) * f);
+}
+
+/** Согнутая рука со стаканом, вместо прямой руки фигуры. */
+function CupArm({ hero, refs }: { hero: number; refs: { root: RefObject<THREE.Group | null>; upper: RefObject<THREE.Group | null>; elbow: RefObject<THREE.Group | null> } }) {
+  const look = heroLook(hero);
+  return (
+    <group ref={refs.root} position={SHOULDER.toArray()} visible={false}>
+      <group ref={refs.upper}>
+        <mesh><sphereGeometry args={[0.072, 14, 10]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+        <mesh position-y={-UPPER / 2}><capsuleGeometry args={[0.058, UPPER - 0.08, 4, 12]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+        <group ref={refs.elbow} position-y={-UPPER}>
+          <mesh><sphereGeometry args={[0.056, 12, 10]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+          <mesh position-y={-FORE / 2}><capsuleGeometry args={[0.052, FORE - 0.08, 4, 12]} /><meshStandardMaterial color={look.coat} roughness={0.7} /></mesh>
+          <mesh position-y={-FORE}><sphereGeometry args={[0.048, 12, 10]} /><meshStandardMaterial color={look.skin} roughness={0.6} /></mesh>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+/** Сам покупатель, виден в режиме камеры со спины: идёт, с тележкой — держит ручку, с корзинкой — несёт её в правой руке. */
+export function Me() {
+  const me = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const step = useRef({ phase: 0, size: 0, x: 0, z: 0 });
+  const hero = useStore((s) => s.hero);
+  const arm = { root: useRef<THREE.Group>(null), upper: useRef<THREE.Group>(null), elbow: useRef<THREE.Group>(null) };
+
+  useFrame((_, dt) => {
+    const self = me.current!;
+    const eyes = camMode.now === 'eyes';
+    self.visible = !eyes;
+    const st = step.current;
+    const way = Math.hypot(player.x - st.x, player.z - st.z);
+    st.x = player.x; st.z = player.z;
+    if (eyes) return;
+    self.position.set(player.x, 0, player.z);
+    self.rotation.y = player.heading + Math.PI; // фигура смотрит в +z, покупатель при heading = 0 — в −z
+    st.phase += way * 4.2;
+    st.size += (Math.min(1, way / Math.max(dt, 0.001) / 2) * 0.55 - st.size) * (1 - Math.exp(-dt * 8));
+    const swing = Math.sin(st.phase) * st.size;
+    // armL стоит в x = −0.25: у фигуры, повёрнутой лицом в +z, это правая рука.
+    const [, right, left, legL, legR] = body.current!.children;
+    legR.rotation.x = swing;
+    legL.rotation.x = -swing;
+    const carry = useStore.getState().carry;
+    if (carry === 'cart') {
+      right.rotation.x = left.rotation.x = -0.95 * (1 - Math.min(1, Math.abs(player.swing) / 0.5));
+    } else {
+      // Свободные руки качаются в такт шагам, навстречу ногам; с корзинкой правая рука держит её внизу.
+      right.rotation.x = carry === 'basket' ? -0.08 : swing * 0.7;
+      left.rotation.x = -swing * 0.7;
+    }
+    right.rotation.z = carry === 'basket' ? -0.15 : -0.08; // с корзинкой рука чуть в сторону — к её ручке
+    // Кофе в левой руке: вместо прямой руки — согнутая в локте, стакан перед собой; на глоток — ко рту.
+    // С тележкой её держит одна правая рука, с корзинкой — правая несёт корзинку.
+    const coffee = hasCup(useStore.getState().cup);
+    left.visible = !coffee;
+    arm.root.current!.visible = coffee;
+    if (coffee) {
+      const j = cupJoints(sipLift());
+      arm.root.current!.rotation.y = j.turn;
+      arm.upper.current!.rotation.x = j.lift;
+      arm.elbow.current!.rotation.x = j.bend;
+    }
+  });
+
+  return (
+    <group ref={me} visible={false}>
+      <Person ref={body} hero={hero} />
+      <CupArm hero={hero} refs={arm} />
+      <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
     </group>
   );
 }

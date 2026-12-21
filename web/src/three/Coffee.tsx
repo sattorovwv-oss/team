@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { SIP, sip, useStore } from '../store';
+import { player, SIP, sip, useStore } from '../store';
+import { camMode } from './cam';
+import { cupHand, sipLift } from './Props';
 import type { Layout } from './layout';
 import { heroLook } from './People';
 import { girihTexture } from './tajik';
@@ -29,9 +31,41 @@ function cupGeo() {
   const sleeve = lathe([[R0 + (R1 - R0) * 0.3 + 0.002, CUP_H * 0.3], [R0 + (R1 - R0) * 0.72 + 0.002, CUP_H * 0.72]]);
   return mergeGeometries([paint(wall, '#f7f4ee'), paint(sleeve, '#a5743f')])!;
 }
-/** Крышка: тёмная, с выпуклым бортиком и прорезью-носиком. */
+/** Крышка: тёмная, с выпуклым бортиком и прорезью-носиком. Точки идут снизу вверх: иначе поверхность вывернута и сверху крышки не видно. */
 function lidGeo() {
-  return mergeGeometries([paint(lathe([[0, 0.012], [R1 - 0.012, 0.012], [R1 - 0.006, 0.016], [R1 + 0.003, 0.008], [R1 + 0.004, 0], [R1 - 0.002, 0]]), '#3a2a22'), paint(new THREE.BoxGeometry(0.012, 0.004, 0.006).translate(0, 0.015, R1 - 0.014), '#1c1410')])!;
+  return mergeGeometries([paint(lathe([[R1 - 0.002, 0], [R1 + 0.004, 0], [R1 + 0.003, 0.008], [R1 - 0.006, 0.016], [R1 - 0.012, 0.012], [0, 0.012]]), '#3a2a22'), paint(new THREE.BoxGeometry(0.012, 0.004, 0.006).translate(0, 0.015, R1 - 0.014), '#1c1410')])!;
+}
+/** Радиус стакана снаружи на высоте y, вместе с манжетой. */
+const cupR = (y: number) => R0 + (R1 - R0) * THREE.MathUtils.clamp(y / CUP_H, 0, 1) + 0.002;
+/** Сдвигает точки наружу, если они попали в стакан: рука касается стенки, но внутрь не заходит. */
+function outside(g: Geo) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i); const y = p.getY(i); const z = p.getZ(i);
+    if (y < -0.012 || y > CUP_H + 0.01) continue;
+    const r = Math.hypot(x, z); const min = cupR(y) + 0.003;
+    if (r < min) { const a = r > 1e-4 ? Math.atan2(z, x) : Math.PI; p.setXYZ(i, Math.cos(a) * min, y, Math.sin(a) * min); }
+  }
+  g.computeVertexNormals();
+  return g;
+}
+/** Палец по дуге вокруг стакана на высоте y: от ладони (слева) на угол sweep; + за стакан, − перед ним. */
+function finger(y: number, sweep: number, r: number, rise = 0) {
+  const pts = Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12; const a = Math.PI + sweep * t; const h = y + rise * t; const d = cupR(h) + r + 0.001;
+    return new THREE.Vector3(Math.cos(a) * d, h, Math.sin(a) * d);
+  });
+  const tip = pts[pts.length - 1];
+  return [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, r, 10), new THREE.SphereGeometry(r, 10, 8).translate(tip.x, tip.y, tip.z)];
+}
+/** Левая рука держит стакан: ладонь слева, четыре пальца обхватывают его сзади, большой — спереди. */
+function handGeo(skin: string, coat: string) {
+  return mergeGeometries([
+    paint(outside(new THREE.SphereGeometry(0.04, 28, 20).scale(0.62, 1.05, 0.85).translate(-0.058, 0.055, 0.004)), skin),
+    ...[0.03, 0.048, 0.066, 0.084].flatMap((y, i) => finger(y, [2.2, 2.45, 2.5, 2.35][i], 0.0092)).map((g) => paint(g, skin)),
+    ...finger(0.06, -1.35, 0.0105, 0.02).map((g) => paint(g, skin)),
+    paint(outside(new THREE.CylinderGeometry(0.036, 0.05, 0.5, 20, 24).translate(0, -0.25, 0).rotateX(0.5).rotateZ(-0.35).translate(-0.082, 0.032, 0.012)), coat),
+  ])!;
 }
 /** Кофемашина лицом к проходу (+x): корпус, тёмная панель, экран, кнопки, носик и решётка поддона. */
 function machineGeo() {
@@ -78,10 +112,7 @@ export function Coffee({ layout }: { layout: Layout }) {
   useEffect(() => () => { Object.values(geo).forEach((g) => g.dispose()); Object.values(tex).forEach((t) => t.dispose()); }, [geo, tex]);
   const arm = useMemo(() => {
     const look = heroLook(hero);
-    return mergeGeometries([
-      paint(new THREE.SphereGeometry(0.05, 14, 10).scale(0.9, 1.1, 0.8).translate(-0.035, 0.05, 0.01), look.skin),
-      paint(new THREE.CylinderGeometry(0.045, 0.05, 0.5, 12).translate(0, -0.25, 0).rotateX(0.5).rotateZ(-0.35).translate(-0.05, 0.03, 0.02), look.coat),
-    ])!;
+    return handGeo(look.skin, look.coat);
   }, [hero]);
   useEffect(() => () => arm.dispose(), [arm]);
 
@@ -101,7 +132,8 @@ export function Coffee({ layout }: { layout: Layout }) {
     const onMachine = cup === 'placed' || cup === 'pouring' || cup === 'ready';
     const inHand = cup === 'hand' || cup === 'hot' || cup === 'lid';
     g.visible = onMachine || inHand;
-    hand.current!.visible = inHand;
+    const eyes = camMode.now === 'eyes';
+    hand.current!.visible = inHand && eyes; // своя рука видна только глазами; со спины стакан держит фигура
     // Сколько кофе в стакане: при наливе растёт за 3 секунды, при глотке убывает плавно
     const pour = cup === 'pouring' ? THREE.MathUtils.clamp((now - pourAt.current - 0.5) / 2.9, 0, 1) : cup === 'placed' || cup === 'hand' ? 0 : level;
     shown.current += (pour - shown.current) * (1 - Math.exp(-Math.min(dt, 0.05) * 8));
@@ -115,6 +147,14 @@ export function Coffee({ layout }: { layout: Layout }) {
     if (st.visible) { const top = TOP + 0.285; st.position.set(0.6, top, c.z); st.scale.set(1 + Math.sin(now * 40) * 0.15, top - (TOP + y), 1); }
     if (onMachine) {
       g.position.set(0.6, TOP + 0.02, c.z); g.quaternion.identity();
+    } else if (inHand && !eyes) {
+      // Со спины: стакан в левой руке фигуры, на глотке рука подносит его ко рту и наклоняет к себе
+      const k = sipLift();
+      // Кисть обхватывает стакан сбоку: сам стакан чуть ближе к середине тела, чем кисть
+      const h = player.heading;
+      g.position.copy(cupHand(k)).add(new THREE.Vector3(Math.cos(h) * 0.09, 0, -Math.sin(h) * 0.09));
+      g.quaternion.setFromEuler(new THREE.Euler(k * (0.9 + (1 - lv) * 0.6), player.heading, 0, 'YXZ'));
+      g.translateY(-CUP_H * 0.5); // держим за середину стакана
     } else if (inHand) {
       // Глоток: рука поднимает стакан ко рту, наклоняет, держит, опускает
       const t = (now - sip.at) / SIP;

@@ -106,3 +106,11 @@ export function coffeeSound(kind: 'button' | 'pour' | 'lid' | 'sip' | 'cup', s: 
     o.connect(g).connect(c.destination); o.start(t + 0.38); o.stop(t + 0.6);
   }
 }
+/** Раздвижные двери входа: створки шуршат по рельсу, в конце мягкий стук. */
+export function doorSound(open: boolean, s: Settings) {
+  if (!s.volume) return;
+  const c = audio(); void c.resume();
+  const t = c.currentTime; const v = (s.volume / 100) * 0.3; const len = open ? 0.55 : 0.95;
+  hiss(c, t, len, v * 0.3, 'bandpass', open ? 700 : 520, 1.2, 0.08);
+  tone(open ? 120 : 90, t + len - 0.08, 0.14, v * 0.5, 'sine', c.destination);
+}

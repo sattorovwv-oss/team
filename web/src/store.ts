@@ -26,12 +26,18 @@ export type CupStage = 'none' | 'hand' | 'placed' | 'pouring' | 'ready' | 'hot' 
 /** Глоток идёт сейчас: время начала по часам страницы. Анимацию руки читает 3D-сцена. */
 export const sip = { at: -10 };
 export const SIP = 1.8;
+/** После скольких выпитых стаканов кофе покупатель ходит и бегает быстрее, во сколько раз и сколько это длится, мс. */
+export const BOOST_CUPS = 5;
+export const BOOST = 1.5;
+export const BOOST_TIME = 60_000;
 export interface Toast { id: number; text: string; bad?: boolean; delta?: string; from?: string }
 
 /** Позиция игрока меняется каждый кадр, поэтому живёт вне React. */
 export const player = {
   x: 0, z: 0, yaw: 0, pitch: 0,
-  /** Насколько тележка отъехала вбок от взгляда, рад: + влево, − вправо. */
+  /** Куда повёрнут сам покупатель с тележкой. Глазами — туда же, куда взгляд; со спины — туда, куда идёт. */
+  heading: 0,
+  /** Насколько тележка отъехала вбок от направления покупателя, рад: + влево, − вправо. */
   swing: 0,
   teleport: null as null | { x: number; z: number; yaw: number; pitch?: number },
 };
@@ -53,7 +59,8 @@ interface State {
   takeCarrier(kind: 'cart' | 'basket'): void; showCarriers(): void;
   /** Поставить свою тележку или корзинку на пол; если руки пустые — взять её обратно, когда она рядом. */
   putDown(): void; pickUp(): void;
-  cup: CupStage; coffee: number; coffeeStep(): void; drink(): void;
+  /** cups — сколько стаканов выпито до дна к следующему ускорению; boost — когда ускорение кончится (по performance.now), 0 — его нет. */
+  cup: CupStage; coffee: number; cups: number; boost: number; coffeeStep(): void; drink(): void;
   /** Открытая сессия кассы: её строки лежат на ленте в 3D. */
   session: Checkout | null;
   load(): Promise<void>; refreshProducts(): Promise<void>; refreshCart(): Promise<void>; refreshUser(): Promise<void>;
@@ -138,7 +145,7 @@ export const useStore = create<State>((set, get) => {
   return {
     lang: localSettings().language, settings: localSettings(), user: null, status: 'loading', loadError: null,
     map: null, layout: null, products: new Map(), categories: [], banners: [], cart: null, pending: new Map(), busy: new Set(),
-    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', left: null, cup: 'none', coffee: 0, locked: false, session: null,
+    entered: false, hero: savedHero(), panel: null, focus: null, route: null, toasts: [], zone: null, trolley: false, carry: 'none', left: null, cup: 'none', coffee: 0, cups: 0, boost: 0, locked: false, session: null,
 
     async load() {
       set({ status: 'loading', loadError: null });
@@ -232,7 +239,16 @@ export const useStore = create<State>((set, get) => {
       sip.at = now;
       // Глоток в середине движения руки, кофе убавляется в тот же миг
       setTimeout(() => { coffeeSound('sip', get().settings); set((x) => ({ coffee: Math.max(0, +(x.coffee - 0.17).toFixed(2)) })); }, 650);
-      setTimeout(() => { if (get().coffee <= 0.001 && (get().cup === 'hot' || get().cup === 'lid')) { set({ cup: 'none', coffee: 0 }); get().toast(translate(get().lang, 'coffeeDone')); } }, SIP * 1000 + 100);
+      setTimeout(() => { if (get().coffee <= 0.001 && (get().cup === 'hot' || get().cup === 'lid')) {
+        const cups = get().cups + 1;
+        const full = cups >= BOOST_CUPS;
+        set({ cup: 'none', coffee: 0, cups: full ? 0 : cups });
+        get().toast(translate(get().lang, full ? 'coffeeBoost' : 'coffeeDone'));
+        if (!full) return;
+        const boost = performance.now() + BOOST_TIME;
+        set({ boost });
+        setTimeout(() => { if (get().boost === boost) set({ boost: 0 }); }, BOOST_TIME);
+      } }, SIP * 1000 + 100);
     },
     putDown() {
       const s = get();
@@ -244,7 +260,7 @@ export const useStore = create<State>((set, get) => {
       if (s.carry === 'cart') spot = { kind: 'cart', x: cartAt.x, z: cartAt.z, yaw: cartAt.a };
       else {
         // Корзинку ставим на пол чуть впереди справа; если там полка — прямо у ног
-        const y = player.yaw;
+        const y = player.heading; // куда повёрнут сам покупатель (со спины — не туда, куда смотрит камера)
         const at = (f: number, r: number) => ({ x: player.x - Math.sin(y) * f + Math.cos(y) * r, z: player.z - Math.cos(y) * f - Math.sin(y) * r });
         let p = at(0.55, 0.22);
         if (s.layout?.blocked(p.x, p.z)) p = at(0.3, 0);

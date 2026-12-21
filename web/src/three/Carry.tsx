@@ -6,7 +6,8 @@ import { player, useStore } from '../store';
 import { Basket, HAND } from './Basket';
 import type { Layout } from './layout';
 import { heroLook } from './People';
-import { Trolley } from './Props';
+import { camMode } from './cam';
+import { Me, Trolley } from './Props';
 import { canvasTexture } from './textures';
 import { TrolleyModel } from './TrolleyModel';
 
@@ -70,23 +71,36 @@ function HandBasket() {
   }, [hero]);
   useEffect(() => () => arm.dispose(), [arm]);
   const t = useRef(0);
+  const hand = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
     const g = ref.current!; const step = Math.min(dt, 0.05);
     t.current += step;
-    const yaw = player.yaw;
-    const fwd = 0.5; const right = 0.27;
-    const want = new THREE.Vector3(player.x - Math.sin(yaw) * fwd + Math.cos(yaw) * right, 1.06 + Math.sin(t.current * 2.1) * 0.004, player.z - Math.cos(yaw) * fwd - Math.sin(yaw) * right);
-    // Мягко догоняет: корзинка в руке не прилипает к камере жёстко
-    const k = 1 - Math.exp(-step * 16);
-    if (g.position.lengthSq() === 0) g.position.copy(want); else g.position.lerp(want, k);
-    const da = Math.atan2(Math.sin(yaw - g.rotation.y), Math.cos(yaw - g.rotation.y));
-    g.rotation.y += da * (1 - Math.exp(-step * 12));
-    g.rotation.z = THREE.MathUtils.clamp(-da * 0.4, -0.12, 0.12);
+    const eyes = camMode.now === 'eyes';
+    hand.current!.visible = eyes;
+    let want: THREE.Vector3;
+    let yaw: number;
+    if (eyes) {
+      // Глазами — корзинка перед камерой справа внизу
+      yaw = player.yaw;
+      const fwd = 0.5; const right = 0.27;
+      want = new THREE.Vector3(player.x - Math.sin(yaw) * fwd + Math.cos(yaw) * right, 1.06 + Math.sin(t.current * 2.1) * 0.004, player.z - Math.cos(yaw) * fwd - Math.sin(yaw) * right);
+    } else {
+      // Со спины — висит в правой руке фигуры (кисть ≈0,77 м над полом), ручками вдоль хода, чтобы не задевала ногу
+      const h = player.heading;
+      yaw = h + Math.PI / 2;
+      const right = 0.33;
+      const cx = player.x + Math.cos(h) * right; const cz = player.z - Math.sin(h) * right;
+      // Начало корзинки — у её края: центр смещён на D/2 по её оси −z
+      want = new THREE.Vector3(cx + Math.sin(yaw) * D / 2, 0.41, cz + Math.cos(yaw) * D / 2);
+    }
+    // Корзинка закреплена в руке: стоит ровно там, где рука, без догоняния — иначе на ходу она отставала.
+    g.position.copy(want);
+    g.rotation.set(0, yaw, 0);
   });
   return (
     <group ref={ref}>
       <BasketModel />
-      <mesh geometry={arm}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
+      <mesh ref={hand} geometry={arm}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
       <Basket trolley={ref} hold={HAND} />
     </group>
   );
@@ -95,9 +109,13 @@ function HandBasket() {
 /** То, что сейчас в руках у покупателя. */
 export function Carry({ layout }: { layout: Layout }) {
   const carry = useStore((s) => s.carry);
-  if (carry === 'cart') return <Trolley layout={layout} />;
-  if (carry === 'basket') return <HandBasket />;
-  return null;
+  return (
+    <>
+      <Me />
+      {carry === 'cart' && <Trolley layout={layout} />}
+      {carry === 'basket' && <HandBasket />}
+    </>
+  );
 }
 
 /** Тележка или корзинка, оставленная на полу: с товаром внутри, пока покупатель её не заберёт. */

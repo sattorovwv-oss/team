@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { HEROES, saveHero } from '../heroes';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
-import { inCart, player, useStore, useT } from '../store';
+import { BOOST_TIME, inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
 import { toWorld } from '../three/layout';
+import { type CamMode, camMode, nextCam } from '../three/cam';
 import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
 import { NearCard, Who } from './Talk';
@@ -188,6 +189,22 @@ function CoffeeBar() {
   );
 }
 
+/** Ускорение от кофе: значок бегуна тускнеет вместе с остатком времени и исчезает, когда оно кончилось. */
+function BoostBadge() {
+  const boost = useStore((s) => s.boost);
+  const t = useT();
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!boost) return;
+    const draw = () => { if (ref.current) ref.current.style.opacity = String(0.2 + 0.8 * Math.min(1, Math.max(0, (boost - performance.now()) / BOOST_TIME))); };
+    draw();
+    const id = setInterval(draw, 250);
+    return () => clearInterval(id);
+  }, [boost]);
+  if (!boost) return null;
+  return <span ref={ref} className="boost" role="img" aria-label={t('boostOn')}><Icon name="run" size={32} /></span>;
+}
+
 /** Поставить свою тележку или корзинку на пол, чтобы походить без неё. */
 function PutDown() {
   const { carry, panel, focus } = useStore();
@@ -304,7 +321,9 @@ function PhoneFocus() {
 
 /** Телефон: круглые кнопки справа внизу — взять в корзину и развернуться / вернуть на полку. */
 function PhoneActions() {
-  const { focus, cart, pending, busy, products, carry } = useStore();
+  const { focus, cart, pending, busy, products, cup, coffee, carry } = useStore();
+  // Пить можно, только когда в руке стакан с кофе
+  const canDrink = (cup === 'hot' || cup === 'lid') && coffee > 0;
   const p = focus?.kind === 'product' ? products.get(focus.id) : undefined;
   const mine = p ? inCart({ cart, pending }, p.id) : 0;
   const out = p ? p.stock - mine <= 0 : false;
@@ -314,6 +333,7 @@ function PhoneActions() {
   const flip = () => { setTilt(!tilt.on); setTilted(tilt.on); };
   return (
     <div className="pacts">
+      {canDrink && <button className="pact-sm is-drink" onClick={() => useStore.getState().drink()} aria-label={t('drink')}><Icon name="cup" size={28} /><small>{t('drinkShort')}</small></button>}
       {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
       {carry !== 'none' && !focus && <button className="pact-sm" onClick={() => useStore.getState().putDown()} aria-label={t('putDown')}><Icon name="hand" size={26} /></button>}
       <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
@@ -331,6 +351,16 @@ function RunButton() {
   return (
     <button className={`prun pact-sm${run ? ' is-on' : ''}`} onClick={() => { pace.run = !pace.run; setRun(pace.run); }} aria-pressed={run} aria-label="Run">
       <Icon name="run" size={30} />
+    </button>
+  );
+}
+
+/** Кнопка камеры: своими глазами ↔ со спины. */
+function CamButton({ mode, set }: { mode: CamMode; set: (m: CamMode) => void }) {
+  const icon = mode === 'eyes' ? 'eye' : 'behind';
+  return (
+    <button className="sq camb" onClick={() => set(nextCam())} aria-label="Camera">
+      <Icon name={icon} size={26} />
     </button>
   );
 }
@@ -385,6 +415,7 @@ export function Hud() {
   const { cart, zone, map, lang, focus, locked, open, user, panel, hero } = useStore();
   const t = useT();
   const section = map?.sections.find((s) => s.id === zone);
+  const [cam, setCam] = useState<CamMode>(camMode.now);
   return (
     <div className={`hud${TOUCH ? ' is-touch' : ''}`} inert={!!panel}>
       <div className="mm">
@@ -393,7 +424,10 @@ export function Hud() {
         {section && <div className="zone"><b>{tajikName(section)}</b><small>{secondName(section.name, lang)}</small></div>}
       </div>
       <RouteChip />
+      <BoostBadge />
+      {TOUCH && <CamButton mode={cam} set={setCam} />}
       <nav className="top">
+        {!TOUCH && <CamButton mode={cam} set={setCam} />}
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
         <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
@@ -402,7 +436,7 @@ export function Hud() {
           {cart?.summary.subtotal ? num(cart.summary.subtotal) : t('cart')}<kbd>B</kbd>
         </button>
       </nav>
-      {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
+      {!panel && cam === 'eyes' && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
         <CoffeeBar />
