@@ -2,9 +2,9 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { player, useStore } from '../store';
-import { Basket } from './Basket';
+import { Basket, grab, type Tick } from './Basket';
 import type { Counter, Layout, Vec2 } from './layout';
-import { heroHands, Person } from './People';
+import { handMaterial, heroHands, Person } from './People';
 import { counterTexture, girihTexture } from './tajik';
 import { hits, HOLD, overrun, steer } from './trolley';
 import { TrolleyModel } from './TrolleyModel';
@@ -98,32 +98,40 @@ export function Scale({ at }: { at: Vec2 }) {
 export function Trolley({ layout }: { layout: Layout }) {
   const ref = useRef<THREE.Group>(null);
   const hands = useRef<THREE.Mesh>(null);
+  const right = useRef<THREE.Mesh>(null);
+  const tick = useRef<Tick>(null);
   const hero = useStore((s) => s.hero);
-  const arms = useMemo(() => heroHands(hero), [hero]);
-  useEffect(() => () => arms.dispose(), [arms]);
+  // Правая рука отдельно: когда она берёт товар, на ручке остаётся только левая
+  const arms = useMemo(() => [heroHands(hero, [-1]), heroHands(hero, [1])], [hero]);
+  useEffect(() => () => arms.forEach((g) => g.dispose()), [arms]);
 
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
     const node = ref.current!;
     const { trolley, panel } = useStore.getState();
-    if (!trolley) return;
-    const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.yaw, player.swing);
-    // Меняем сторону, когда тележка уже за краем экрана: иначе она проехала бы сквозь полку на глазах.
-    if (want * player.swing < 0 && Math.abs(player.swing) > 1) player.swing *= -1;
-    // На быстром повороте тележка может задеть угол полки — тогда отводим её резче.
-    const bump = hits(layout.solids, player.x, player.z, player.yaw + player.swing);
-    player.swing += (want - player.swing) * (1 - Math.exp(-dt * (bump ? 22 : 8)));
-    const a = player.yaw + player.swing;
-    const wall = overrun(layout, player.x, player.z, a);
-    node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
-    hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
-    node.rotation.y = a;
+    if (trolley) {
+      const want = panel?.kind === 'checkout' ? 1.5 : steer(layout, player.x, player.z, player.yaw, player.swing);
+      // Меняем сторону, когда тележка уже за краем экрана: иначе она проехала бы сквозь полку на глазах.
+      if (want * player.swing < 0 && Math.abs(player.swing) > 1) player.swing *= -1;
+      // На быстром повороте тележка может задеть угол полки — тогда отводим её резче.
+      const bump = hits(layout.solids, player.x, player.z, player.yaw + player.swing);
+      player.swing += (want - player.swing) * (1 - Math.exp(-dt * (bump ? 22 : 8)));
+      const a = player.yaw + player.swing;
+      const wall = overrun(layout, player.x, player.z, a);
+      node.position.set(player.x - Math.sin(a) * HOLD + wall.x, 0, player.z - Math.cos(a) * HOLD + wall.z);
+      hands.current!.visible = Math.abs(player.swing) < 0.12; // тележка отъехала — руки свободны
+      node.rotation.y = a;
+    }
+    // Корзина и рука — уже после тележки: в этом кадре они едут вместе с ней
+    tick.current?.(camera, dt);
+    right.current!.visible = hands.current!.visible && !grab.busy;
   });
 
   return (
     <group ref={ref}>
       <TrolleyModel />
-      <mesh ref={hands} geometry={arms}><meshStandardMaterial vertexColors roughness={0.65} /></mesh>
-      <Basket trolley={ref} />
+      <mesh ref={hands} geometry={arms[0]} material={handMaterial} />
+      <mesh ref={right} geometry={arms[1]} material={handMaterial} />
+      <Basket trolley={ref} tick={tick} />
     </group>
   );
 }

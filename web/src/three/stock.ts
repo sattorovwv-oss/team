@@ -66,7 +66,7 @@ function pickItem(productId: number) {
   return { side, i };
 }
 
-let seen = false;      // корзину уже загрузили: дальше каждая новая штука летит с полки
+let seen = false;      // корзину уже загрузили: дальше каждая новая штука летит с полки. То, что берёт сам покупатель, летит всегда
 let paidCart: unknown; // корзина, которую только что оплатили; ждём свежую с сервера
 /** Приводит полки и тележку в соответствие с корзиной. */
 function sync() {
@@ -85,7 +85,7 @@ function sync() {
       const at = hit?.side.items[hit.i].m ?? null;
       if (hit) setHidden(hit.side.key, hit.i, true);
       const near = at && v.setFromMatrixPosition(at).distanceTo(view.eye) < FAR;
-      basket.pieces.push({ uid: ++uid, productId: id, home: hit && at ? { key: hit.side.key, i: hit.i, at } : null, from: near ? at : null, leaving: null, instant: !seen });
+      basket.pieces.push({ uid: ++uid, productId: id, home: hit && at ? { key: hit.side.key, i: hit.i, at } : null, from: near ? at : null, leaving: null, instant: !seen && !s.pending.has(id) });
       changed = true;
     }
     for (let n = have.length; n > want; n--) { have[n - 1].leaving = 'shelf'; changed = true; }

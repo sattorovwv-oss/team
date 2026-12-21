@@ -12,6 +12,8 @@ import { TrolleyModel } from './TrolleyModel';
 type Vec3 = [number, number, number];
 const SKIN = '#d9a98a';
 const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+/** Руки покупателя от первого лица: на ручке тележки и та, что берёт товар. */
+export const handMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65 });
 
 /** Деталь фигуры. Цвет лежит в вершинах, поэтому детали склеиваются в одну сетку и человек рисуется за пять вызовов. */
 function part(g: THREE.BufferGeometry, color: string, at: Vec3, scale: Vec3 = [1, 1, 1]) {
@@ -120,15 +122,25 @@ function buildHero(n: number): ReturnType<typeof build> {
     leg: mergeGeometries([part(new THREE.CapsuleGeometry(0.082, 0.62, 4, 12), k.legs, [0, -0.36, 0]), ball(0.085, '#1a1a1c', [0, -0.755, 0.035], [0.85, 0.5, 1.45])])!,
   };
 }
-/** Руки персонажа на ручке тележки: предплечья и кисти, видны от первого лица. */
-export function heroHands(n: number) {
+/** Как рукав лежит на ручке тележки; s — сторона: −1 левая рука, 1 правая. */
+const handTurn = (s: number) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(1.62, 0, -s * 0.2)).setPosition(s * 0.19, 1.02, 0.17);
+/** Правая рука на ручке, в координатах тележки: центр ладони, запястье и верхний конец рукава. */
+export const GRIP = { palm: new THREE.Vector3(0.19, 1.022, 0.15), wrist: new THREE.Vector3(0, 0.03, 0).applyMatrix4(handTurn(1)), top: new THREE.Vector3(0, 0.75, 0).applyMatrix4(handTurn(1)) };
+/** Кисть: центр ладони в нуле, пальцы вперёд (−z), ладонь вниз. */
+const hand = (k: Look) => mergeGeometries([part(new THREE.SphereGeometry(0.042, 14, 12), k.skin, [0, 0, 0], [1, 0.72, 1.2]),
+  ...[-1.5, -0.5, 0.5, 1.5].map((f) => part(new THREE.CapsuleGeometry(0.011, 0.034, 4, 8).rotateX(1.2), k.skin, [f * 0.021, -0.008, -0.042]))])!;
+/** Рукав вдоль +y длиной h: у запястья (0) уже, у плеча (h) шире. */
+const sleeve = (k: Look, h: number) => (k.puffy ? part(quilt(0.05, h, 8, 0.008).rotateX(Math.PI).translate(0, h, 0), k.coat, [0, 0, 0]) : part(new THREE.CylinderGeometry(0.052, 0.036, h, 16), k.coat, [0, h / 2, 0]));
+
+/** Руки персонажа на ручке тележки: предплечья и кисти, видны от первого лица. sides: −1 левая, 1 правая. */
+export function heroHands(n: number, sides = [-1, 1]) {
   const k = LOOKS[n];
-  return mergeGeometries([-1, 1].flatMap((s) => {
-    const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(1.62, 0, -s * 0.2)).setPosition(s * 0.19, 1.02, 0.17);
-    const sleeve = k.puffy ? part(quilt(0.05, 0.72, 8, 0.008).rotateX(Math.PI).translate(0, 0.72, 0), k.coat, [0, 0.03, 0]) : part(new THREE.CylinderGeometry(0.052, 0.036, 0.72, 16), k.coat, [0, 0.39, 0]);
-    return [sleeve.applyMatrix4(turn), part(new THREE.SphereGeometry(0.042, 14, 12), k.skin, [s * 0.19, 1.022, 0.15], [1, 0.72, 1.2]),
-      ...[-1.5, -0.5, 0.5, 1.5].map((f) => part(new THREE.CapsuleGeometry(0.011, 0.034, 4, 8).rotateX(1.2), k.skin, [s * 0.19 + f * 0.021, 1.014, 0.108]))];
-  }))!;
+  return mergeGeometries(sides.flatMap((s) => [sleeve(k, 0.72).translate(0, 0.03, 0).applyMatrix4(handTurn(s)), hand(k).translate(s * 0.19, 1.022, 0.15)]))!;
+}
+/** Правая рука отдельно, чтобы её двигать: рукав длиной 1 (растягивается до плеча) и кисть. */
+export function heroArm(n: number) {
+  const k = LOOKS[n];
+  return { sleeve: sleeve(k, 1), hand: hand(k) };
 }
 
 const built = new Map<string, ReturnType<typeof build>>();
