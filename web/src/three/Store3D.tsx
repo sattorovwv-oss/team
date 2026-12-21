@@ -7,7 +7,7 @@ import { VignetteShader } from 'three/examples/jsm/shaders/VignetteShader.js';
 import { Exterior } from './Exterior';
 import { Holiday } from './Holiday';
 import { translate } from '../i18n';
-import { type Focus, player, useStore } from '../store';
+import { BOOST, type Focus, player, useStore } from '../store';
 import { aimDoor, doorBlocks, toggleDoor } from './doors';
 import { Coolers } from './Cooler';
 import { Decor } from './Decor';
@@ -17,6 +17,7 @@ import { Visitors } from './People';
 import { Counters, RouteArrows, Scale } from './Props';
 import { Carriers, Carry, LeftCarrier } from './Carry';
 import { Coffee } from './Coffee';
+import { Entry } from './Entry';
 import { overrun } from './trolley';
 import { camMode, holdNow } from './cam';
 
@@ -239,7 +240,7 @@ function Player({ layout }: { layout: Layout }) {
     let fz = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') - (active ? stick.y : 0) - ty;
     const len = Math.hypot(fx, fz);
     if (len > 1) { fx /= len; fz /= len; }
-    const v = on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7;
+    const v = (on('ShiftLeft', 'ShiftRight') || pace.run ? 4.6 : 2.7) * (s.boost ? BOOST : 1);
     const sin = Math.sin(player.yaw);
     const cos = Math.cos(player.yaw);
     // Разгон мягче, чем остановка не сразу: шаг набирает скорость и чуть «докатывается»
@@ -518,6 +519,7 @@ export default memo(function Store3D() {
       <AdaptiveResolution />
       {q !== 'low' && <StaticShadows />}
       <Room layout={layout} />
+      {layout.entrance && <Entry layout={layout} />}
       <Racks racks={layout.racks} />
       <Goods layout={layout} lang={lang} quality={q} />
       <Coolers layout={layout} />
