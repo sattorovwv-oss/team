@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { HEROES, saveHero } from '../heroes';
 import { brandOf, glyphs, LANG_NAMES, LANGS, num, pick, qty } from '../i18n';
 import { shirtOf, walkers } from '../presence';
-import { inCart, player, useStore, useT } from '../store';
+import { BOOST_TIME, inCart, player, useStore, useT } from '../store';
 import { act, lockPointer, pace, setTilt, stick, tilt, undo } from '../three/Store3D';
-import logo from '../assets/ansor_ai.webp';
 import { toWorld } from '../three/layout';
+import { type CamMode, camMode, nextCam } from '../three/cam';
 import { secondName, tajikName } from '../three/tajik';
 import { Icon, Price, Thumb } from './kit';
 import { NearCard, Who } from './Talk';
@@ -29,6 +29,9 @@ export function Start() {
   const enter = () => {
     saveHero(hero);
     useStore.setState({ entered: true });
+    // С товаром в корзине (вернулся после перерыва) — сразу с тележкой; иначе показываем, где взять
+    const s = useStore.getState();
+    if (s.cart?.items.length) useStore.setState({ carry: 'cart', trolley: true }); else s.showCarriers();
     if (!TOUCH) lockPointer(document.querySelector('#view canvas'));
   };
   if (picking) return (
@@ -152,7 +155,8 @@ function RouteChip() {
       id = requestAnimationFrame(draw);
       const [, next = route.goal] = route.points;
       const a = Math.atan2(next.x - player.x, -(next.z - player.z)) + player.yaw;
-      arrow.current!.style.transform = `rotate(${a}rad)`;
+      if (!arrow.current || !dist.current) return; // подсказка уже убрана с экрана
+      arrow.current.style.transform = `rotate(${a}rad)`;
       let d = 0;
       let p: { x: number; z: number } = player;
       for (const q of route.points.slice(1)) { d += Math.hypot(q.x - p.x, q.z - p.z); p = q; }
@@ -172,10 +176,60 @@ function RouteChip() {
   );
 }
 
+/** Кофе в руке: сколько осталось и кнопка «Пить». */
+function CoffeeBar() {
+  const { cup, coffee, panel } = useStore();
+  const t = useT();
+  if ((cup !== 'hot' && cup !== 'lid') || panel) return null;
+  return (
+    <div className="coffeebar">
+      <span className="coffee-left" aria-label={`${Math.round(coffee * 100)}%`}><i style={{ height: `${coffee * 100}%` }} /></span>
+      <button className="btn btn-s" onClick={() => useStore.getState().drink()}><Icon name="cup" /> {t('drink')} <kbd>G</kbd></button>
+    </div>
+  );
+}
+
+/** Ускорение от кофе: значок бегуна тускнеет вместе с остатком времени и исчезает, когда оно кончилось. */
+function BoostBadge() {
+  const boost = useStore((s) => s.boost);
+  const t = useT();
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!boost) return;
+    const draw = () => { if (ref.current) ref.current.style.opacity = String(0.2 + 0.8 * Math.min(1, Math.max(0, (boost - performance.now()) / BOOST_TIME))); };
+    draw();
+    const id = setInterval(draw, 250);
+    return () => clearInterval(id);
+  }, [boost]);
+  if (!boost) return null;
+  return <span ref={ref} className="boost" role="img" aria-label={t('boostOn')}><Icon name="run" size={32} /></span>;
+}
+
+/** Поставить свою тележку или корзинку на пол, чтобы походить без неё. */
+function PutDown() {
+  const { carry, panel, focus } = useStore();
+  const t = useT();
+  if (carry === 'none' || panel || focus) return null;
+  return (
+    <button className="putdown" onClick={() => useStore.getState().putDown()}>
+      <Icon name={carry === 'cart' ? 'basket' : 'hand'} size={18} />{t('putDown')} <kbd>T</kbd>
+    </button>
+  );
+}
+
 function FocusCard() {
-  const { focus, products, cart, pending, lang, busy } = useStore();
+  const { focus, products, cart, pending, lang, busy, cup, left: dropped } = useStore();
   const t = useT();
   if (!focus) return null;
+  if (focus.kind === 'cups' || focus.kind === 'machine' || focus.kind === 'lids') {
+    const busyPour = cup === 'pouring';
+    const text = focus.kind === 'cups' ? t('takeCup') : focus.kind === 'lids' ? t('putLid') : cup === 'hand' ? t('putCup') : cup === 'placed' ? t('pourCoffee') : cup === 'ready' ? t('takeCoffee') : t('pouring');
+    return (
+      <button className="prompt" onClick={act} disabled={busyPour}>
+        <span className="prompt-ico"><Icon name="cup" /></span>{text} {!busyPour && <kbd>E</kbd>}
+      </button>
+    );
+  }
   if (focus.kind === 'door') {
     return (
       <button className="prompt" onClick={act}>
@@ -188,8 +242,8 @@ function FocusCard() {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
       <button className="prompt" onClick={act}>
-        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : 'scale'} /></span>
-        {focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
+        <span className="prompt-ico"><Icon name={focus.kind === 'till' ? 'till' : focus.kind === 'scale' ? 'scale' : 'basket'} /></span>
+        {focus.kind === 'left' ? t(dropped?.kind === 'cart' ? 'takeYourCart' : 'takeYourBasket') : focus.kind === 'carts' ? t('takeCart') : focus.kind === 'baskets' ? t('takeBasket') : focus.kind === 'scale' ? t('weigh') : empty ? t('tillEmpty') : t('payAtTill')} {!empty && <kbd>E</kbd>}
       </button>
     );
   }
@@ -226,6 +280,16 @@ function PhoneFocus() {
   const { focus, products, cart, pending, lang } = useStore();
   const t = useT();
   if (!focus) return null;
+  // Тележки, корзинки и кофе: та же подсказка, что на компьютере
+  if (focus.kind !== 'product' && focus.kind !== 'door' && focus.kind !== 'till' && focus.kind !== 'scale') return <FocusCard />;
+  if (focus.kind === 'door') {
+    return (
+      <button className="prompt" onClick={act}>
+        <span className="prompt-ico"><Icon name="fridge" /></span>
+        {t(focus.open ? 'closeFridge' : 'openFridge')}
+      </button>
+    );
+  }
   if (focus.kind !== 'product') {
     const empty = focus.kind === 'till' && !cart?.items.length;
     return (
@@ -257,7 +321,9 @@ function PhoneFocus() {
 
 /** Телефон: круглые кнопки справа внизу — взять в корзину и развернуться / вернуть на полку. */
 function PhoneActions() {
-  const { focus, cart, pending, busy, products } = useStore();
+  const { focus, cart, pending, busy, products, cup, coffee, carry } = useStore();
+  // Пить можно, только когда в руке стакан с кофе
+  const canDrink = (cup === 'hot' || cup === 'lid') && coffee > 0;
   const p = focus?.kind === 'product' ? products.get(focus.id) : undefined;
   const mine = p ? inCart({ cart, pending }, p.id) : 0;
   const out = p ? p.stock - mine <= 0 : false;
@@ -267,11 +333,13 @@ function PhoneActions() {
   const flip = () => { setTilt(!tilt.on); setTilted(tilt.on); };
   return (
     <div className="pacts">
+      {canDrink && <button className="pact-sm is-drink" onClick={() => useStore.getState().drink()} aria-label={t('drink')}><Icon name="cup" size={28} /><small>{t('drinkShort')}</small></button>}
       {p && mine > 0 && <button className="pact-sm" onClick={undo} disabled={busy.has(p.id)} aria-label={t('putBack')}><Icon name="undo" size={26} /></button>}
+      {carry !== 'none' && !focus && <button className="pact-sm" onClick={() => useStore.getState().putDown()} aria-label={t('putDown')}><Icon name="hand" size={26} /></button>}
       <button className={`pact-sm${tilted ? ' is-on' : ''}`} onClick={flip} aria-pressed={tilted} aria-label="Tilt"><Icon name="turn" size={28} /></button>
       {p
         ? <button className="pact is-take" onClick={act} disabled={out || busy.has(p.id)} aria-label={t('take')}><Icon name="basket" size={38} /><em><Icon name="plus" size={16} /></em></button>
-        : <button className="pact" onClick={act} aria-label={t('take')}><Icon name="hand" size={36} /></button>}
+        : <button className="pact" onClick={act} aria-label={t('take')}><Icon name={focus?.kind === 'door' ? 'fridge' : 'hand'} size={36} /></button>}
     </div>
   );
 }
@@ -283,6 +351,16 @@ function RunButton() {
   return (
     <button className={`prun pact-sm${run ? ' is-on' : ''}`} onClick={() => { pace.run = !pace.run; setRun(pace.run); }} aria-pressed={run} aria-label="Run">
       <Icon name="run" size={30} />
+    </button>
+  );
+}
+
+/** Кнопка камеры: своими глазами ↔ со спины. */
+function CamButton({ mode, set }: { mode: CamMode; set: (m: CamMode) => void }) {
+  const icon = mode === 'eyes' ? 'eye' : 'behind';
+  return (
+    <button className="sq camb" onClick={() => set(nextCam())} aria-label="Camera">
+      <Icon name={icon} size={26} />
     </button>
   );
 }
@@ -337,27 +415,32 @@ export function Hud() {
   const { cart, zone, map, lang, focus, locked, open, user, panel, hero } = useStore();
   const t = useT();
   const section = map?.sections.find((s) => s.id === zone);
+  const [cam, setCam] = useState<CamMode>(camMode.now);
   return (
     <div className={`hud${TOUCH ? ' is-touch' : ''}`} inert={!!panel}>
-      {TOUCH && <button className="brandlogo" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img src={logo} alt="Ansor AI" /></button>}
       <div className="mm">
         <button className="mm-round" onClick={() => open({ kind: 'map' })} aria-label={t('map')}><MiniMap /></button>
         <kbd>M</kbd>
         {section && <div className="zone"><b>{tajikName(section)}</b><small>{secondName(section.name, lang)}</small></div>}
       </div>
       <RouteChip />
+      <BoostBadge />
+      {TOUCH && <CamButton mode={cam} set={setCam} />}
       <nav className="top">
+        {!TOUCH && <CamButton mode={cam} set={setCam} />}
         <button className="sq" onClick={() => open({ kind: 'search' })} aria-label={t('search')}><Icon name="search" /><kbd>F</kbd></button>
-        {!TOUCH && <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>}
+        <button className="sq" onClick={() => open(user ? { kind: 'account', tab: 'orders' } : { kind: 'auth' })} aria-label={t('account')}><img className="face" src={HEROES[hero].face} alt="" /><kbd>P</kbd></button>
         <button className="sq" onClick={() => open({ kind: 'settings' })} aria-label={t('settings')}><Icon name="tune" /><kbd>H</kbd></button>
         <button className="cartbtn" onClick={() => open({ kind: 'cart' })}>
           <span className="cartico"><Icon name="basket" size={26} />{!!cart?.summary.units && <em>{cart.summary.units}</em>}</span>
           {cart?.summary.subtotal ? num(cart.summary.subtotal) : t('cart')}<kbd>B</kbd>
         </button>
       </nav>
-      {!panel && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
+      {!panel && cam === 'eyes' && <span className={`dot${focus?.kind === 'product' || focus?.kind === 'door' ? ' is-on' : ''}`} />}
       <div className="bottom">
         <NearCard />
+        <CoffeeBar />
+        {!TOUCH && <PutDown />}
         {TOUCH ? <PhoneFocus /> : <FocusCard />}
         {!locked && !TOUCH && !focus && !panel && <p className="hint">{t('clickToLook')}</p>}
       </div>

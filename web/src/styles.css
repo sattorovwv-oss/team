@@ -188,8 +188,71 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
 .heroes span { padding: 9px 4px; text-align: center; font-size: clamp(13px, 3.4vw, 17px); font-weight: 700; background: #fff; }
 .heroes [aria-pressed=true] { box-shadow: 0 0 0 4px #12803c; transform: translateY(-3px); } .heroes [aria-pressed=true] span { background: #12803c; color: #fff; }
 
+/* Мягкий вид: ровные скругления, без курсива, мягкие тени и плавные движения */
+:root { --red: #d93a40; --red-d: #bf2d33; --ease: cubic-bezier(.22, .8, .3, 1); --soft: 0 10px 28px #2a140a2e, 0 2px 6px #2a140a14; --soft-l: 0 28px 70px #1a0c0659, 0 6px 16px #1a0c0626; }
+h1, h2, h3, .btn, .cartbtn, .zone b, .tab, .pay, .sign-band, .panel h2, .l-sum b, .line.total, .new, .tile-promo, .pluscard > span:first-child, .banner, .receipt-side h2, .no-pic { font-style: normal; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.01em; }
+button, .btn, .sq, .cartbtn, .heroes button, .chips button, .seg button, .pay, .way, .near button, .callbar button, .cats button { transition: background-color .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease), opacity .25s var(--ease); }
+
+.btn { border-radius: 16px; font-weight: 600; box-shadow: 0 6px 16px #d93a4038; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px #d93a404d; } .btn:active:not(:disabled) { transform: scale(.98); box-shadow: 0 3px 8px #d93a4033; }
+.btn-l { border-radius: 18px; } .btn-s { border-radius: 13px; }
+.btn-q { box-shadow: inset 0 0 0 1.5px #d8cdbf; } .btn-q:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px #c4b6a4, 0 6px 14px #2a140a1a; }
+kbd { border-radius: 7px; box-shadow: inset 0 0 0 1px #d2c7ba, 0 1px 0 #cfc3b4; }
+
+.veil { background: #1a141180; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .3s var(--ease); }
+.panel { border: 0; border-radius: 24px; box-shadow: var(--soft-l); animation: pop .34s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.panel.is-side { border-radius: 24px 0 0 24px; animation: slide .38s var(--ease); } @keyframes slide { from { transform: translateX(48px); opacity: 0; } }
+.panel > header { background: linear-gradient(135deg, #e04a4f, #c9333a); padding-left: 24px; }
+.close { border-radius: 12px; } .close:hover { background: #ffffff26; }
+.panel > footer { border-top-color: #eadfd1; }
+.errbox { border-left: 0; border-radius: 14px; } .empty b { font-weight: 600; }
+
+.sq { border-radius: 16px; background: #26262ca6; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px #0000003d, inset 0 0 0 1px #ffffff1f; } .sq:hover { background: #3a3a42c4; transform: translateY(-1px); }
+.cartbtn { border-radius: 18px; font-weight: 700; box-shadow: 0 8px 22px #d93a4059; } .cartbtn:hover { transform: translateY(-1px); }
+.cartico em { box-shadow: 0 2px 6px #0003; }
+.mm-round { border: 3px solid #ffffffd9; box-shadow: 0 8px 24px #0000004d; }
+.zone { border-radius: 16px; border-bottom: 0; box-shadow: 0 8px 20px #0000003d; background: linear-gradient(135deg, #e04a4f, #c9333a); } .zone b { font-weight: 600; }
+.route, .prompt, .near { border-radius: 20px; box-shadow: var(--soft); }
+.callbar { border-radius: 20px; box-shadow: var(--soft-l); } .near button, .callbar button { border-radius: 14px; }
+.hint { border-radius: 14px; background: #26262cc2; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.toast { border-radius: 14px; font-family: inherit; box-shadow: var(--soft); animation: drop .35s var(--ease); }
+.focus { filter: drop-shadow(0 10px 22px #140a0547); } .tab { border-radius: 12px 12px 0 0; } .focus-rail { border-radius: 0 0 16px 16px; }
+.stick { background: #26262c66; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1.5px solid #ffffff59; } .stick span { box-shadow: 0 4px 12px #0003; }
+
+.sign { filter: drop-shadow(0 14px 30px #140a0566); } .sign-red { border-radius: 22px 22px 0 0; }
+.sign-card { border: 0; border-radius: 0 0 22px 22px; margin-top: 0; box-shadow: none; }
+.rail { background: #26262ccc; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); } .rail li { border-radius: 12px; }
+.pick-box { border: 0; border-radius: 26px; padding: 22px; box-shadow: var(--soft-l); animation: pop .4s var(--ease); }
+.heroes button { border-radius: 20px; box-shadow: 0 0 0 1px #e6dccf, 0 6px 16px #2a140a1a; } .heroes button:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #e6dccf, 0 14px 26px #2a140a2e; }
+.heroes [aria-pressed=true] { transform: translateY(-4px); box-shadow: 0 0 0 3px #1f9a4a, 0 16px 30px #1f9a4a3d; } .heroes [aria-pressed=true] span { background: #1f9a4a; }
+.heroes span { font-weight: 600; }
+
+.seg { border-radius: 14px; } .seg button { border-radius: 11px; }
+.chips button { border-radius: 999px; } .opt { border-radius: 14px; } .field input, textarea, .bonusrow input[type=number], .chat-form input { border-radius: 12px; border-width: 1.5px; }
+.pay { border-radius: 18px; font-weight: 600; box-shadow: 0 6px 16px #d93a4033; } .pay:hover:not(:disabled) { transform: translateY(-1px); }
+.demo, .bonusrow, .addr-form, .review { border-radius: 14px; } .display { border-radius: 14px; }
+.banner { border-radius: 18px; } .shelf { border-radius: 16px; } .stepper { border-radius: 12px; border-width: 1px; }
+.pluscard { border-radius: 24px; box-shadow: var(--soft); } .order, .order summary { border-radius: 16px; } .st { border-radius: 999px; }
+.cats button, .scale-list button, .map-list button { border-radius: 12px; } .plan { border-radius: 16px; overflow: hidden; } .plan-label { border-radius: 10px; }
+.sticker { border-radius: 12px; } .new { border-radius: 999px; }
+.boot { background: radial-gradient(circle at 50% 35%, #e24d52, #b92a30 75%); }
+/* Рамка фокуса с клавиатуры: видна, но мягкая */
+:is(button, input, a, textarea, summary):focus-visible { outline: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #d93a40b3; }
+/* Подсказки и карточки появляются плавно, а не выскакивают */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes rise-x { from { opacity: 0; transform: translate(-50%, -8px); } }
+.focus, .prompt, .near { animation: rise .35s var(--ease); }
+.zone { animation: rise .4s var(--ease); }
+.route { animation: rise-x .35s var(--ease); }
+.dot { transition: transform .25s var(--ease), background-color .25s var(--ease); }
+.world.is-dim { transition: filter .5s var(--ease); }
+@media (max-width: 560px) { .route { animation-name: rise; } }
+/* Кофе в руке */
+.coffeebar { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 20px; background: #26262cc2; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--soft); animation: rise .35s var(--ease); pointer-events: auto; }
+.coffee-left { position: relative; width: 16px; height: 26px; border-radius: 3px 3px 6px 6px; background: #f4efe6; overflow: hidden; } .coffee-left i { position: absolute; inset: auto 0 0; background: #6b3f1f; transition: height .5s var(--ease); }
 /* ===== Телефон: интерфейс как в макете (логотип, круглая карта, большие круглые кнопки) ===== */
-.hud.is-touch .brandlogo { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 84px; height: 84px; padding: 13px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px #140a0555; } .brandlogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .hud.is-touch .mm { top: 12px; left: 10px; width: 88px; }
 .hud.is-touch .mm-round { width: 88px; height: 88px; border: 4px solid #ffffffd9; box-shadow: 0 4px 14px #140a0555; }
 .hud.is-touch .zone { position: absolute; top: 158px; left: 0; margin: 0; max-width: 200px; padding: 8px 16px; font-size: 15px; box-shadow: 0 4px 14px #140a0555; }
@@ -221,7 +284,7 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
 .pfocus-price s { color: var(--dim); font-size: 14px; }
 /* Телефон на боку */
 @media (max-height: 480px) {
-  .hud.is-touch .brandlogo { width: 60px; height: 60px; top: 8px; }
+
   .hud.is-touch .mm { top: 8px; width: 72px; } .hud.is-touch .mm-round { width: 72px; height: 72px; }
   .hud.is-touch .zone { top: 80px; } .hud.is-touch .top { top: 10px; } .hud.is-touch .route { top: 76px; }
   .hud.is-touch .bottom { bottom: 8px; width: min(560px, calc(100vw - 360px)); }
@@ -235,3 +298,39 @@ input[role=switch] { appearance: none; width: 50px; height: 28px; border-radius:
 @media (max-height: 480px) { .hud .prun { left: 154px; bottom: 14px; } }
 /* Телефон: несколько пальцев сразу — без масштаба страницы, который отменяет касания */
 .hud, .hud * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Карта магазина: двигать, масштабировать, поворачивать */
+.planview { position: relative; width: 100%; }
+.planbox { position: relative; width: 100%; height: max(220px, min(64vh, calc(100dvh - 210px))); overflow: hidden; border-radius: 12px; background: #e9e0d0; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.planbox:active { cursor: grabbing; }
+.planbox .plan { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+.planbox .plan-label { display: flex; font-size: 12px; padding: 3px 7px 3px 5px; gap: 5px; border-radius: 7px; transform-origin: 50% 50%; white-space: normal; }
+.planbox .plan-label i { width: 6px; height: 14px; }
+.plan-tools { position: absolute; right: 10px; top: 10px; display: grid; gap: 8px; }
+.plan-tools button { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--ink); box-shadow: 0 2px 8px #140a0540; font-weight: 800; }
+.plan-tools button:active { background: var(--yellow); }
+.plan-tools .is-mirror .ico { transform: scaleX(-1); }
+.plan-north span { display: block; color: var(--red); font-size: 17px; }
+@media (pointer: coarse) {
+  .map { padding: 10px; gap: 8px; }
+  .map-list { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; touch-action: pan-x; }
+  .map-list button { flex: none; min-height: 38px; white-space: nowrap; }
+}
+@media (max-height: 480px) { .planbox { height: calc(100dvh - 150px); } .map .dim { display: none; } .plan-tools { grid-template-columns: 1fr 1fr; } .plan-tools button { width: 42px; height: 42px; } }
+/* Кнопка камеры (глаза / сзади) — на телефоне справа от мини-карты */
+.hud.is-touch .camb { position: absolute; top: 12px; left: 112px; }
+@media (max-height: 480px) { .hud.is-touch .camb { top: 8px; left: 92px; } }
+/* Телефон: кнопка «Пить» — видна, только пока в руке стакан с кофе */
+.pact-sm.is-drink { width: 72px; height: 72px; place-content: center; gap: 3px; padding: 0; background: #6b3f1f; border-color: #fff; animation: rise .35s var(--ease); }
+.pact-sm.is-drink small { font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; text-align: center; }
+@media (max-height: 480px) { .pact-sm.is-drink { width: 60px; height: 60px; } }
+.hud.is-touch .coffeebar .btn { display: none; }
+
+/* Ускорение от кофе: бегун в углу, прозрачность меняет BoostBadge */
+.boost { position: absolute; top: 16px; left: 188px; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); background: var(--yellow); border: 2px solid #fff; box-shadow: 0 4px 14px #140a0540; pointer-events: none; transition: opacity .25s linear; }
+.hud.is-touch .boost { top: 12px; left: auto; right: 10px; }
+@media (max-height: 480px) { .hud.is-touch .boost { top: 8px; left: 154px; right: auto; } }
+
+/* Поставить тележку или корзинку */
+.putdown { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px 7px 12px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 600; background: #26262cb8; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px #0003; animation: rise .35s var(--ease); }
+.putdown:hover { background: #3a3a42d0; }
+.putdown kbd { color: var(--ink); }

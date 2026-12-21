@@ -78,8 +78,6 @@ export function Room({ layout }: { layout: Layout }) {
     slab(DOOR_W + 0.2, 0.16, 0.16, door, 3.12, h, '#1f2124'),
     ...[[(door - DOOR_W / 2 - 0.1) / 2, door - DOOR_W / 2 - 0.1], [(door + DOOR_W / 2 + 0.1 + w) / 2, w - door - DOOR_W / 2 - 0.1]].map(([x, len]) => slab(len, 0.12, 0.1, x, 0.06, h, '#2b2d31')),
     ...[2.5, CEILING - 0.08].map((y) => slab(w, 0.12, 0.1, w / 2, y, h, '#2b2d31')),
-    // открытые створки: стекло в тёмной раме уехало в стороны
-    ...[-1, 1].flatMap((q) => [slab(0.05, 3.0, 0.05, door + q * (DOOR_W / 2 + 0.62), 1.5, h - 0.12, '#1f2124'), slab(1.2, 0.06, 0.05, door + q * (DOOR_W / 2 + 0.6), 0.03, h - 0.12, '#1f2124'), slab(1.2, 0.06, 0.05, door + q * (DOOR_W / 2 + 0.6), 3.0, h - 0.12, '#1f2124')]),
   ])!, [w, h, door]);
 
   return (
@@ -112,7 +110,6 @@ export function Room({ layout }: { layout: Layout }) {
       {[[(door - DOOR_W / 2) / 2, door - DOOR_W / 2], [(door + DOOR_W / 2 + w) / 2, w - door - DOOR_W / 2]].map(([x, len], i) => (
         <mesh key={i} position={[x, CEILING / 2, h - 0.01]}><planeGeometry args={[len, CEILING]} /><meshPhysicalMaterial color="#cfe3ea" roughness={0.04} metalness={0} transparent opacity={0.12} depthWrite={false} side={THREE.DoubleSide} /></mesh>
       ))}
-      {[-1, 1].map((q) => <mesh key={q} position={[door + q * (DOOR_W / 2 + 0.6), 1.52, h - 0.12]}><planeGeometry args={[1.18, 2.95]} /><meshPhysicalMaterial color="#cfe3ea" roughness={0.04} transparent opacity={0.16} depthWrite={false} side={THREE.DoubleSide} /></mesh>)}
       <mesh position={[door, 0.012, h - 0.75]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[2.4, 1.2]} />
         <meshStandardMaterial color="#242424" roughness={1} />

@@ -3,7 +3,9 @@ import { type Ref, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { heroOf } from '../heroes';
-import { join, useCrowd, walk, walkers } from '../presence';
+import { BasketModel } from './Carry';
+import { handTurn } from './grip';
+import { carryOf, join, useCrowd, walk, walkers } from '../presence';
 import { player, useStore } from '../store';
 import { startTalk, useTalk } from '../talk';
 import { ARM, overrun, steer } from './trolley';
@@ -12,8 +14,6 @@ import { TrolleyModel } from './TrolleyModel';
 type Vec3 = [number, number, number];
 const SKIN = '#d9a98a';
 const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
-/** Руки покупателя от первого лица: на ручке тележки и та, что берёт товар. */
-export const handMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65 });
 
 /** Деталь фигуры. Цвет лежит в вершинах, поэтому детали склеиваются в одну сетку и человек рисуется за пять вызовов. */
 function part(g: THREE.BufferGeometry, color: string, at: Vec3, scale: Vec3 = [1, 1, 1]) {
@@ -49,6 +49,7 @@ function build(shirt: string, badge: boolean, folk: boolean) {
   };
 }
 interface Look { coat: string; inner: string; legs: string; skin: string; hair: string; puffy: boolean; style: 'fringe' | 'swept' | 'curly' }
+export const heroLook = (n: number) => LOOKS[n] ?? LOOKS[0];
 const LOOKS: Look[] = [
   { coat: '#1f2a4a', inner: '#17181b', legs: '#34343a', skin: '#e0a27c', hair: '#1b1615', puffy: true, style: 'fringe' },
   { coat: '#1c1c1f', inner: '#0f1012', legs: '#15161a', skin: '#d99c74', hair: '#17120f', puffy: true, style: 'swept' },
@@ -122,10 +123,6 @@ function buildHero(n: number): ReturnType<typeof build> {
     leg: mergeGeometries([part(new THREE.CapsuleGeometry(0.082, 0.62, 4, 12), k.legs, [0, -0.36, 0]), ball(0.085, '#1a1a1c', [0, -0.755, 0.035], [0.85, 0.5, 1.45])])!,
   };
 }
-/** Как рукав лежит на ручке тележки; s — сторона: −1 левая рука, 1 правая. */
-const handTurn = (s: number) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(1.62, 0, -s * 0.2)).setPosition(s * 0.19, 1.02, 0.17);
-/** Правая рука на ручке, в координатах тележки: центр ладони, запястье и верхний конец рукава. */
-export const GRIP = { palm: new THREE.Vector3(0.19, 1.022, 0.15), wrist: new THREE.Vector3(0, 0.03, 0).applyMatrix4(handTurn(1)), top: new THREE.Vector3(0, 0.75, 0).applyMatrix4(handTurn(1)) };
 /** Кисть: центр ладони в нуле, пальцы вперёд (−z), ладонь вниз. */
 const hand = (k: Look) => mergeGeometries([part(new THREE.SphereGeometry(0.042, 14, 12), k.skin, [0, 0, 0], [1, 0.72, 1.2]),
   ...[-1.5, -0.5, 0.5, 1.5].map((f) => part(new THREE.CapsuleGeometry(0.011, 0.034, 4, 8).rotateX(1.2), k.skin, [f * 0.021, -0.008, -0.042]))])!;
@@ -171,6 +168,7 @@ function Visitor({ id }: { id: string }) {
   const man = useRef<THREE.Group>(null);
   const cart = useRef<THREE.Group>(null);
   const step = useRef({ phase: 0, size: 0, swing: 0 });
+  const holds = carryOf(id);
   useFrame((_, dt) => {
     const w = walkers.get(id);
     if (!w) return;
@@ -189,10 +187,15 @@ function Visitor({ id }: { id: string }) {
     // Тележка впереди — руки на ручке; у полки она стоит рядом, и руки опущены.
     const { layout } = useStore.getState();
     if (!layout) return;
+    // Корзинка в правой руке: рука опущена и держит её, левая машет в такт шагам
+    if (holds === 'basket') { armR.rotation.x = 0.08; armL.rotation.x = swing * 0.8; return; }
+    // Пустые руки: обе машут в такт шагам
+    if (holds === 'none') { armR.rotation.x = swing * 0.8; armL.rotation.x = -swing * 0.8; return; }
     s.swing += (steer(layout, w.x, w.z, w.yaw, s.swing, ARM) - s.swing) * (1 - Math.exp(-dt * 10));
     const a = w.yaw + s.swing;
     const wall = overrun(layout, w.x, w.z, a, ARM);
-    const trolley = cart.current!;
+    const trolley = cart.current;
+    if (!trolley) return;
     trolley.position.set(w.x - Math.sin(a) * ARM + wall.x, 0, w.z - Math.cos(a) * ARM + wall.z);
     trolley.rotation.y = a;
     trolley.visible = node.visible;
@@ -206,8 +209,12 @@ function Visitor({ id }: { id: string }) {
         {chosen && <Mark />}
         {/* Тени в зале посчитаны заранее, поэтому под идущим человеком просто тёмный круг */}
         <mesh rotation-x={-Math.PI / 2} position-y={0.012}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
+        {holds === 'basket' && (
+          // Ручка в кисти правой руки, длинная сторона вдоль шага
+          <group position={[0.3, 0.4, 0]} rotation-y={Math.PI / 2}><group position-z={0.15}><BasketModel /></group></group>
+        )}
       </group>
-      <group ref={cart}><TrolleyModel /></group>
+      {holds === 'cart' && <group ref={cart}><TrolleyModel /></group>}
     </>
   );
 }

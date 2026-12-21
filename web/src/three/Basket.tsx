@@ -1,20 +1,24 @@
+import { useFrame } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { player, useStore } from '../store';
-import { GRIP, handMaterial, heroArm } from './People';
+import { camMode } from './cam';
+import { GRIP, handMaterial } from './grip';
+import { heroArm } from './People';
 import { basket, type Piece, pieceGone, view } from './stock';
 import { rand, visualOf } from './visuals';
 
-// Внутренность корзины в координатах тележки: сужается и поднимается к дальнему краю.
 const CELL = 0.02;
-const NX = 22;
-const NZ = 37;
-const FULL = 0.8; // размер товара в тележке, пока всё помещается
-const depthOf = (z: number) => z / NZ;
-const half = (t: number) => (0.27 - 0.07 * t) * 0.82 - 0.008;
-const floorY = (t: number) => 0.508 + 0.1 * t;
-const rim = (t: number) => 0.97 - 0.07 * t;
 const FLIGHT = 0.8;
+/**
+ * Внутренность ёмкости в её координатах: ширина и глубина в клетках, полуширина, дно и борт в зависимости
+ * от глубины t (0 — ближний край, 1 — дальний). full — размер товара, пока всё помещается; over — высота дуги полёта.
+ */
+export interface Hold { nx: number; nz: number; half(t: number): number; floor(t: number): number; rim(t: number): number; full: number; over: number }
+/** Тележка: сужается и поднимается к дальнему краю. */
+export const CART: Hold = { nx: 22, nz: 37, half: (t) => (0.27 - 0.07 * t) * 0.82 - 0.008, floor: (t) => 0.508 + 0.1 * t, rim: (t) => 0.97 - 0.07 * t, full: 0.8, over: 1.06 };
+/** Ручная корзинка: прямоугольная, 40 × 28 см, глубина 22 см. Товар в ней чуть мельче, чтобы влезало. */
+export const HAND: Hold = { nx: 20, nz: 14, half: () => 0.19, floor: () => 0.015, rim: () => 0.23, full: 0.55, over: 0.36 };
 
 const turn = (x: number, y: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ'));
 /** Как можно положить: стоя, стоя боком, лёжа, лёжа боком. dims — какая сторона коробки куда смотрит. */
@@ -37,13 +41,18 @@ interface Body {
 
 /** Карта высот: каждая новая вещь ложится на самое низкое свободное место, поэтому вещи не проходят друг сквозь друга. */
 class Packer {
-  h = new Float32Array(NX * NZ);
-  scale = FULL;
+  readonly s: Hold;
+  h: Float32Array;
+  scale: number;
+  constructor(s: Hold) { this.s = s; this.h = new Float32Array(s.nx * s.nz); this.scale = s.full; }
   reset(scale: number) {
+    const { nx: NX, nz: NZ } = this.s;
     this.scale = scale;
-    for (let z = 0; z < NZ; z++) this.h.fill(floorY(depthOf(z + 1)), z * NX, (z + 1) * NX);
+    for (let z = 0; z < NZ; z++) this.h.fill(this.s.floor((z + 1) / NZ), z * NX, (z + 1) * NX);
   }
   put(b: Body): boolean {
+    const { nx: NX, nz: NZ, half, rim } = this.s;
+    const depthOf = (z: number) => z / NZ;
     const size = [b.dims.x, b.dims.y, b.dims.z].map((x) => x * this.scale);
     let best = { score: Infinity, x: 0, z: 0, nx: 0, nz: 0, base: 0, tall: 0, pose: 0 };
     for (let k = 0; k < (b.ball ? 2 : 4); k++) {
@@ -72,7 +81,7 @@ class Packer {
     return true;
   }
   /** Раскладывает всё заново. Если не помещается, товар становится немного меньше. */
-  all(list: Body[], from = FULL) {
+  all(list: Body[], from = this.s.full) {
     for (let scale = from; ; scale *= 0.92) {
       this.reset(scale);
       let ok = true;
@@ -149,12 +158,17 @@ function handFor(center: THREE.Vector3, roll: number, r: number, out: Pose): boo
 const arc = (y0: number, top: number, y1: number, e: number) => (1 - e) ** 2 * y0 + 2 * e * (1 - e) * (2 * top - (y0 + y1) / 2) + e * e * y1;
 
 /** Товар в тележке: каждая штука отдельно. Рука берёт её с полки и кладёт в тележку, а при возврате кладёт обратно. */
-export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | null>; tick: RefObject<Tick | null> }) {
+export function Basket({ trolley, hold = CART, tick }: { trolley: RefObject<THREE.Group | null>; hold?: Hold; tick?: RefObject<Tick | null> }) {
   const root = useRef<THREE.Group>(null);
   const limb = useRef<THREE.Group>(null);
   const sleeve = useRef<THREE.Mesh>(null);
   const palm = useRef<THREE.Mesh>(null);
-  const packer = useMemo(() => new Packer(), []);
+  const packer = useMemo(() => new Packer(hold), [hold]);
+  const FULL = hold.full;
+  // Рукой берёт только своя тележка; её кадр вызывает Trolley. Другие ёмкости (корзинка, тележка на полу) — сами по себе.
+  const armed = !!tick;
+  const own = useRef<Tick | null>(null);
+  const frame = tick ?? own;
   const bodies = useRef<Body[]>([]);
   const version = useRef(-1);
   const hero = useStore((s) => s.hero);
@@ -167,8 +181,8 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
     bodies.current.forEach((b) => b.mesh.removeFromParent());
     bodies.current = []; version.current = -1;
     Object.assign(arm, { phase: 'idle', job: null, queue: [] });
-    grab.busy = false;
-  }, [arm]);
+    if (armed) grab.busy = false;
+  }, [arm, armed]);
 
   const make = (piece: Piece): Body | null => {
     const s = useStore.getState();
@@ -188,7 +202,7 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
   /** Рукой — когда тележку везём сами и товар рядом; иначе штука летит сама, как раньше. */
   const handy = (at: THREE.Matrix4 | null | undefined) => {
     const s = useStore.getState();
-    return !!at && s.trolley && s.panel?.kind !== 'checkout' && tmp.setFromMatrixPosition(at).distanceTo(view.eye) < NEAR;
+    return armed && !!at && s.trolley && camMode.now === 'eyes' && s.panel?.kind !== 'checkout' && tmp.setFromMatrixPosition(at).distanceTo(view.eye) < NEAR;
   };
 
   const update = () => {
@@ -225,8 +239,8 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
     cam.u.set(0, 1, 0).applyQuaternion(cam.q);
     cam.f.set(0, 0, -1).applyQuaternion(cam.q);
     // Держим тележку — рука возвращается на ручку; тележка в стороне — опускается за край экрана
-    const hold = useStore.getState().trolley && Math.abs(player.swing) < 0.12 ? 1 : 0;
-    arm.hold = arm.phase === 'idle' ? hold : arm.hold + (hold - arm.hold) * (1 - Math.exp(-dt * 10));
+    const held = useStore.getState().trolley && Math.abs(player.swing) < 0.12 ? 1 : 0;
+    arm.hold = arm.phase === 'idle' ? held : arm.hold + (held - arm.hold) * (1 - Math.exp(-dt * 10));
     rest.p.copy(cam.p).addScaledVector(cam.r, 0.3).addScaledVector(cam.u, -0.62).addScaledVector(cam.f, 0.18).lerp(GRIP.palm, arm.hold);
     rest.q.copy(cam.q).slerp(STILL, arm.hold);
     shoulder.copy(cam.p).addScaledVector(cam.r, 0.28).addScaledVector(cam.u, -0.42).addScaledVector(cam.f, 0.08);
@@ -281,7 +295,7 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
     }
     // Несём: над корзиной, или обратно на полку
     if (back) local(b.piece.home!.at, P);
-    else { P.p.set(b.pos.x, Math.max(1.06, b.pos.y + 0.12), b.pos.z); P.q.copy(b.q); P.s = packer.scale; }
+    else { P.p.set(b.pos.x, Math.max(hold.over, b.pos.y + 0.12), b.pos.z); P.q.copy(b.q); P.s = packer.scale; }
     const ok = handFor(centerOf(b, P, c), back ? SIDE : DOWN, b.r * P.s, T);
     const e = ease(Math.min(1, a.t / CARRY_T));
     const s = THREE.MathUtils.lerp(a.item.s, P.s, e);
@@ -312,18 +326,19 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
   };
 
   useEffect(() => {
-    tick.current = (camera, step) => {
+    frame.current = (camera, step) => {
       view.eye.copy(camera.position);
       camera.getWorldDirection(view.dir);
       const g = root.current;
       if (!g) return;
       const dt = Math.min(step, 0.05);
       if (version.current !== basket.version) { version.current = basket.version; update(); }
-      if (!bodies.current.length && arm.phase === 'idle') { limb.current!.visible = grab.busy = false; return; }
+      if (!bodies.current.length && arm.phase === 'idle') { limb.current!.visible = false; if (armed) grab.busy = false; return; }
       trolley.current?.updateWorldMatrix(true, true);
       inv.copy(g.matrixWorld).invert();
       if (arm.phase !== 'idle' || arm.queue.length) { aim(camera, g, dt); moveArm(dt); drawArm(); }
-      limb.current!.visible = grab.busy = arm.phase !== 'idle';
+      limb.current!.visible = arm.phase !== 'idle';
+      if (armed) grab.busy = limb.current!.visible;
       const k = 1 - Math.exp(-dt * 11);
       const s = packer.scale;
       const gone: Body[] = [];
@@ -373,7 +388,7 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
           b.t = Math.min(FLIGHT, b.t + dt);
           const t = b.t / FLIGHT;
           const from = tmp.copy(b.start.p).applyMatrix4(inv);
-          const over = Math.max(1.06, b.pos.y + 0.12);
+          const over = Math.max(hold.over, b.pos.y + 0.12);
           if (t < 0.72) {
             const e = ease(t / 0.72);
             mesh.position.set(THREE.MathUtils.lerp(from.x, b.pos.x, e), THREE.MathUtils.lerp(from.y, over, e) + Math.sin(Math.PI * e) * 0.16, THREE.MathUtils.lerp(from.z, b.pos.z, e));
@@ -393,7 +408,9 @@ export function Basket({ trolley, tick }: { trolley: RefObject<THREE.Group | nul
       for (const b of gone) { b.mesh.removeFromParent(); pieceGone(b.piece); }
       if (gone.length) bodies.current = bodies.current.filter((b) => !gone.includes(b));
     };
-    return () => { tick.current = null; };
+    return () => { frame.current = null; };
+  });
+  useFrame(({ camera }, dt) => { if (!armed) own.current?.(camera, dt);
   });
 
   return (
